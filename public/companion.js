@@ -854,7 +854,7 @@ function createBossPackage() {
   
   scenes.persona_sn_boss = {
     personaSrc: '/personas/persona_sn_boss/avatar.png',
-    bgSrc: '/personas/persona_sn_boss/background.webp',
+    bgSrc: '/personas/persona_sn_boss/background.webp?v=2',
     title: 'The Bricks (Station North HQ)',
     badge: '🏢 The Bricks (The Boss)',
     icon: '🏢',
@@ -863,7 +863,7 @@ function createBossPackage() {
 
   scenes.persona_casual = {
     personaSrc: '/personas/persona_sn_boss/avatar.png',
-    bgSrc: '/personas/persona_sn_boss/background.webp',
+    bgSrc: '/personas/persona_sn_boss/background.webp?v=2',
     title: 'The Bricks (Station North HQ)',
     badge: '🏢 The Bricks (The Boss)',
     icon: '🏢',
@@ -975,16 +975,16 @@ function createQueenPackage() {
 
   scenes.persona_sn_queen = {
     personaSrc: '/personas/persona_sn_queen/avatar.png',
-    bgSrc: '/personas/persona_sn_queen/background.webp',
-    title: 'CuratorStudio (Station North)',
-    badge: '👑 CuratorStudio (The Queen)',
-    icon: '👑',
+    bgSrc: '/personas/persona_sn_queen/background.webp?v=2',
+    title: 'CRT Wall Studio (Station North)',
+    badge: '📺 CRT Wall (The Queen)',
+    icon: '📺',
     spoken: 'Peace! Hier ist Faith, The Queen von Station North. Am Mic für Hip-Hop, Kultur und echte Stories. Was liegt an?'
   };
 
   scenes.persona_casual = {
     personaSrc: '/personas/persona_sn_queen/avatar.png',
-    bgSrc: '/personas/persona_sn_queen/background.webp',
+    bgSrc: '/personas/persona_sn_queen/background.webp?v=2',
     title: 'CuratorStudio (The Queen)',
     badge: '👑 CuratorStudio (The Queen)',
     icon: '👑',
