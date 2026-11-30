@@ -1877,21 +1877,45 @@ class CompanionEngine {
     }
   }
 
+  getCompanionGreeting(companionId = this.currentCompanionId) {
+    if (companionId === 'the_boss') {
+      return {
+        text: 'Mahlzeit! Hier ist The Boss von Station North. Was gibt es heute zu regeln?',
+        spoken: 'Mahlzeit! Hier ist The Boss von Station North. Was gibt es heute zu regeln?',
+        sceneKey: 'persona_sn_boss'
+      };
+    }
+    if (companionId === 'the_queen') {
+      return {
+        text: 'Peace! Hier ist Faith, The Queen von Station North. Am Mic für Musik, Kultur und echte Stories. Wie kann ich dir heute helfen?',
+        spoken: 'Peace! Hier ist Faith, The Queen von Station North. Wie kann ich dir heute helfen?',
+        sceneKey: 'persona_sn_queen'
+      };
+    }
+    return {
+      text: 'Hallo! Ich bin deine Visual Companion Begleiterin Lyra. Wie kann ich dir heute helfen? Frag mich einfach alles, was du wissen möchtest!',
+      spoken: 'Hallo! Ich bin deine Visual Companion Begleiterin Lyra. Wie kann ich dir heute helfen?',
+      sceneKey: 'persona_casual'
+    };
+  }
+
   initDefaultSessions() {
     this.sessions = [];
-    // 1. Initialer Standard-Chat mit Standard-Lyra (Alltagspullover) ganz oben als aktiver Chat
+    const greeting = this.getCompanionGreeting();
+    // 1. Initialer Standard-Chat für den aktiven Begleiter ganz oben als aktiver Chat
     const initialSession = {
       id: 'session_' + Date.now(),
       title: 'Neuer Chat',
-      sceneKey: 'persona_casual',
+      sceneKey: greeting.sceneKey,
+      companionId: this.currentCompanionId,
       isDemo: false,
       createdAt: new Date().toISOString(),
       messages: [
         {
           role: 'model',
-          text: 'Hallo! Ich bin deine Visual Companion Begleiterin Lyra. Wie kann ich dir heute helfen? Frag mich einfach alles, was du wissen möchtest!',
-          spoken: 'Hallo! Ich bin deine Visual Companion Begleiterin Lyra. Wie kann ich dir heute helfen?',
-          sceneKey: 'persona_casual',
+          text: greeting.text,
+          spoken: greeting.spoken,
+          sceneKey: greeting.sceneKey,
           time: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
         }
       ]
@@ -1939,18 +1963,20 @@ class CompanionEngine {
   }
 
   createNewSession(title = 'Neuer Chat') {
+    const greeting = this.getCompanionGreeting();
     const newSession = {
       id: 'session_' + Date.now(),
       title: title,
-      sceneKey: 'persona_casual',
+      sceneKey: greeting.sceneKey,
+      companionId: this.currentCompanionId,
       isDemo: false,
       createdAt: new Date().toISOString(),
       messages: [
         {
           role: 'model',
-          text: 'Hallo! Ich bin deine Visual Companion Begleiterin Lyra. Wie kann ich dir heute helfen? Frag mich einfach alles, was du wissen möchtest!',
-          spoken: 'Hallo! Ich bin deine Visual Companion Begleiterin Lyra. Wie kann ich dir heute helfen?',
-          sceneKey: 'persona_casual',
+          text: greeting.text,
+          spoken: greeting.spoken,
+          sceneKey: greeting.sceneKey,
           time: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
         }
       ]
@@ -1960,8 +1986,7 @@ class CompanionEngine {
     this.saveSessions();
     this.renderSessionList();
     this.renderCurrentChat();
-    // Neuer Chat startet IMMER mit Standard-Lyra (gestreifter Alltagspullover)!
-    this.switchScene('persona_casual', null);
+    this.switchScene(greeting.sceneKey, null);
   }
 
   openScenarioChat(sceneKey) {
@@ -2230,10 +2255,12 @@ class CompanionEngine {
       const speakAgainTitle = this.t('speak_again', 'ui') || 'Nochmal vorlesen';
       const personaBadgeHtml = sceneData ? `<span class="msg-persona-badge" title="Zu dieser Persona (${sceneData.title}) wechseln">${this.getPersonaBadgeLabel(sceneData)}</span>` : '';
 
+      const companionAuthor = (this.companionPackage && this.companionPackage.name) ? `${this.companionPackage.name} (Visual Companion)` : 'Lyra (Visual Companion)';
+
       msg.innerHTML = `
         <div class="msg-header">
           <div class="msg-author-group">
-            <span class="msg-author">Lyra (Visual Companion)</span>
+            <span class="msg-author">${companionAuthor}</span>
             ${personaBadgeHtml}
             <span class="msg-tag">${aiTag}</span>
           </div>
@@ -3596,9 +3623,23 @@ class CompanionEngine {
 
     this.updateCompanionUI();
 
-    // Scene anpassen: falls aktuelle Szene im neuen Paket vorhanden, behalten, sonst Default
-    const targetScene = this.scenes[this.currentSceneKey] ? this.currentSceneKey : this.companionPackage.defaultScene;
+    // Scene anpassen: Beim Wechsel sofort den passenden Default-Look des Begleiters aktivieren!
+    const targetScene = (this.companionPackage && this.companionPackage.defaultScene) ? this.companionPackage.defaultScene : 'persona_casual';
     this.switchScene(targetScene);
+
+    // Falls die aktuelle Unterhaltung ein unberührter neuer Chat ist, Begrüßung sofort anpassen
+    const current = this.sessions.find(s => s.id === this.currentSessionId);
+    if (current && current.messages && current.messages.length === 1 && current.messages[0].role === 'model') {
+      const greeting = this.getCompanionGreeting(companionId);
+      current.messages[0].text = greeting.text;
+      current.messages[0].spoken = greeting.spoken;
+      current.messages[0].sceneKey = greeting.sceneKey;
+      current.sceneKey = greeting.sceneKey;
+      current.companionId = companionId;
+      this.saveSessions();
+      this.renderCurrentChat();
+    }
+
     this.logEvent('engine', 'switch_companion', { companionId, name: this.companionPackage.name });
   }
 
@@ -3615,6 +3656,25 @@ class CompanionEngine {
         roleEl.textContent = 'Voice of Station North';
       } else {
         roleEl.textContent = 'Allround-Begleiterin';
+      }
+    }
+
+    const userInput = document.getElementById('userInput');
+    if (userInput) {
+      userInput.placeholder = `Schreib oder sprich mit ${pkg.name}...`;
+    }
+
+    const voiceSelect = document.getElementById('voiceSelect');
+    if (voiceSelect) {
+      const firstOpt = voiceSelect.querySelector('option[value="cloud_lyra"]');
+      if (firstOpt) {
+        if (this.currentCompanionId === 'the_boss') {
+          firstOpt.textContent = '🕶️ The Boss (Google Cloud Voice - Direkt & Ruhig)';
+        } else if (this.currentCompanionId === 'the_queen') {
+          firstOpt.textContent = '👑 The Queen (Google Cloud Voice - Warm & Soul)';
+        } else {
+          firstOpt.textContent = '🌟 Lyra (Google Cloud Voice - Natürlich)';
+        }
       }
     }
 

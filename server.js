@@ -222,11 +222,13 @@ const requestHandler = (req, res) => {
     }
   }
 
-function getLocalScenarioResponse(prompt) {
+function getLocalScenarioResponse(prompt, companion = 'lyra') {
   const q = (prompt || '').toLowerCase();
   let reply = '';
   let spoken = '';
   let scene = 'persona_casual';
+  if (companion === 'the_boss') scene = 'persona_sn_boss';
+  else if (companion === 'the_queen') scene = 'persona_sn_queen';
 
   const snMatch = findStationNorthMatch(q);
   if (snMatch) {
@@ -335,8 +337,16 @@ function getLocalScenarioResponse(prompt) {
     scene = 'persona_pilot';
     reply = 'Cleared for Takeoff! ✈️ Durch die Flügelwölbung entsteht bei Reisegeschwindigkeit gewaltiger aerodynamischer Auftrieb, der die Maschine sicher trägt!';
   } else {
-    scene = 'persona_casual';
-    reply = `Hallo! Zu deiner Frage „${prompt}“: Ich begleite dich sehr gern. Frag mich nach Kochen, Recht, Werkstatt, Medizin, Coding, Steuern, Kaffee und mehr!`;
+    if (companion === 'the_boss') {
+      scene = 'persona_sn_boss';
+      reply = `Mahlzeit! Zu deiner Frage „${prompt}“: Hier bei Station North packen wir das direkt an. Sag mir, was du brauchst.`;
+    } else if (companion === 'the_queen') {
+      scene = 'persona_sn_queen';
+      reply = `Peace! Zu deiner Frage „${prompt}“: Hier ist Faith von Station North. Lass uns das zusammen auschecken!`;
+    } else {
+      scene = 'persona_casual';
+      reply = `Hallo! Zu deiner Frage „${prompt}“: Ich begleite dich sehr gern. Frag mich nach Kochen, Recht, Werkstatt, Medizin, Coding, Steuern, Kaffee und mehr!`;
+    }
   }
 
   if (!spoken) spoken = reply;
@@ -762,7 +772,7 @@ MERKE: Wenn die Frage nicht ganz eindeutig zu einem Spezialgebiet gehört, wähl
                     }
 
                     console.error('Gemini API Error from Google:', json.error);
-                    const fallback = getLocalScenarioResponse(prompt);
+                    const fallback = getLocalScenarioResponse(prompt, companion);
                     let friendlyError = '';
 
                   if (json.error.code === 402 || (json.error.message && json.error.message.includes('prepayment'))) {
@@ -819,7 +829,7 @@ MERKE: Wenn die Frage nicht ganz eindeutig zu einem Spezialgebiet gehört, wähl
                   reply = rawText.replace(sceneMatch[0], '').trim();
                 } else {
                   // Fallback: If tag was completely omitted, check if there's a strong keyword, else default to casual
-                  const fallbackDetect = getLocalScenarioResponse(prompt);
+                  const fallbackDetect = getLocalScenarioResponse(prompt, companion);
                   if (fallbackDetect && fallbackDetect.scene && fallbackDetect.scene !== 'persona_casual') {
                     scene = fallbackDetect.scene;
                   } else {
@@ -846,7 +856,7 @@ MERKE: Wenn die Frage nicht ganz eindeutig zu einem Spezialgebiet gehört, wähl
               return executeGeminiRequest('gemini-3.5-flash-lite', true);
             }
             console.error('Gemini API Network Error:', reqErr);
-            const fallback = getLocalScenarioResponse(prompt);
+            const fallback = getLocalScenarioResponse(prompt, companion);
             res.writeHead(200, {
               'Content-Type': 'application/json',
               'Access-Control-Allow-Origin': '*'
@@ -872,7 +882,7 @@ MERKE: Wenn die Frage nicht ganz eindeutig zu einem Spezialgebiet gehört, wähl
         }
 
         // Fallback: Intelligent Local Scenario Engine (covers all 23 personas)
-        const fallback = getLocalScenarioResponse(prompt);
+        const fallback = getLocalScenarioResponse(prompt, companion);
         res.writeHead(200, {
           'Content-Type': 'application/json',
           'Access-Control-Allow-Origin': '*'
