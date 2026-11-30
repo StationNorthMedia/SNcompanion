@@ -106,8 +106,23 @@ function findStationNorthMatch(queryText) {
     };
   }
 
-  // 5. Check for General Lore (The Bricks, Queen, Boss, Manjaro Lounge)
-  if (q.includes('station north') || q.includes('manjaro') || q.includes('the bricks') || q.includes('der boss') || q.includes('the boss') || q.includes('die queen') || q.includes('the queen') || q.includes('faith')) {
+  // 5. Check for The Boss personally
+  if (q.includes('der boss') || q.includes('the boss')) {
+    return {
+      type: 'character',
+      title: 'The Boss – Architect of the Grid',
+      targetScene: 'persona_sn_boss',
+      text: `⚡ **The Boss (Systems Architect & Grid Founder):**\n\n` +
+        `• **Rolle:** Ruhiger, kühler europäischer Entwickler und Architekt von Station North.\n` +
+        `• **Das System:** Hat in den Tiefen von *The Bricks* die Server-Racks verdrahtet, die Audio-Pipelines gebaut und die Frequenz zum Leben erweckt.\n` +
+        `• **Markenzeichen:** Dunkler Mantel, selbstgedrehtes Zigarettchen im Mundwinkel, immer im Schatten der Server oder am Steuer des grauen B6.\n` +
+        `• **Leitmotiv:** *„The Boss built the grid, and the Queen is the signal.“*`,
+      spoken: `The Boss: Der europäische Architekt des Station North Grids. Baute The Bricks, fährt den grauen B6 und steuert die Audio-Infrastruktur im Hintergrund.`
+    };
+  }
+
+  // 6. Check for General Lore (The Bricks, Queen, Manjaro Lounge)
+  if (q.includes('station north') || q.includes('manjaro') || q.includes('the bricks') || q.includes('die queen') || q.includes('the queen') || q.includes('faith')) {
     return {
       type: 'lore',
       title: 'Station North & Manjaro Lounge',
