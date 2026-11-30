@@ -2415,11 +2415,11 @@ class CompanionEngine {
       }
     });
 
-    // Multi-Companion Switcher Buttons & Brand Toggle
-    document.querySelectorAll('.companion-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
+    // Multi-Companion Switcher Cards in Settings Modal & Brand Toggle
+    document.querySelectorAll('.companion-btn, .companion-choice-card').forEach(el => {
+      el.addEventListener('click', (e) => {
         e.stopPropagation();
-        const compId = btn.getAttribute('data-companion');
+        const compId = el.getAttribute('data-companion');
         if (compId) {
           this.setCompanion(compId);
         }
@@ -2429,9 +2429,10 @@ class CompanionEngine {
     const brandToggle = document.getElementById('brandPackageToggle');
     if (brandToggle) {
       brandToggle.addEventListener('click', () => {
-        const order = ['lyra', 'the_boss', 'the_queen'];
-        const nextIdx = (order.indexOf(this.currentCompanionId) + 1) % order.length;
-        this.setCompanion(order[nextIdx]);
+        const settingsModal = document.getElementById('settingsModal');
+        if (settingsModal) {
+          settingsModal.classList.add('open');
+        }
       });
     }
 
@@ -3617,11 +3618,11 @@ class CompanionEngine {
       }
     }
 
-    document.querySelectorAll('.companion-btn').forEach(btn => {
-      if (btn.dataset.companion === this.currentCompanionId) {
-        btn.classList.add('active');
+    document.querySelectorAll('.companion-btn, .companion-choice-card').forEach(el => {
+      if (el.dataset.companion === this.currentCompanionId) {
+        el.classList.add('active');
       } else {
-        btn.classList.remove('active');
+        el.classList.remove('active');
       }
     });
   }

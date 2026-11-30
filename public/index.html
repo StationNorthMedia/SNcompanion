@@ -32,22 +32,6 @@
             <span class="brand-subtitle" id="activeCompanionRole">Allround-Begleiterin</span>
           </div>
         </div>
-
-        <!-- Multi-Companion Switcher Pill Bar -->
-        <div class="companion-selector" id="companionSelector">
-          <button class="companion-btn active" data-companion="lyra" title="Lyra North auswählen">
-            <span class="companion-btn-avatar">👱‍♀️</span>
-            <span class="companion-btn-label">Lyra</span>
-          </button>
-          <button class="companion-btn" data-companion="the_boss" title="The Boss auswählen">
-            <span class="companion-btn-avatar">🕶️</span>
-            <span class="companion-btn-label">The Boss</span>
-          </button>
-          <button class="companion-btn" data-companion="the_queen" title="The Queen (Faith) auswählen">
-            <span class="companion-btn-avatar">👑</span>
-            <span class="companion-btn-label">The Queen</span>
-          </button>
-        </div>
       </div>
       
       <div class="header-center">
@@ -241,6 +225,33 @@
         <button id="closeSettingsModalBtn" class="close-btn">✕</button>
       </div>
       <div class="modal-body">
+        <div class="form-group">
+          <label data-i18n="label_companion">🤖 Aktiver Begleiter / Companion:</label>
+          <div class="companion-choice-grid" id="companionChoiceGrid">
+            <div class="companion-choice-card active" data-companion="lyra">
+              <span class="choice-avatar">👱‍♀️</span>
+              <div class="choice-text">
+                <span class="choice-name">Lyra North</span>
+                <span class="choice-desc">Allround-Begleiterin & Assistentin</span>
+              </div>
+            </div>
+            <div class="companion-choice-card" data-companion="the_boss">
+              <span class="choice-avatar">🕶️</span>
+              <div class="choice-text">
+                <span class="choice-name">The Boss</span>
+                <span class="choice-desc">Station North Patron & B6-Spezialist</span>
+              </div>
+            </div>
+            <div class="companion-choice-card" data-companion="the_queen">
+              <span class="choice-avatar">👑</span>
+              <div class="choice-text">
+                <span class="choice-name">The Queen</span>
+                <span class="choice-desc">Faith – Voice & Soul of Station North</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="form-group">
           <label for="languageSelect" data-i18n="label_language">🌍 Sprache / Language (TTS, STT & Demo):</label>
           <select id="languageSelect">
