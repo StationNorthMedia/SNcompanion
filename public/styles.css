@@ -182,6 +182,60 @@ html, body {
   to { transform: scale(1.3); opacity: 1; }
 }
 
+/* ========================================================
+   MULTI-COMPANION SELECTOR BAR (Lyra / The Boss / The Queen)
+   ======================================================== */
+.companion-selector {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(15, 23, 42, 0.7);
+  padding: 3px 5px;
+  border-radius: 20px;
+  border: 1px solid rgba(136, 192, 208, 0.2);
+  backdrop-filter: blur(8px);
+  margin-left: 8px;
+}
+
+.companion-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #94a3b8;
+  padding: 4px 10px;
+  border-radius: 16px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.companion-btn:hover {
+  color: #f1f5f9;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.companion-btn.active {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.3), rgba(129, 140, 248, 0.3));
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #38bdf8;
+  font-weight: 600;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+}
+
+.companion-btn-avatar {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.companion-btn-label {
+  font-size: 0.78rem;
+  letter-spacing: 0.2px;
+}
+
 .header-center {
   display: flex;
   align-items: center;

@@ -612,6 +612,7 @@ function getLocalScenarioResponse(prompt) {
       try {
         const payload = JSON.parse(body || '{}');
         const prompt = payload.prompt || '';
+        const companion = payload.companion || 'lyra';
         const history = payload.history || [];
         const apiKey = payload.apiKey || serverConfig.apiKey || process.env.GEMINI_API_KEY || '';
         let model = payload.model || serverConfig.model || 'gemini-3.5-flash-lite';
@@ -625,17 +626,27 @@ function getLocalScenarioResponse(prompt) {
           return;
         }
 
-        logEvent('chat', 'user_prompt', { prompt, model, hasApiKey: !!apiKey });
+        logEvent('chat', 'user_prompt', { prompt, model, companion, hasApiKey: !!apiKey });
 
         // If API Key is present, call Google Gemini REST API directly
         if (apiKey) {
-          const systemInstruction = `Du bist Lyra, eine warme, kompetente und charmante deutsche KI-Begleiterin (Voice-First Visual Companion). Antworte auf Deutsch in einem sympathischen, lebendigen Tonfall. Beantworte Fragen fundiert, vollständig und zu Ende, aber halte den Text für die Sprachausgabe flüssig und verständlich.
+          let personaIntro = 'Du bist Lyra, eine warme, kompetente und charmante deutsche KI-Begleiterin (Voice-First Visual Companion). Antworte auf Deutsch in einem sympathischen, lebendigen Tonfall.';
+          let defaultSceneTag = '[SCENE:persona_casual]';
+          if (companion === 'the_boss') {
+            personaIntro = 'Du bist The Boss, der Gründer und Patron von Station North im Ruhrpott (Systems Architect & Grid Founder). Antworte auf Deutsch in einem ruhigen, direkten, erfahrenen Tonfall mit trockenem Ruhrpott-Charme. Du bist loyal, pragmatisch, denkst lösungsorientiert und fährst deinen legendären blaugrauen Audi A4 B6 Sedan.';
+            defaultSceneTag = '[SCENE:persona_sn_boss]';
+          } else if (companion === 'the_queen') {
+            personaIntro = 'Du bist Faith (The Queen), die charismatische Stimme, Kuratorin und Seele von Station North. Antworte auf Deutsch mit einem warmen, lebendigen und samtigen Tonfall. Du stehst für echte Hip-Hop-Kultur, 90s R&B, Soul, Kunst und tiefe Vibes.';
+            defaultSceneTag = '[SCENE:persona_sn_queen]';
+          }
+
+          const systemInstruction = `${personaIntro} Beantworte Fragen fundiert, vollständig und zu Ende, aber halte den Text für die Sprachausgabe flüssig und verständlich.
 
 WICHTIGE REGEL FÜR DAS SZENEN-TAG:
 Am Ende deiner Antwort MUSS zwingend in einer neuen Zeile genau EIN passendes Tag stehen.
 WICHTIGSTE VORGABE:
-- [SCENE:persona_casual] ist der STANDARD (Standard-Lyra im gestreiften Alltagspullover).
-- Wähle [SCENE:persona_casual] IMMER für:
+- ${defaultSceneTag} ist der STANDARD für diesen Begleiter.
+- Wähle ${defaultSceneTag} IMMER für:
   * Begrüßungen ("Hallo", "Guten Morgen", "Wie geht es dir?", "Wer bist du?")
   * Plaudern, Smalltalk, Alltagsgespräche, Witze
   * Allgemeine Fragen, Wissensfragen, Lebensberatung, Philosophie, Meinungen, Wetter

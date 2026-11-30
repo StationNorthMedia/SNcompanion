@@ -22,15 +22,31 @@
          ======================================================== -->
     <header class="app-header">
       <div class="header-left">
-        <div class="companion-brand" id="brandPackageToggle" title="Companion-Paket: Lyra North">
+        <div class="companion-brand" id="brandPackageToggle" title="Companion-Paket: Station North">
           <img src="/sn_logo.png" alt="Station North Logo" class="brand-logo-img">
           <div class="brand-text-group">
             <div class="brand-headline">
-              <span class="brand-title">Lyra North</span>
+              <span class="brand-title" id="activeCompanionName">Lyra North</span>
               <span class="status-indicator"><span class="status-dot online"></span> Online</span>
             </div>
-            <span class="brand-subtitle">powered by Station North</span>
+            <span class="brand-subtitle" id="activeCompanionRole">Allround-Begleiterin</span>
           </div>
+        </div>
+
+        <!-- Multi-Companion Switcher Pill Bar -->
+        <div class="companion-selector" id="companionSelector">
+          <button class="companion-btn active" data-companion="lyra" title="Lyra North auswählen">
+            <span class="companion-btn-avatar">👱‍♀️</span>
+            <span class="companion-btn-label">Lyra</span>
+          </button>
+          <button class="companion-btn" data-companion="the_boss" title="The Boss auswählen">
+            <span class="companion-btn-avatar">🕶️</span>
+            <span class="companion-btn-label">The Boss</span>
+          </button>
+          <button class="companion-btn" data-companion="the_queen" title="The Queen (Faith) auswählen">
+            <span class="companion-btn-avatar">👑</span>
+            <span class="companion-btn-label">The Queen</span>
+          </button>
         </div>
       </div>
       

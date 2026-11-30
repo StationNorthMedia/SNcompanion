@@ -13,7 +13,9 @@ class CompanionPackage {
     this.author = config.author || 'Antigravity AI Studio';
     this.description = config.description || 'Intelligente, lebendige Begleiterin mit visueller Garderobe und proaktiven Aufgaben';
     this.avatar = config.avatar || '/assets/personas/persona_casual.png';
+    this.avatar_portrait = config.avatar_portrait || '/assets/personas/persona_casual.png';
     this.defaultScene = config.defaultScene || 'persona_casual';
+    this.voice = config.voice || { gender: 'female', pitch: 1.05, rate: 1.0 };
     this.scenes = config.scenes || {};
     this.scenarioChats = config.scenarioChats || {};
   }
@@ -813,8 +815,188 @@ Wer etwas nicht einfach erklären kann, hat es selbst noch nicht verstanden!`,
     id: 'lyra_default_v4',
     name: 'Lyra',
     version: '4.3',
+    voice: { gender: 'female', pitch: 1.05, rate: 1.0 },
     scenes,
     scenarioChats
+  });
+}
+
+/**
+ * BossPackage: Station North Gründer & Patron
+ */
+function createBossPackage() {
+  const lyra = createLyraPackage();
+  const scenes = { ...lyra.scenes };
+  
+  scenes.persona_sn_boss = {
+    personaSrc: '/personas/persona_sn_boss/avatar.png',
+    bgSrc: '/personas/persona_sn_boss/background.webp',
+    title: 'The Bricks (Station North HQ)',
+    badge: '🏢 The Bricks (The Boss)',
+    icon: '🏢',
+    spoken: 'Hier ist The Boss. Willkommen im Ruhrpott-HQ bei The Bricks. Was gibt es zu regeln?'
+  };
+
+  scenes.persona_casual = {
+    personaSrc: '/personas/persona_sn_boss/avatar.png',
+    bgSrc: '/personas/persona_sn_boss/background.webp',
+    title: 'The Bricks (Station North HQ)',
+    badge: '🏢 The Bricks (The Boss)',
+    icon: '🏢',
+    spoken: 'Mahlzeit! The Boss hier. Lass uns keine Zeit verplempern – was steht heute an?'
+  };
+
+  scenes.persona_mechanic = {
+    personaSrc: '/personas/persona_sn_boss/avatar.png',
+    bgSrc: '/assets/backgrounds/bg_workshop.webp',
+    title: 'Kfz-Werkstatt & Tuning',
+    badge: '🔧 B6 Werkstatt (The Boss)',
+    icon: '🔧',
+    spoken: 'Werkstatt läuft. Der graue B6 Sedan steht auf der Hebebühne – Harman & Kardon sitzt, Fahrwerk rappel-tief. Welcher Fehlercode macht dir zu schaffen?'
+  };
+
+  scenes.persona_dj = {
+    personaSrc: '/personas/persona_sn_boss/avatar.png',
+    bgSrc: '/assets/backgrounds/bg_gamer.webp',
+    title: 'Record Lounge & Beats',
+    badge: '🎧 Record Lounge',
+    icon: '🎧',
+    spoken: 'Vinyl-Check: Staubige Rillen, rohe 808-Bässe und goldene Ära Hip-Hop. Lass den Beat laufen.'
+  };
+
+  scenes.persona_developer = {
+    personaSrc: '/personas/persona_sn_boss/avatar.png',
+    bgSrc: '/assets/backgrounds/bg_developer.webp',
+    title: 'Terminal & Systems Architecture',
+    badge: '💻 Systems Grid',
+    icon: '💻',
+    spoken: 'Terminal bereit. The Boss hat das Grid gebaut – Code muss stabil laufen. Wo hakt es?'
+  };
+
+  scenes.persona_chef = {
+    personaSrc: '/personas/persona_sn_boss/avatar.png',
+    bgSrc: '/assets/backgrounds/bg_kitchen.webp',
+    title: 'Küche im HQ',
+    badge: '🍳 HQ-Küche',
+    icon: '🍳',
+    spoken: 'Ruhrpott-Küche: Erstmal vernünftige Currywurst mit Pommes Schranke oder willst du Pfannkuchen?'
+  };
+
+  scenes.persona_racing = {
+    personaSrc: '/personas/persona_sn_boss/avatar.png',
+    bgSrc: '/assets/backgrounds/bg_workshop.webp',
+    title: 'Motorsport & Highspeed',
+    badge: '🏎️ B6 Sedan Drift',
+    icon: '🏎️',
+    spoken: 'Asphalt brennt: Der B6 Sedan liegt wie ein Brett auf der Piste. Zeig mir die Rundenzeiten.'
+  };
+
+  Object.keys(scenes).forEach(k => {
+    if (!['persona_sn_boss', 'persona_casual', 'persona_mechanic', 'persona_dj', 'persona_developer', 'persona_chef', 'persona_racing'].includes(k)) {
+      scenes[k] = {
+        ...scenes[k],
+        personaSrc: '/personas/persona_sn_boss/avatar.png'
+      };
+    }
+  });
+
+  return new CompanionPackage({
+    id: 'sn_boss_package',
+    name: 'The Boss',
+    version: '1.0',
+    author: 'Station North Media',
+    description: 'Gründer und Patron von Station North, Audi A4 B6 Liebhaber, Ruhrpott-Direktheit',
+    avatar: '/personas/persona_sn_boss/avatar.png',
+    avatar_portrait: '/personas/persona_sn_boss/avatar_portrait.png',
+    defaultScene: 'persona_sn_boss',
+    voice: { gender: 'male', pitch: 0.82, rate: 0.98 },
+    scenes,
+    scenarioChats: {}
+  });
+}
+
+/**
+ * QueenPackage: Station North Stimme & Kuratorin (Faith)
+ */
+function createQueenPackage() {
+  const lyra = createLyraPackage();
+  const scenes = { ...lyra.scenes };
+
+  scenes.persona_sn_queen = {
+    personaSrc: '/personas/persona_sn_queen/avatar.png',
+    bgSrc: '/personas/persona_sn_queen/background.webp',
+    title: 'CuratorStudio (Station North)',
+    badge: '👑 CuratorStudio (The Queen)',
+    icon: '👑',
+    spoken: 'Peace! Hier ist Faith, The Queen von Station North. Am Mic für Hip-Hop, Kultur und echte Stories. Was liegt an?'
+  };
+
+  scenes.persona_casual = {
+    personaSrc: '/personas/persona_sn_queen/avatar.png',
+    bgSrc: '/personas/persona_sn_queen/background.webp',
+    title: 'CuratorStudio (The Queen)',
+    badge: '👑 CuratorStudio (The Queen)',
+    icon: '👑',
+    spoken: 'Hey, schön dich zu sehen! Ich bin Faith. Egal ob Musik, Alltag, neue Ideen oder Inspiration: Frag mich einfach!'
+  };
+
+  scenes.persona_dj = {
+    personaSrc: '/personas/persona_sn_queen/avatar.png',
+    bgSrc: '/assets/backgrounds/bg_gamer.webp',
+    title: 'Studio 1 & Live-Mix',
+    badge: '🎧 Studio 1 (Faith)',
+    icon: '🎧',
+    spoken: 'Studio 1: Die Turntables laufen, Beats sind gelayert. Von Boom-Bap bis 90s R&B – welcher Vibe ist deiner?'
+  };
+
+  scenes.persona_mechanic = {
+    personaSrc: '/personas/persona_sn_queen/avatar.png',
+    bgSrc: '/assets/backgrounds/bg_workshop.webp',
+    title: 'Werkstatt & B6 Care',
+    badge: '🔧 Werkstatt-Check',
+    icon: '🔧',
+    spoken: 'Werkstatt-Check: Wenn der graue B6 vom Boss wieder auf die Straße muss, packen wir mit an. Was muss gemacht werden?'
+  };
+
+  scenes.persona_developer = {
+    personaSrc: '/personas/persona_sn_queen/avatar.png',
+    bgSrc: '/assets/backgrounds/bg_developer.webp',
+    title: 'Tech & Sound-Engine',
+    badge: '💻 Sound & Code',
+    icon: '💻',
+    spoken: 'Tech & Sound: Code ist wie Musik – jede Zeile muss sitzen. Lass uns dein Projekt durchgehen.'
+  };
+
+  scenes.persona_photographer = {
+    personaSrc: '/personas/persona_sn_queen/avatar.png',
+    bgSrc: '/assets/backgrounds/bg_photographer.webp',
+    title: 'Visuals & Ästhetik',
+    badge: '📸 Visual Arts',
+    icon: '📸',
+    spoken: 'Visuals & Ästhetik: 35mm, Studio-Lights und Cover-Art. Lass uns das perfekte Motiv kreieren.'
+  };
+
+  Object.keys(scenes).forEach(k => {
+    if (!['persona_sn_queen', 'persona_casual', 'persona_dj', 'persona_mechanic', 'persona_developer', 'persona_photographer'].includes(k)) {
+      scenes[k] = {
+        ...scenes[k],
+        personaSrc: '/personas/persona_sn_queen/avatar.png'
+      };
+    }
+  });
+
+  return new CompanionPackage({
+    id: 'sn_queen_package',
+    name: 'The Queen',
+    version: '1.0',
+    author: 'Station North Media',
+    description: 'Kuratorin und Stimme von Station North, Hip-Hop Culture, Live-Host',
+    avatar: '/personas/persona_sn_queen/avatar.png',
+    avatar_portrait: '/personas/persona_sn_queen/avatar_portrait.png',
+    defaultScene: 'persona_sn_queen',
+    voice: { gender: 'female', pitch: 0.95, rate: 1.0 },
+    scenes,
+    scenarioChats: {}
   });
 }
 
@@ -830,8 +1012,16 @@ class CompanionEngine {
     this.canvas.width = 1376;
     this.canvas.height = 768;
 
-    // Kapselung: Paket laden
-    this.companionPackage = createLyraPackage();
+    // Kapselung: Registrierte Companion-Pakete
+    this.packages = {
+      lyra: createLyraPackage(),
+      the_boss: createBossPackage(),
+      the_queen: createQueenPackage()
+    };
+
+    const savedComp = localStorage.getItem('active_companion') || 'lyra';
+    this.currentCompanionId = this.packages[savedComp] ? savedComp : 'lyra';
+    this.companionPackage = this.packages[this.currentCompanionId];
     this.scenes = this.companionPackage.scenes;
     this.scenarioChats = this.companionPackage.scenarioChats;
 
@@ -1215,17 +1405,33 @@ class CompanionEngine {
     if (activeScene.bgSrc) assetList.push({ key: activeScene.bgSrc, src: activeScene.bgSrc });
 
     const loadedPaths = new Set([activeScene.personaSrc, activeScene.bgSrc]);
-    Object.keys(this.scenes).forEach(k => {
-      const s = this.scenes[k];
-      if (s.personaSrc && !loadedPaths.has(s.personaSrc)) {
-        loadedPaths.add(s.personaSrc);
-        assetList.push({ key: s.personaSrc, src: s.personaSrc });
-      }
-      if (s.bgSrc && !loadedPaths.has(s.bgSrc)) {
-        loadedPaths.add(s.bgSrc);
-        assetList.push({ key: s.bgSrc, src: s.bgSrc });
-      }
-    });
+    if (this.packages) {
+      Object.values(this.packages).forEach(pkg => {
+        Object.keys(pkg.scenes).forEach(k => {
+          const s = pkg.scenes[k];
+          if (s.personaSrc && !loadedPaths.has(s.personaSrc)) {
+            loadedPaths.add(s.personaSrc);
+            assetList.push({ key: s.personaSrc, src: s.personaSrc });
+          }
+          if (s.bgSrc && !loadedPaths.has(s.bgSrc)) {
+            loadedPaths.add(s.bgSrc);
+            assetList.push({ key: s.bgSrc, src: s.bgSrc });
+          }
+        });
+      });
+    } else {
+      Object.keys(this.scenes).forEach(k => {
+        const s = this.scenes[k];
+        if (s.personaSrc && !loadedPaths.has(s.personaSrc)) {
+          loadedPaths.add(s.personaSrc);
+          assetList.push({ key: s.personaSrc, src: s.personaSrc });
+        }
+        if (s.bgSrc && !loadedPaths.has(s.bgSrc)) {
+          loadedPaths.add(s.bgSrc);
+          assetList.push({ key: s.bgSrc, src: s.bgSrc });
+        }
+      });
+    }
 
     const promises = assetList.map((item) => {
       return new Promise((resolve) => {
@@ -2152,6 +2358,28 @@ class CompanionEngine {
       }
     });
 
+    // Multi-Companion Switcher Buttons & Brand Toggle
+    document.querySelectorAll('.companion-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const compId = btn.getAttribute('data-companion');
+        if (compId) {
+          this.setCompanion(compId);
+        }
+      });
+    });
+
+    const brandToggle = document.getElementById('brandPackageToggle');
+    if (brandToggle) {
+      brandToggle.addEventListener('click', () => {
+        const order = ['lyra', 'the_boss', 'the_queen'];
+        const nextIdx = (order.indexOf(this.currentCompanionId) + 1) % order.length;
+        this.setCompanion(order[nextIdx]);
+      });
+    }
+
+    this.updateCompanionUI();
+
     // 3. COMPANION-AUFGABEN MODAL & CONTROLS
     const newTaskBtn = document.getElementById('newTaskBtn');
     const headerTaskBadge = document.getElementById('headerTaskBadge');
@@ -2612,7 +2840,8 @@ class CompanionEngine {
           prompt: text,
           history: history,
           apiKey: this.apiKey,
-          model: this.model
+          model: this.model,
+          companion: this.currentCompanionId
         })
       });
 
@@ -3100,16 +3329,20 @@ class CompanionEngine {
     try {
       const utt = new SpeechSynthesisUtterance(sentence);
       const langPrefix = this.currentLanguage || 'de';
-      if (this.voice && this.voice.lang.startsWith(langPrefix)) {
-        utt.voice = this.voice;
+      const voiceConfig = (this.companionPackage && this.companionPackage.voice) ? this.companionPackage.voice : { gender: 'female', pitch: 1.05, rate: 1.0 };
+      const voices = window.speechSynthesis.getVoices();
+      
+      if (voiceConfig.gender === 'male') {
+        const maleVoice = voices.find(v => v.lang.startsWith(langPrefix) && (v.name.includes('Male') || v.name.includes('Stefan') || v.name.includes('Martin') || v.name.includes('Yannick') || v.name.includes('Markus'))) || voices.find(v => v.lang.startsWith(langPrefix));
+        if (maleVoice) utt.voice = maleVoice;
       } else {
-        const voices = window.speechSynthesis.getVoices();
-        const matchedVoice = voices.find(v => v.lang.startsWith(langPrefix) && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Female') || v.name.includes('Anna') || v.name.includes('Samantha') || v.name.includes('Monica') || v.name.includes('Amelie'))) || voices.find(v => v.lang.startsWith(langPrefix));
-        if (matchedVoice) utt.voice = matchedVoice;
+        const femaleVoice = voices.find(v => v.lang.startsWith(langPrefix) && (v.name.includes('Female') || v.name.includes('Anna') || v.name.includes('Samantha') || v.name.includes('Monica') || v.name.includes('Amelie') || v.name.includes('Google') || v.name.includes('Natural'))) || voices.find(v => v.lang.startsWith(langPrefix));
+        if (femaleVoice) utt.voice = femaleVoice;
       }
+
       utt.lang = this.getLocaleCode();
-      utt.rate = 1.0;
-      utt.pitch = 1.05;
+      utt.rate = voiceConfig.rate || 1.0;
+      utt.pitch = voiceConfig.pitch || 1.0;
 
       utt.onstart = () => {
         this.isSpeaking = true;
@@ -3256,6 +3489,65 @@ class CompanionEngine {
         this.lastVisemeChangeTime = now;
       }
     }
+  }
+
+  // =========================================================================
+  // MULTI-COMPANION WECHSELN (Lyra / The Boss / The Queen)
+  // =========================================================================
+  setCompanion(companionId) {
+    if (!this.packages || !this.packages[companionId]) return;
+    this.currentCompanionId = companionId;
+    localStorage.setItem('active_companion', companionId);
+    this.companionPackage = this.packages[companionId];
+    this.scenes = this.companionPackage.scenes;
+    this.scenarioChats = this.companionPackage.scenarioChats;
+
+    // Preload missing images for newly selected companion
+    Object.keys(this.scenes).forEach(k => {
+      const s = this.scenes[k];
+      if (s.personaSrc && !this.images[s.personaSrc]) {
+        const img = new Image();
+        img.src = s.personaSrc;
+        img.onload = () => { this.images[s.personaSrc] = img; };
+      }
+      if (s.bgSrc && !this.images[s.bgSrc]) {
+        const img = new Image();
+        img.src = s.bgSrc;
+        img.onload = () => { this.images[s.bgSrc] = img; };
+      }
+    });
+
+    this.updateCompanionUI();
+
+    // Scene anpassen: falls aktuelle Szene im neuen Paket vorhanden, behalten, sonst Default
+    const targetScene = this.scenes[this.currentSceneKey] ? this.currentSceneKey : this.companionPackage.defaultScene;
+    this.switchScene(targetScene);
+    this.logEvent('engine', 'switch_companion', { companionId, name: this.companionPackage.name });
+  }
+
+  updateCompanionUI() {
+    const pkg = this.companionPackage;
+    if (!pkg) return;
+    const titleEl = document.getElementById('activeCompanionName');
+    const roleEl = document.getElementById('activeCompanionRole');
+    if (titleEl) titleEl.textContent = pkg.name;
+    if (roleEl) {
+      if (pkg.id === 'sn_boss_package') {
+        roleEl.textContent = 'Station North Patron';
+      } else if (pkg.id === 'sn_queen_package') {
+        roleEl.textContent = 'Voice of Station North';
+      } else {
+        roleEl.textContent = 'Allround-Begleiterin';
+      }
+    }
+
+    document.querySelectorAll('.companion-btn').forEach(btn => {
+      if (btn.dataset.companion === this.currentCompanionId) {
+        btn.classList.add('active');
+      } else {
+        btn.classList.remove('active');
+      }
+    });
   }
 
   // =========================================================================
