@@ -915,13 +915,12 @@ function createBossPackage() {
     spoken: 'Asphalt brennt: Der B6 Sedan liegt wie ein Brett auf der Piste. Zeig mir die Rundenzeiten.'
   };
 
+  // Garantiert: Jede einzelne Szene für The Boss nutzt AUSNAHMSLOS sein Boss-Avatar!
   Object.keys(scenes).forEach(k => {
-    if (!['persona_sn_boss', 'persona_casual', 'persona_mechanic', 'persona_dj', 'persona_developer', 'persona_chef', 'persona_racing'].includes(k)) {
-      scenes[k] = {
-        ...scenes[k],
-        personaSrc: '/personas/persona_sn_boss/avatar.png'
-      };
-    }
+    scenes[k] = {
+      ...scenes[k],
+      personaSrc: '/personas/persona_sn_boss/avatar.png'
+    };
   });
 
   return new CompanionPackage({
@@ -1027,13 +1026,12 @@ function createQueenPackage() {
     spoken: 'Visuals & Ästhetik: 35mm, Studio-Lights und Cover-Art. Lass uns das perfekte Motiv kreieren.'
   };
 
+  // Garantiert: Jede einzelne Szene für The Queen nutzt AUSNAHMSLOS ihr Queen-Avatar!
   Object.keys(scenes).forEach(k => {
-    if (!['persona_sn_queen', 'persona_casual', 'persona_dj', 'persona_mechanic', 'persona_developer', 'persona_photographer'].includes(k)) {
-      scenes[k] = {
-        ...scenes[k],
-        personaSrc: '/personas/persona_sn_queen/avatar.png'
-      };
-    }
+    scenes[k] = {
+      ...scenes[k],
+      personaSrc: '/personas/persona_sn_queen/avatar.png'
+    };
   });
 
   return new CompanionPackage({
@@ -1315,24 +1313,90 @@ class CompanionEngine {
             const id = p.id;
             const pAvatar = `/personas/${id}/${p.files?.avatar || 'avatar.png'}`;
             const pBg = `/personas/${id}/${p.files?.background || 'background.webp'}`;
-            this.scenes[id] = {
-              personaSrc: pAvatar,
-              bgSrc: pBg,
-              title: (this.currentLanguage === 'en' && p.title_en) ? p.title_en : (p.title || p.name),
-              badge: p.badge || p.name,
-              icon: p.icon || '✨',
-              spoken: this.currentLanguage === 'en' ? (p.spoken_en || p.spoken) : p.spoken
-            };
+            const title = (this.currentLanguage === 'en' && p.title_en) ? p.title_en : (p.title || p.name);
+            const badge = p.badge || p.name;
+            const icon = p.icon || '✨';
+            const spoken = this.currentLanguage === 'en' ? (p.spoken_en || p.spoken) : p.spoken;
+
+            // 1. Lyra erhält die diversen thematischen Garderoben (Küche, Werkstatt, Arzt etc.)
+            if (this.packages && this.packages.lyra && this.packages.lyra.scenes) {
+              if (id !== 'persona_sn_boss' && id !== 'persona_sn_queen') {
+                this.packages.lyra.scenes[id] = {
+                  personaSrc: pAvatar,
+                  bgSrc: pBg,
+                  title,
+                  badge,
+                  icon,
+                  spoken
+                };
+              }
+            }
+
+            // 2. The Boss behält in JEDER Szene AUSNAHMSLOS sein eigenes Boss-Avatar!
+            if (this.packages && this.packages.the_boss && this.packages.the_boss.scenes) {
+              if (id === 'persona_sn_boss') {
+                this.packages.the_boss.scenes[id] = {
+                  personaSrc: '/personas/persona_sn_boss/avatar.png',
+                  bgSrc: pBg,
+                  title,
+                  badge,
+                  icon,
+                  spoken
+                };
+              } else if (!this.packages.the_boss.scenes[id]) {
+                this.packages.the_boss.scenes[id] = {
+                  personaSrc: '/personas/persona_sn_boss/avatar.png',
+                  bgSrc: pBg,
+                  title,
+                  badge,
+                  icon,
+                  spoken
+                };
+              }
+            }
+
+            // 3. The Queen behält in JEDER Szene AUSNAHMSLOS ihr eigenes Queen-Avatar!
+            if (this.packages && this.packages.the_queen && this.packages.the_queen.scenes) {
+              if (id === 'persona_sn_queen') {
+                this.packages.the_queen.scenes[id] = {
+                  personaSrc: '/personas/persona_sn_queen/avatar.png',
+                  bgSrc: pBg,
+                  title,
+                  badge,
+                  icon,
+                  spoken
+                };
+              } else if (!this.packages.the_queen.scenes[id]) {
+                this.packages.the_queen.scenes[id] = {
+                  personaSrc: '/personas/persona_sn_queen/avatar.png',
+                  bgSrc: pBg,
+                  title,
+                  badge,
+                  icon,
+                  spoken
+                };
+              }
+            }
+
             if (p.scenario) {
               const sc = p.scenario;
-              this.scenarioChats[id] = {
+              const scObj = {
                 title: this.currentLanguage === 'en' ? (sc.title_en || sc.title_de) : (sc.title_de || sc.title_en),
                 question: this.currentLanguage === 'en' ? (sc.question_en || sc.question_de) : (sc.question_de || sc.question_en),
                 reply: this.currentLanguage === 'en' ? (sc.reply_en || sc.reply_de) : (sc.reply_de || sc.reply_en),
                 spoken: this.currentLanguage === 'en' ? (sc.reply_en || sc.reply_de) : (sc.reply_de || sc.reply_en)
               };
+              if (id !== 'persona_sn_boss' && id !== 'persona_sn_queen') {
+                if (this.packages && this.packages.lyra) this.packages.lyra.scenarioChats[id] = scObj;
+              }
             }
           });
+
+          // Aktuelle Szenen-Referenz mit dem aktiven Companion synchronisieren
+          if (this.packages && this.packages[this.currentCompanionId]) {
+            this.scenes = this.packages[this.currentCompanionId].scenes;
+            this.scenarioChats = this.packages[this.currentCompanionId].scenarioChats;
+          }
         }
       }
     } catch (e) {
@@ -1675,22 +1739,42 @@ class CompanionEngine {
     // 2. Hinweiston / Melodischer Gong abspielen
     this.playNotificationChime();
 
-    // 3. Lyra wechselt sofort in das thematisch passende Outfit
+    const compId = this.currentCompanionId || 'lyra';
+    const compMeta = this.getCompanionMeta(compId);
+
+    // 3. Garderobe anpassen:
+    // Lyra wechselt thematische Outfits (Küche, Werkstatt etc.)
+    // The Boss und The Queen behalten unverändert ihren eigenen Charakter-Avatar!
     if (task.sceneKey && this.scenes[task.sceneKey]) {
       this.switchScene(task.sceneKey, null);
     }
 
-    // 4. Proaktive Nachricht in den aktuellen Chat schreiben
-    const prefix = this.t('task_alert_chat_prefix', 'ui') || '⚡ **COMPANION-ERINNERUNG:** Zeit für deine Aufgabe:';
-    const suffix = this.t('task_alert_chat_suffix', 'ui') || 'Wie besprochen gebe ich dir jetzt Bescheid.';
-    const alertMsg = `${prefix} **${task.title}**! ${suffix}`;
-    this.appendMessageToDOM('model', alertMsg);
+    // 4. Proaktive Nachricht passend zur Persönlichkeit des aktiven Begleiters
+    let alertMsg = '';
+    let spokenAlert = '';
 
-    const spokenPrefix = this.t('task_alert_spoken_prefix', 'ui') || 'Achtung, wichtige Erinnerung! Zeit für deine Aufgabe:';
-    const spokenAlert = `${spokenPrefix} ${task.title}!`;
+    if (compId === 'the_boss') {
+      alertMsg = `🕶️ **THE BOSS // ERINNERUNG:** Hör mal, Zeit für deine Aufgabe: **${task.title}**! Nicht vergessen, ich hab dir Bescheid gegeben.`;
+      spokenAlert = `Hör mal! Wichtige Erinnerung von The Boss: Zeit für deine Aufgabe: ${task.title}!`;
+    } else if (compId === 'the_queen') {
+      alertMsg = `👑 **THE QUEEN // SIGNAL-ALERT:** Check mal das Signal: Zeit für deine Aufgabe: **${task.title}**! Queen hält dir wie versprochen den Rücken frei.`;
+      spokenAlert = `Check mal das Signal! Wichtige Erinnerung von The Queen: Zeit für deine Aufgabe: ${task.title}!`;
+    } else {
+      const prefix = this.t('task_alert_chat_prefix', 'ui') || '⚡ **COMPANION-ERINNERUNG:** Zeit für deine Aufgabe:';
+      const suffix = this.t('task_alert_chat_suffix', 'ui') || 'Wie besprochen gebe ich dir jetzt Bescheid.';
+      alertMsg = `${prefix} **${task.title}**! ${suffix}`;
+      const spokenPrefix = this.t('task_alert_spoken_prefix', 'ui') || 'Achtung, wichtige Erinnerung! Zeit für deine Aufgabe:';
+      spokenAlert = `${spokenPrefix} ${task.title}!`;
+    }
+
+    const alertTime = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    this.appendMessageToDOM('model', alertMsg, alertTime, task.sceneKey, spokenAlert, compId);
+
+    // 5. Stimmwellen-HUD & neuronale Sprachausgabe
+    this.showSignalWaveOverlay('synthesize', spokenAlert);
     this.speak(spokenAlert);
 
-    // 5. Interaktiven Floating Banner anzeigen (Erledigt & Zurück zum vorherigen Chat)
+    // 6. Interaktiven Floating Banner anzeigen (Erledigt & Zurück zum vorherigen Chat)
     this.showTaskAlertBanner(task);
   }
 
@@ -1705,7 +1789,8 @@ class CompanionEngine {
 
     const scene = (task.sceneKey && this.scenes[task.sceneKey]) || {};
     const alertTitlePrefix = this.t('task_alert_title', 'ui') || 'Aufgabe fällig:';
-    const alertSub = this.t('task_alert_sub', 'ui') || 'Lyra erinnert dich wie besprochen.';
+    const compMeta = this.getCompanionMeta(this.currentCompanionId);
+    const alertSub = `${compMeta.name} erinnert dich wie besprochen.`;
     const alertDone = this.t('task_alert_done', 'ui') || 'Erledigt & Zurück';
 
     if (iconEl) iconEl.textContent = scene.icon || '⚡';
@@ -4289,25 +4374,24 @@ class CompanionEngine {
     ctx.fillRect(Math.round(tipX - 2), Math.round(tipY - 2), 4, 4);
     ctx.restore();
 
-    // 3. Aufsteigende Pixel-Rauchpartikel erzeugen
-    // Mehr Rauch, wenn er redet (Sprachdruck)
-    const spawnChance = this.isSpeaking ? 0.75 : 0.32;
+    // 3. Aufsteigende, feine Zigaretten-Rauchschwaden (weich, rauchblau und ohne Schneegestöber!)
+    const spawnChance = this.isSpeaking ? 0.42 : 0.22;
     if (Math.random() < spawnChance) {
       this.smokeParticles.push({
-        x: tipX + (Math.random() - 0.5) * 1.5,
-        y: tipY - 1,
-        vx: -0.18 - Math.random() * 0.35, // Sanfter Drift nach links weg vom Gesicht
-        vy: -0.75 - Math.random() * 0.65, // Steigt nach oben
-        size: 1.2,
-        maxSize: 4.8 + Math.random() * 3.5,
-        alpha: 0.48 + (this.isSpeaking ? 0.22 : 0),
+        id: Math.random(),
+        x: tipX - 1 + (Math.random() - 0.5) * 1.5,
+        y: tipY - 2,
+        vx: -0.32 - Math.random() * 0.38, // Sanfter natürlicher Drift nach links weg vom Gesicht
+        vy: -1.25 - Math.random() * 0.65, // Zügiger thermischer Auftrieb nach oben
+        size: 1.4,
+        maxSize: 4.8 + Math.random() * 2.8,
+        alpha: 0.35 + (this.isSpeaking ? 0.15 : 0),
         life: 0,
-        maxLife: 52 + Math.random() * 35,
-        curl: (Math.random() - 0.5) * 0.035
+        maxLife: 44 + Math.random() * 26
       });
     }
 
-    // 4. Rauchpartikel bewegen & im Pixelart-Stil zeichnen
+    // 4. Rauchpartikel bewegen & als weiche, durchscheinende Schwaden zeichnen
     ctx.save();
     for (let i = this.smokeParticles.length - 1; i >= 0; i--) {
       const p = this.smokeParticles[i];
@@ -4316,16 +4400,19 @@ class CompanionEngine {
         this.smokeParticles.splice(i, 1);
         continue;
       }
-      p.x += p.vx;
+      p.x += p.vx + Math.sin((now / 180) + (p.id * 10)) * 0.16;
       p.y += p.vy;
-      p.vx += p.curl;
+      p.vy *= 0.985; // Sanfte Ausdehnung in der Höhe
+
       const progress = p.life / p.maxLife;
-      const curSize = p.size + (p.maxSize - p.size) * progress;
+      const curRadius = Math.max(0.8, (p.size + (p.maxSize - p.size) * progress) / 2);
       const curAlpha = p.alpha * (1 - progress);
 
-      // Stilisierte 16-Bit Rauchpixel
-      ctx.fillStyle = `rgba(215, 222, 235, ${curAlpha.toFixed(2)})`;
-      ctx.fillRect(Math.round(p.x), Math.round(p.y), Math.max(1, Math.round(curSize)), Math.max(1, Math.round(curSize)));
+      // Rauchiges Schieferblau / Aschgrau statt weißem Schneefall
+      ctx.fillStyle = `rgba(160, 175, 196, ${curAlpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, curRadius, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.restore();
   }
