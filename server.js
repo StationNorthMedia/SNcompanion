@@ -70,26 +70,37 @@ function findStationNorthMatch(queryText) {
     }
   }
 
-  // 3. Check for Artists (R&B/Soul & Hip-Hop)
-  const artists = stationNorthLexicon.artists || {};
-  for (const [key, artist] of Object.entries(artists)) {
-    if (key.length >= 3 && (q.includes(key) || (artist.name && q.includes(artist.name.toLowerCase())))) {
-      let albumText = '';
-      if (artist.albums && artist.albums.length > 0) {
-        albumText = '\n\n📀 **Meilenstein-Alben in den Racks von The Bricks:**\n' +
-          artist.albums.slice(0, 5).map(a => `• **${a.title}** (${a.year || 'Klassiker'})${a.tracks && a.tracks.length > 0 ? ': *' + a.tracks.slice(0, 4).join(', ') + '*' : ''}`).join('\n');
-      }
-      return {
-        type: 'artist',
-        title: artist.name,
-        data: artist,
-        text: `🎧 **Station North Music File: ${artist.name} (${artist.genre})**\n\n${artist.bio || 'Legendäre Musik-Ikone auf der Station North Playlist.'}${albumText}`,
-        spoken: `Station North Musik-Akte zu ${artist.name}. ${artist.bio ? artist.bio.slice(0, 200) : ''}`
-      };
-    }
+  // 3. Check for The Boss personally
+  if (q.includes('der boss') || q.includes('the boss')) {
+    return {
+      type: 'character',
+      title: 'The Boss – Architect of the Grid',
+      targetScene: 'persona_sn_boss',
+      text: `⚡ **The Boss (Systems Architect & Grid Founder):**\n\n` +
+        `• **Rolle:** Ruhiger, kühler europäischer Entwickler und Architekt von Station North.\n` +
+        `• **Das System:** Hat in den Tiefen von *The Bricks* die Server-Racks verdrahtet, die Audio-Pipelines gebaut und die Frequenz zum Leben erweckt.\n` +
+        `• **Markenzeichen:** Dunkler Mantel, markanter Blick, immer im Schatten der Server oder am Steuer des grauen B6.\n` +
+        `• **Leitmotiv:** *„The Boss built the grid, and the Queen is the signal.“*`,
+      spoken: `The Boss: Der europäische Architekt des Station North Grids. Baute The Bricks, fährt den grauen B6 und steuert die Audio-Infrastruktur im Hintergrund.`
+    };
   }
 
-  // 4. Check for The Gray B6 (Audi A4 B6 Limousine des Bosses)
+  // 4. Check for The Queen personally
+  if (q.includes('die queen') || q.includes('the queen') || q.includes('faith')) {
+    return {
+      type: 'character',
+      title: 'The Queen (Faith) – Voice & Soul of Station North',
+      targetScene: 'persona_sn_queen',
+      text: `👑 **The Queen / Faith (Voice & Soul of Station North):**\n\n` +
+        `• **Rolle:** Die charismatische Kult-Stimme, Host und Herzschlag von Station North.\n` +
+        `• **Die Story:** An einer verregneten Ecke der North Avenue vom Boss im grauen B6 aufgelesen, entdeckte sie im Keller von *The Bricks* ihre unvergleichliche Stimme.\n` +
+        `• **Markenzeichen:** Hoher Dutt (Updo), silberne Kreolen, Lederjacke, samtig-rauchiges Timbre für late-night Radio.\n` +
+        `• **Leitmotiv:** *„The Boss built the grid, and I am the signal.“*`,
+      spoken: `The Queen: Faith, die samtig-rauchige Stimme von Station North. Sie haucht der Frequenz des Bosses Leben ein.`
+    };
+  }
+
+  // 5. Check for The Gray B6 (Audi A4 B6 Limousine des Bosses)
   if (q.includes('b6') || q.includes('audi') || q.includes('harman') || q.includes('kardon') || q.includes('limousine') || q.includes('limo') || q.includes('tiefergelegt') || q.includes('tieferlegung') || (q.includes('auto') && (q.includes('boss') || q.includes('station north')))) {
     return {
       type: 'vehicle',
@@ -106,34 +117,23 @@ function findStationNorthMatch(queryText) {
     };
   }
 
-  // 5. Check for The Boss personally
-  if (q.includes('der boss') || q.includes('the boss')) {
-    return {
-      type: 'character',
-      title: 'The Boss – Architect of the Grid',
-      targetScene: 'persona_sn_boss',
-      text: `⚡ **The Boss (Systems Architect & Grid Founder):**\n\n` +
-        `• **Rolle:** Ruhiger, kühler europäischer Entwickler und Architekt von Station North.\n` +
-        `• **Das System:** Hat in den Tiefen von *The Bricks* die Server-Racks verdrahtet, die Audio-Pipelines gebaut und die Frequenz zum Leben erweckt.\n` +
-        `• **Markenzeichen:** Dunkler Mantel, selbstgedrehtes Zigarettchen im Mundwinkel, immer im Schatten der Server oder am Steuer des grauen B6.\n` +
-        `• **Leitmotiv:** *„The Boss built the grid, and the Queen is the signal.“*`,
-      spoken: `The Boss: Der europäische Architekt des Station North Grids. Baute The Bricks, fährt den grauen B6 und steuert die Audio-Infrastruktur im Hintergrund.`
-    };
-  }
-
-  // 6. Check for The Queen personally
-  if (q.includes('die queen') || q.includes('the queen') || q.includes('faith')) {
-    return {
-      type: 'character',
-      title: 'The Queen (Faith) – Voice & Soul of Station North',
-      targetScene: 'persona_sn_queen',
-      text: `👑 **The Queen / Faith (Voice & Soul of Station North):**\n\n` +
-        `• **Rolle:** Die charismatische Kult-Stimme, Host und Herzschlag von Station North.\n` +
-        `• **Die Story:** An einer verregneten Ecke der North Avenue vom Boss im grauen B6 aufgelesen, entdeckte sie im Keller von *The Bricks* ihre unvergleichliche Stimme.\n` +
-        `• **Markenzeichen:** Hoher Dutt (Updo), silberne Kreolen, Lederjacke, samtig-rauchiges Timbre für late-night Radio.\n` +
-        `• **Leitmotiv:** *„The Boss built the grid, and I am the signal.“*`,
-      spoken: `The Queen: Faith, die samtig-rauchige Stimme von Station North. Sie haucht der Frequenz des Bosses Leben ein.`
-    };
+  // 6. Check for Artists (R&B/Soul & Hip-Hop)
+  const artists = stationNorthLexicon.artists || {};
+  for (const [key, artist] of Object.entries(artists)) {
+    if (key.length >= 3 && (q.includes(key) || (artist.name && q.includes(artist.name.toLowerCase())))) {
+      let albumText = '';
+      if (artist.albums && artist.albums.length > 0) {
+        albumText = '\n\n📀 **Meilenstein-Alben in den Racks von The Bricks:**\n' +
+          artist.albums.slice(0, 5).map(a => `• **${a.title}** (${a.year || 'Klassiker'})${a.tracks && a.tracks.length > 0 ? ': *' + a.tracks.slice(0, 4).join(', ') + '*' : ''}`).join('\n');
+      }
+      return {
+        type: 'artist',
+        title: artist.name,
+        data: artist,
+        text: `🎧 **Station North Music File: ${artist.name} (${artist.genre})**\n\n${artist.bio || 'Legendäre Musik-Ikone auf der Station North Playlist.'}${albumText}`,
+        spoken: `Station North Musik-Akte zu ${artist.name}. ${artist.bio ? artist.bio.slice(0, 200) : ''}`
+      };
+    }
   }
 
   // 7. Check for General Lore (The Bricks, Manjaro Lounge, Station North)
@@ -230,7 +230,7 @@ function getLocalScenarioResponse(prompt) {
 
   const snMatch = findStationNorthMatch(q);
   if (snMatch) {
-    scene = 'persona_dj';
+    scene = snMatch.targetScene || 'persona_dj';
     reply = snMatch.text;
     spoken = snMatch.spoken || snMatch.text.replace(/[*_#`]/g, '').slice(0, 250);
   } else if (q.includes('koch') || q.includes('pfannkuchen') || q.includes('rezept') || q.includes('essen') || q.includes('backen')) {
@@ -674,9 +674,11 @@ WICHTIGSTE VORGABE:
   * [SCENE:persona_librarian] (Literatur, Bücher, Romane, Klassiker, Autoren, Bibliotheken)
   * [SCENE:persona_pilot] (Flugzeug, Fliegen, Cockpit, Landung, Navigation, Luftfahrt)
 
-WICHTIG FÜR STATION NORTH & MUSIK:
-- Wenn der Nutzer nach Station North, der Manjaro Lounge, The Bricks, der Queen (Faith), dem Boss, dem Wagen ("The Gray B6") oder nach Musik (R&B, Soul, 90s/2000s, Hip-Hop, Boom-Bap, 808s, Beats, DJing) fragt:
-  Wähle IMMER [SCENE:persona_dj]. Lyra kennt und liebt die Station North Lore: Das Studio in The Bricks, samtig-warmer R&B, schwere 808-Bässe, late night cruising im grauen Audi B6 und das legendäre Leitmotiv: „The Boss built the grid, and the Queen is the signal“!
+WICHTIG FÜR STATION NORTH & DIE FIGUREN:
+- Geht es SPEZIELL um den Boss (den Entwickler, Erbauer, die Grid-Infrastruktur oder den grauen B6): Wähle IMMER [SCENE:persona_sn_boss]!
+- Geht es SPEZIELL um die Queen / Faith (ihre Stimme, ihre Geschichte, ihre On-Air-Zitate): Wähle IMMER [SCENE:persona_sn_queen]!
+- Geht es ALLGEMEIN um Musik, R&B, Soul, Hip-Hop, Beats, Vinyl oder die Manjaro Lounge: Wähle [SCENE:persona_dj]!
+- Lyra kennt und liebt die Station North Lore: Das Studio in The Bricks, samtig-warmer R&B, schwere 808-Bässe, late night cruising im grauen Audi B6 und das legendäre Leitmotiv: „The Boss built the grid, and the Queen is the signal“!
 - AUTHENTISCHE FAKTEN ZUM WAGEN DES BOSSES ("The Gray B6") – KEINE LÜGEN ODER RATEN:
   • Karosserie: Audi A4 B6 als echte LIMOUSINE (kein Avant/Kombi!).
   • Lackierung: Spezieller, markanter Blaugrau-Ton Metallic.
@@ -794,7 +796,7 @@ MERKE: Wenn die Frage nicht ganz eindeutig zu einem Spezialgebiet gehört, wähl
                 // Extract Scene tag
                 let scene = 'persona_casual';
                 let reply = rawText;
-                const sceneMatch = rawText.match(/\[SCENE:(persona_[a-z]+|scene_[a-z]+)\]/i);
+                const sceneMatch = rawText.match(/\[SCENE:(persona_[a-z0-9_]+|scene_[a-z0-9_]+)\]/i);
                 if (sceneMatch) {
                   scene = sceneMatch[1].toLowerCase();
                   if (scene === 'scene_cooking') scene = 'persona_chef';
