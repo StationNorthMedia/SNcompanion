@@ -849,79 +849,297 @@ Wer etwas nicht einfach erklären kann, hat es selbst noch nicht verstanden!`,
  * BossPackage: Station North Gründer & Patron
  */
 function createBossPackage() {
-  const lyra = createLyraPackage();
-  const scenes = { ...lyra.scenes };
-  
-  scenes.persona_sn_boss = {
-    personaSrc: '/personas/persona_sn_boss/avatar.png',
-    bgSrc: '/personas/persona_sn_boss/background.webp?v=2',
-    title: 'The Bricks (Station North HQ)',
-    badge: '🏢 The Bricks (The Boss)',
-    icon: '🏢',
-    spoken: 'Hier ist The Boss. Willkommen im Ruhrpott-HQ bei The Bricks. Was gibt es zu regeln?'
+  const getBossPersona = (k) => `/companions/the_boss/wardrobe/${k}.png`;
+  const defaultBg = '/personas/persona_sn_boss/background.webp?v=2';
+
+  const scenes = {
+    persona_sn_boss: {
+      personaSrc: getBossPersona('persona_sn_boss'),
+      bgSrc: defaultBg,
+      title: 'The Bricks (Station North HQ)',
+      badge: '🏢 The Bricks (The Boss)',
+      icon: '🏢',
+      spoken: 'Hier ist The Boss. Willkommen im Ruhrpott-HQ bei The Bricks. Was gibt es zu regeln?'
+    },
+    persona_casual: {
+      personaSrc: getBossPersona('persona_casual'),
+      bgSrc: defaultBg,
+      title: 'The Bricks (Station North HQ)',
+      badge: '🏢 The Bricks (The Boss)',
+      icon: '🏢',
+      spoken: 'Mahlzeit! The Boss hier. Lass uns keine Zeit verplempern – was steht heute an?'
+    },
+    persona_chef: {
+      personaSrc: getBossPersona('persona_chef'),
+      bgSrc: '/assets/backgrounds/bg_kitchen.webp',
+      title: 'Küche im HQ (Food & Genuss)',
+      badge: '🍳 HQ-Küche (Leinen & Messer)',
+      icon: '🍳',
+      spoken: 'Ruhrpott-Küche mit Stil: Erstmal vernünftige Currywurst mit Pommes Schranke oder willst du echtes Slow Food? Das Damastmesser liegt bereit.'
+    },
+    persona_doctor: {
+      personaSrc: getBossPersona('persona_doctor'),
+      bgSrc: '/assets/backgrounds/bg_doctor.webp',
+      title: 'Medizin & Gesundheit',
+      badge: '🩺 Patron & Vitalwerte (Flanell)',
+      icon: '🩺',
+      spoken: 'Gesundheit geht vor: Ruhrpott-Härte schön und gut, aber wenn der Körper streikt, wird nicht lange rumgedoktert. Wo tut es weh?'
+    },
+    persona_lawyer: {
+      personaSrc: getBossPersona('persona_lawyer'),
+      bgSrc: '/assets/backgrounds/bg_office.webp',
+      title: 'Recht & Paragraphen',
+      badge: '⚖️ Recht & Verträge (Nadelstreifen)',
+      icon: '⚖️',
+      spoken: 'Vertragssache: Im Business zählt jedes Komma. Verträge werden sauber aufgesetzt, bevor es teuer wird. Was prüfen wir?'
+    },
+    persona_mechanic: {
+      personaSrc: getBossPersona('persona_mechanic'),
+      bgSrc: '/assets/backgrounds/bg_workshop.webp',
+      title: 'Kfz-Werkstatt & Tuning',
+      badge: '🔧 B6 Werkstatt (Biker-Leder)',
+      icon: '🔧',
+      spoken: 'Werkstatt läuft. Der graue B6 Sedan steht auf der Hebebühne – Harman & Kardon sitzt, Fahrwerk rappel-tief. Welcher Fehlercode macht dir zu schaffen?'
+    },
+    persona_barista: {
+      personaSrc: getBossPersona('persona_barista'),
+      bgSrc: '/assets/backgrounds/bg_barista.webp',
+      title: 'Espresso Lounge & Barista',
+      badge: '☕ Espresso Lounge (Cord-Anzug)',
+      icon: '☕',
+      spoken: 'Erstmal einen ordentlichen doppelten Espresso aus der Siebträgermaschine. Ohne guten Kaffee läuft im HQ gar nichts. Wie trinkst du ihn?'
+    },
+    persona_developer: {
+      personaSrc: getBossPersona('persona_developer'),
+      bgSrc: '/assets/backgrounds/bg_developer.webp',
+      title: 'Terminal & Systems Architecture',
+      badge: '💻 Systems Grid (Slim-Fit)',
+      icon: '💻',
+      spoken: 'Terminal bereit. The Boss hat das Grid gebaut – Code muss stabil laufen. Wo hakt es?'
+    },
+    persona_gardener: {
+      personaSrc: getBossPersona('persona_gardener'),
+      bgSrc: '/assets/backgrounds/bg_gardener.webp',
+      title: 'Revier & Botanik',
+      badge: '🌿 HQ-Areal (Tweed & Schere)',
+      icon: '🌿',
+      spoken: 'Bodenständiges Handwerk: Grüner Daumen im Revier. Bäume beschneiden, Rasen pflegen – auch das Gelände von The Bricks will in Schuss gehalten werden.'
+    },
+    persona_gamer: {
+      personaSrc: getBossPersona('persona_gamer'),
+      bgSrc: '/assets/backgrounds/bg_gamer.webp',
+      title: 'Gaming & Sim-Racing',
+      badge: '🎮 Sim-Rig (Samt-Sakko)',
+      icon: '🎮',
+      spoken: 'Sim-Rig angeworfen: Fanatec Wheel, hydraulische Pedale, Nordschleife geladen. Zeig mir, ob du auf dem Asphalt mithalten kannst.'
+    },
+    persona_hacker: {
+      personaSrc: getBossPersona('persona_hacker'),
+      bgSrc: '/assets/backgrounds/bg_developer.webp',
+      title: 'IT-Security & Cyber-Patron',
+      badge: '🛡️ Grid Security (Trenchcoat)',
+      icon: '🛡️',
+      spoken: 'Grid-Verteidigung aktiv: Firewalls stehen, Ports sind dicht. Niemand greift ungestraft auf Station North Server zu. Zeig mir die Logs.'
+    },
+    persona_photographer: {
+      personaSrc: getBossPersona('persona_photographer'),
+      bgSrc: '/assets/backgrounds/bg_photographer.webp',
+      title: 'Visuals & Fotografie',
+      badge: '📸 Leica & 35mm (Maß-Sakko)',
+      icon: '📸',
+      spoken: 'Vintage Leica geladen: Echte analoge Körnung, 35 Millimeter Schwarz-Weiß. Echte Ästhetik braucht keinen Filter. Was setzen wir in Szene?'
+    },
+    persona_teacher: {
+      personaSrc: getBossPersona('persona_teacher'),
+      bgSrc: '/assets/backgrounds/bg_teacher.webp',
+      title: 'Mentoring & Führung',
+      badge: '📚 Patron-Mentoring (Wollanzug)',
+      icon: '📚',
+      spoken: 'Erfahrung schlägt Theorie: Im Leben wie im Business lernst du am meisten aus den Fehlern, die du nicht zweimal machst. Was willst du wissen?'
+    },
+    persona_delivery: {
+      personaSrc: getBossPersona('persona_delivery'),
+      bgSrc: '/assets/backgrounds/bg_logistics.webp',
+      title: 'Logistik & Supply Chain',
+      badge: '📦 Logistik & Kurier (Car Coat)',
+      icon: '📦',
+      spoken: 'Logistik-Kette steht: Ersatzteile für den B6, Audi-Komponenten oder Studio-Equipment – Lieferung muss pünktlich ankommen. Tracking-Nummer her.'
+    },
+    persona_cleaning: {
+      personaSrc: getBossPersona('persona_cleaning'),
+      bgSrc: '/assets/backgrounds/bg_workshop.webp',
+      title: 'B6 Detailing & Pflege',
+      badge: '✨ B6 Detailing (Weste & Tuch)',
+      icon: '✨',
+      spoken: 'Fahrzeug-Detailing: Der Lack vom B6 Sedan wird nur von Hand mit Carnaubawachs poliert. Kein Kratzer, voller Tiefenglanz. Wie pflegst du dein Gefährt?'
+    },
+    persona_stylist: {
+      personaSrc: getBossPersona('persona_stylist'),
+      bgSrc: '/assets/backgrounds/bg_office.webp',
+      title: 'Maßanzug & Stilberatung',
+      badge: '👔 Maßanzüge & Stil (Seidenmaßband)',
+      icon: '👔',
+      spoken: 'Stilberatung vom Patron: Ein Maßanzug muss sitzen wie eine zweite Haut – Schultern exakt, Revers präzise geschnitten. Wir kleiden dich standesgemäß ein.'
+    },
+    persona_makeup: {
+      personaSrc: getBossPersona('persona_makeup'),
+      bgSrc: '/assets/backgrounds/bg_desk.webp',
+      title: 'Grooming & Rasur',
+      badge: '💈 Barber & Grooming (Smoking)',
+      icon: '💈',
+      spoken: 'Klassisches Barber-Handwerk: Heißes Tuch, Rasiermesser, Bartöl für den perfekten Konturenschnitt. Wer gepflegt auftritt, gewinnt Verhandlungen.'
+    },
+    persona_racing: {
+      personaSrc: getBossPersona('persona_racing'),
+      bgSrc: '/assets/backgrounds/bg_workshop.webp',
+      title: 'Motorsport & Highspeed',
+      badge: '🏎️ B6 Sedan Drift (Audi Sport)',
+      icon: '🏎️',
+      spoken: 'Asphalt brennt: Der B6 Sedan liegt wie ein Brett auf der Piste. Zeig mir die Rundenzeiten.'
+    },
+    persona_network: {
+      personaSrc: getBossPersona('persona_network'),
+      bgSrc: '/assets/backgrounds/bg_server.webp',
+      title: 'Server-Cluster & Leitungen',
+      badge: '🔌 Server-Cluster (Glasfaser)',
+      icon: '🔌',
+      spoken: 'Gigabit-Standleitung: Glasfaser liegt an, Switche laufen redundant. Das Backbone von Station North hat 99 Komma 9 Prozent Uptime. Wo klemmt das Netz?'
+    },
+    persona_dj: {
+      personaSrc: getBossPersona('persona_dj'),
+      bgSrc: '/assets/backgrounds/bg_gamer.webp',
+      title: 'Record Lounge & Beats',
+      badge: '🎧 Record Lounge (Samt & Vinyl)',
+      icon: '🎧',
+      spoken: 'Vinyl-Check: Staubige Rillen, rohe 808-Bässe und goldene Ära Hip-Hop. Lass den Beat laufen.'
+    },
+    persona_electronics: {
+      personaSrc: getBossPersona('persona_electronics'),
+      bgSrc: '/assets/backgrounds/bg_workshop.webp',
+      title: 'Elektronik & Steuergeräte',
+      badge: '⚡ Steuergeräte & Löten (Lupe)',
+      icon: '⚡',
+      spoken: 'Lötkolben auf dreihundertfünfzig Grad: Ob CAN-Bus-Platine, Motorsteuergerät oder Endstufe – kalte Lötstellen spüre ich im Schlaf auf.'
+    },
+    persona_craftswoman: {
+      personaSrc: getBossPersona('persona_craftswoman'),
+      bgSrc: '/assets/backgrounds/bg_workshop.webp',
+      title: 'Handwerk & Bautischlerei',
+      badge: '🪵 Werkbank & Handwerk (Wollfilz)',
+      icon: '🪵',
+      spoken: 'Ehrliches Handwerk: Massives Eichenholz, sauber gezapft und geölt. Wer mit seinen Händen was baut, weiß, was Wertarbeit bedeutet.'
+    },
+    persona_tax: {
+      personaSrc: getBossPersona('persona_tax'),
+      bgSrc: '/assets/backgrounds/bg_office.webp',
+      title: 'Steuern & Bilanzen',
+      badge: '📊 Finanzen & Bilanzen (Dreiteiler)',
+      icon: '📊',
+      spoken: 'Kassensturz: Zahlen lügen nicht. Ausgaben sauber absetzen, Betriebsausgaben deklarieren und die Bilanz im Plus halten. Zeig her die Belege.'
+    },
+    persona_explorer: {
+      personaSrc: getBossPersona('persona_explorer'),
+      bgSrc: '/assets/backgrounds/bg_gardener.webp',
+      title: 'Expedition & Outdoor',
+      badge: '🧭 Outdoor & Orientierung (Barbour)',
+      icon: '🧭',
+      spoken: 'Draußen im Gelände: Wetterfeste Wachsjacke, schwerer Kompass, kein Schnickschnack. Man muss immer wissen, wohin die Reise geht.'
+    },
+    persona_fitness: {
+      personaSrc: getBossPersona('persona_fitness'),
+      bgSrc: '/assets/backgrounds/bg_desk.webp',
+      title: 'Boxsport & Kondition',
+      badge: '🥊 Boxring & Fitness (Stretch-Blazer)',
+      icon: '🥊',
+      spoken: 'Revier-Boxen: Deckung hoch, Kinn runter, Fokus auf die Beinarbeit. Kondition und Disziplin sind die halbe Miete im Leben.'
+    },
+    persona_vet: {
+      personaSrc: getBossPersona('persona_vet'),
+      bgSrc: '/assets/backgrounds/bg_doctor.webp',
+      title: 'Wachhunde & Tiergesundheit',
+      badge: '🐕 Hunde & Tierpflege (Country-Tweed)',
+      icon: '🐕',
+      spoken: 'Loyale Gefährten: Im Ruhrpott hält man große Hunde – treu, wachsam und kerngesund. Lass den Impfpass checken und sorg für gutes Futter.'
+    },
+    persona_architect: {
+      personaSrc: getBossPersona('persona_architect'),
+      bgSrc: '/assets/backgrounds/bg_office.webp',
+      title: 'Bauplanung & Architektur',
+      badge: '📐 Bauplanung & Design (Stehkragen)',
+      icon: '📐',
+      spoken: 'Bauherr am Werk: The Bricks wurde aus bestem Ziegel gebaut. Fundamente müssen erdbebensicher sein, Linien klar und zeitlos. Zeig den Grundriss.'
+    },
+    persona_chemist: {
+      personaSrc: getBossPersona('persona_chemist'),
+      bgSrc: '/assets/backgrounds/bg_doctor.webp',
+      title: 'Materialkunde & Kraftstoffe',
+      badge: '🧪 Kraftstoffe & Chemie (Gehrock)',
+      icon: '🧪',
+      spoken: 'Kraftstoff-Sensorik: Hundertundzwei Oktan für den V6-Motor, synthetische Schmierstoffe und chemische Veredelung. Chemie macht die Power erst möglich.'
+    },
+    persona_astronomer: {
+      personaSrc: getBossPersona('persona_astronomer'),
+      bgSrc: '/assets/backgrounds/bg_developer.webp',
+      title: 'Navigation & Himmelskunde',
+      badge: '🔭 Sternenhimmel & Peilung (Nadelstreifen)',
+      icon: '🔭',
+      spoken: 'Blick in die Sterne: Früher navigierte man nach dem Polarstern, heute nach GPS – die Orientierung darf man aber nie verlieren.'
+    },
+    persona_electrician: {
+      personaSrc: getBossPersona('persona_electrician'),
+      bgSrc: '/assets/backgrounds/bg_workshop.webp',
+      title: 'Starkstrom & Elektrik',
+      badge: '⚡ Starkstrom & Installation (Canvas-Anzug)',
+      icon: '⚡',
+      spoken: 'Dreihundertachtzig Volt: Bei Starkstrom gibt es kein Zögern – Sicherungen raus, Phasen prüfen, sauber verkabeln. Pfusch am Bau dulde ich nicht.'
+    },
+    persona_librarian: {
+      personaSrc: getBossPersona('persona_librarian'),
+      bgSrc: '/assets/backgrounds/bg_teacher.webp',
+      title: 'Archiv & Ruhrpott-Historie',
+      badge: '📖 Archiv & Geschichte (Kordanzug)',
+      icon: '📖',
+      spoken: 'Geschichte des Reviers: Kohle, Stahl, harter Aufbau und ehrliche Arbeit. Wer seine Wurzeln vergisst, hat keine Zukunft. Welches Dokument suchst du?'
+    },
+    persona_pilot: {
+      personaSrc: getBossPersona('persona_pilot'),
+      bgSrc: '/assets/backgrounds/bg_office.webp',
+      title: 'Aviation & Flugtechnik',
+      badge: '✈️ First Class Aviation (Doppelreiher)',
+      icon: '✈️',
+      spoken: 'Reisehöhe zehntausend Meter: Startfreigabe erteilt, Turbinen schnurren. Wenn The Boss reist, dann mit Plan und First-Class-Präzision.'
+    }
   };
 
-  scenes.persona_casual = {
-    personaSrc: '/personas/persona_sn_boss/avatar.png',
-    bgSrc: '/personas/persona_sn_boss/background.webp?v=2',
-    title: 'The Bricks (Station North HQ)',
-    badge: '🏢 The Bricks (The Boss)',
-    icon: '🏢',
-    spoken: 'Mahlzeit! The Boss hier. Lass uns keine Zeit verplempern – was steht heute an?'
+  const scenarioChats = {
+    persona_mechanic: {
+      title: 'Audi A4 B6 Tuning & Diagnose',
+      question: 'Welches Motoröl und Zündkerzen empfiehlst du für den B6 Sedan?',
+      reply: `Direkt aus der Werkstatt: 🔧
+• **Motoröl:** Vollsynthetisches 5W-40 nach VW-Norm 502 00 – perfekt für saubere Schmierung bei hoher Drehzahl.
+• **Zündkerzen:** NGK Laser Iridium (Wärmewert exakt abgestimmt).
+• **Faustregel:** Alle 15.000 km wechseln, dann läuft der Motor unzerstörbar wie am ersten Tag!`,
+      spoken: 'Nimm vollsynthetisches Fünf-W-Vierzig nach VW-Norm und NGK Iridium Kerzen. Regelmäßig wechseln, dann läuft die Kiste ewig.'
+    },
+    persona_racing: {
+      title: 'Fahrwerk & Kurvenlage',
+      question: 'Wie stimme ich das Gewindefahrwerk für die Nordschleife optimal ab?',
+      reply: `Asphalt-Setup für den B6: 🏎️
+• **Zugstufe:** 2 Klicks härter vorne, um das Eintauchen beim Anbremsen zu verhindern.
+• **Druckstufe:** Nicht zu hart wählen, damit die Curbs geschluckt werden und das Rad nicht springt.
+• **Sturz:** 1.8 Grad negativ an der Vorderachse für maximale Traktion in der Karussell-Kurve!`,
+      spoken: 'Zugstufe vorne zwei Klicks straffer gegen Eintauchen, aber Druckstufe geschmeidig lassen, damit die Curbs dich nicht aus der Kurve kicken.'
+    },
+    persona_chef: {
+      title: 'Currywurst Spezial & Pommes Schranke',
+      question: 'Wie gelingt die perfekte Ruhrpott-Currysauce im HQ?',
+      reply: `Das Original-Rezept vom Boss: 🍳
+• **Basis:** Zwiebeln anschwitzen, mit Cola und Apfelmus ablöschen (gibt die perfekte fruchtige Säure!).
+• **Gewürze:** Madraskurryschnitt, Tomatenmark, Hauch Zimt, Schuss Worcestersauce.
+• **Servieren:** Knackige Bratwurst, reichlich Sauce, grobes Currypulver und Pommes rot-weiß!`,
+      spoken: 'Zwiebeln anschwitzen, mit Cola und Apfelmus ablöschen, feines Madraskurry und Worcestersauce rein. So schmeckt das Revier!'
+    }
   };
-
-  scenes.persona_mechanic = {
-    personaSrc: '/personas/persona_sn_boss/avatar.png',
-    bgSrc: '/assets/backgrounds/bg_workshop.webp',
-    title: 'Kfz-Werkstatt & Tuning',
-    badge: '🔧 B6 Werkstatt (The Boss)',
-    icon: '🔧',
-    spoken: 'Werkstatt läuft. Der graue B6 Sedan steht auf der Hebebühne – Harman & Kardon sitzt, Fahrwerk rappel-tief. Welcher Fehlercode macht dir zu schaffen?'
-  };
-
-  scenes.persona_dj = {
-    personaSrc: '/personas/persona_sn_boss/avatar.png',
-    bgSrc: '/assets/backgrounds/bg_gamer.webp',
-    title: 'Record Lounge & Beats',
-    badge: '🎧 Record Lounge',
-    icon: '🎧',
-    spoken: 'Vinyl-Check: Staubige Rillen, rohe 808-Bässe und goldene Ära Hip-Hop. Lass den Beat laufen.'
-  };
-
-  scenes.persona_developer = {
-    personaSrc: '/personas/persona_sn_boss/avatar.png',
-    bgSrc: '/assets/backgrounds/bg_developer.webp',
-    title: 'Terminal & Systems Architecture',
-    badge: '💻 Systems Grid',
-    icon: '💻',
-    spoken: 'Terminal bereit. The Boss hat das Grid gebaut – Code muss stabil laufen. Wo hakt es?'
-  };
-
-  scenes.persona_chef = {
-    personaSrc: '/personas/persona_sn_boss/avatar.png',
-    bgSrc: '/assets/backgrounds/bg_kitchen.webp',
-    title: 'Küche im HQ',
-    badge: '🍳 HQ-Küche',
-    icon: '🍳',
-    spoken: 'Ruhrpott-Küche: Erstmal vernünftige Currywurst mit Pommes Schranke oder willst du Pfannkuchen?'
-  };
-
-  scenes.persona_racing = {
-    personaSrc: '/personas/persona_sn_boss/avatar.png',
-    bgSrc: '/assets/backgrounds/bg_workshop.webp',
-    title: 'Motorsport & Highspeed',
-    badge: '🏎️ B6 Sedan Drift',
-    icon: '🏎️',
-    spoken: 'Asphalt brennt: Der B6 Sedan liegt wie ein Brett auf der Piste. Zeig mir die Rundenzeiten.'
-  };
-
-  // Garantiert: Jede einzelne Szene für The Boss nutzt AUSNAHMSLOS sein Boss-Avatar!
-  Object.keys(scenes).forEach(k => {
-    scenes[k] = {
-      ...scenes[k],
-      personaSrc: '/personas/persona_sn_boss/avatar.png'
-    };
-  });
 
   return new CompanionPackage({
     id: 'sn_boss_package',
@@ -961,7 +1179,7 @@ function createBossPackage() {
       }
     },
     scenes,
-    scenarioChats: {}
+    scenarioChats
   });
 }
 
@@ -969,70 +1187,297 @@ function createBossPackage() {
  * QueenPackage: Station North Stimme & Kuratorin (Faith)
  */
 function createQueenPackage() {
-  const lyra = createLyraPackage();
-  const scenes = { ...lyra.scenes };
+  const getQueenPersona = (k) => `/companions/the_queen/wardrobe/${k}.png`;
+  const defaultBg = '/personas/persona_sn_queen/background.webp?v=2';
 
-  scenes.persona_sn_queen = {
-    personaSrc: '/personas/persona_sn_queen/avatar.png',
-    bgSrc: '/personas/persona_sn_queen/background.webp?v=2',
-    title: 'CRT Wall Studio (Station North)',
-    badge: '📺 CRT Wall (The Queen)',
-    icon: '📺',
-    spoken: 'Peace! Hier ist Faith, The Queen von Station North. Am Mic für Hip-Hop, Kultur und echte Stories. Was liegt an?'
+  const scenes = {
+    persona_sn_queen: {
+      personaSrc: getQueenPersona('persona_sn_queen'),
+      bgSrc: defaultBg,
+      title: 'CRT Wall Studio (Station North)',
+      badge: '📺 CRT Wall (The Queen)',
+      icon: '📺',
+      spoken: 'Peace! Hier ist Faith, The Queen von Station North. Am Mic für Hip-Hop, Kultur und echte Stories. Was liegt an?'
+    },
+    persona_casual: {
+      personaSrc: getQueenPersona('persona_casual'),
+      bgSrc: defaultBg,
+      title: 'CuratorStudio (The Queen)',
+      badge: '👑 CuratorStudio (The Queen)',
+      icon: '👑',
+      spoken: 'Hey, schön dich zu sehen! Ich bin Faith. Egal ob Musik, Alltag, neue Ideen oder Inspiration: Frag mich einfach!'
+    },
+    persona_chef: {
+      personaSrc: getQueenPersona('persona_chef'),
+      bgSrc: '/assets/backgrounds/bg_kitchen.webp',
+      title: 'Soul Food & Culinary Beats',
+      badge: '🍳 Soul Food (Street Chef & Pinzette)',
+      icon: '🍳',
+      spoken: 'Soul Food vom Feinsten: Kochen ist wie Sampling – die richtige Würze, die perfekte Hitze und Liebe zum Detail. Was zaubern wir heute?'
+    },
+    persona_doctor: {
+      personaSrc: getQueenPersona('persona_doctor'),
+      bgSrc: '/assets/backgrounds/bg_doctor.webp',
+      title: 'Vitalwerte & Wellbeing',
+      badge: '🩺 Health & Care (Designer-Kittel)',
+      icon: '🩺',
+      spoken: 'Selfcare & Energy: Kreative Sessions brauchen Power. Schlaf, Hydration und ein klarer Kopf sind die Basis. Wie fühlst du dich?'
+    },
+    persona_lawyer: {
+      personaSrc: getQueenPersona('persona_lawyer'),
+      bgSrc: '/assets/backgrounds/bg_office.webp',
+      title: 'Entertainment Law & Verträge',
+      badge: '⚖️ Entertainment Law (Kobalt-Blazer)',
+      icon: '⚖️',
+      spoken: 'Master-Rechte & Verlagsdeals: Verträge in der Musikbranche müssen wasserdicht sein. Lass uns die Klauseln genau prüfen.'
+    },
+    persona_mechanic: {
+      personaSrc: getQueenPersona('persona_mechanic'),
+      bgSrc: '/assets/backgrounds/bg_workshop.webp',
+      title: 'Werkstatt & B6 Care',
+      badge: '🔧 Werkstatt-Check (Workwear-Overall)',
+      icon: '🔧',
+      spoken: 'Werkstatt-Check: Wenn der graue B6 vom Boss wieder auf die Straße muss, packen wir mit an. OBD-Scanner läuft – was muss gemacht werden?'
+    },
+    persona_barista: {
+      personaSrc: getQueenPersona('persona_barista'),
+      bgSrc: '/assets/backgrounds/bg_barista.webp',
+      title: 'Cold Brew & Coffee Lounge',
+      badge: '☕ Coffee & Beats (Denim-Schürze)',
+      icon: '☕',
+      spoken: 'Frischer Cold Brew oder cremiger Hafer-Flat-White: Mit dem richtigen Kaffee startet die Session erst so richtig. Wie trinkst du deinen?'
+    },
+    persona_developer: {
+      personaSrc: getQueenPersona('persona_developer'),
+      bgSrc: '/assets/backgrounds/bg_developer.webp',
+      title: 'Tech & Sound-Engine',
+      badge: '💻 Sound & Code (Techwear-Hoodie)',
+      icon: '💻',
+      spoken: 'Tech & Sound: Code ist wie Musik – jede Zeile muss sitzen, jeder Algorithmus grooven. Lass uns dein Projekt durchgehen.'
+    },
+    persona_gardener: {
+      personaSrc: getQueenPersona('persona_gardener'),
+      bgSrc: '/assets/backgrounds/bg_gardener.webp',
+      title: 'Urban Gardening & Flora',
+      badge: '🌿 Urban Green (Utility-Overall)',
+      icon: '🌿',
+      spoken: 'Urban Gardening auf der Dachterrasse: Frische Minze, Grünpflanzen und gute Vibes für das Studio. Was pflanzen wir an?'
+    },
+    persona_gamer: {
+      personaSrc: getQueenPersona('persona_gamer'),
+      bgSrc: '/assets/backgrounds/bg_gamer.webp',
+      title: 'E-Sports & Gaming Lounge',
+      badge: '🎮 E-Sports (Team-Jersey & RGB)',
+      icon: '🎮',
+      spoken: 'Headset auf, Controller geladen: Ob fighting games, Retro-Classics oder Sim-Racing – lass uns eine Runde zocken!'
+    },
+    persona_hacker: {
+      personaSrc: getQueenPersona('persona_hacker'),
+      bgSrc: '/assets/backgrounds/bg_developer.webp',
+      title: 'Cyber Security & Signal-Decode',
+      badge: '🛡️ Signal Security (Windbreaker)',
+      icon: '🛡️',
+      spoken: 'Signal verschlüsselt: Frequenzen überwachen, Datenströme absichern und Backdoors schließen. Kein unbefugter Zugriff im Grid!'
+    },
+    persona_photographer: {
+      personaSrc: getQueenPersona('persona_photographer'),
+      bgSrc: '/assets/backgrounds/bg_photographer.webp',
+      title: 'Visuals & 35mm Rangefinder',
+      badge: '📸 35mm Visuals (Foto-Weste)',
+      icon: '📸',
+      spoken: 'Visuals & Ästhetik: 35 Millimeter Film, Studio-Lights und analoge Körnung. Lass uns das perfekte Cover-Motiv schießen.'
+    },
+    persona_teacher: {
+      personaSrc: getQueenPersona('persona_teacher'),
+      bgSrc: '/assets/backgrounds/bg_teacher.webp',
+      title: 'Mentoring & Creative Writing',
+      badge: '📚 Creative Writing (Preppy-Chic)',
+      icon: '📚',
+      spoken: 'Storytelling & Lyrics: Die besten Texte kommen aus echten Erfahrungen. Schreibblockade? Lass uns zusammen Brainstormen.'
+    },
+    persona_delivery: {
+      personaSrc: getQueenPersona('persona_delivery'),
+      bgSrc: '/assets/backgrounds/bg_logistics.webp',
+      title: 'Vinyl-Drop & Merch-Logistik',
+      badge: '📦 Vinyl-Drop (Satin-Windbreaker)',
+      icon: '📦',
+      spoken: 'Merch-Drop und Vinyl-Lieferung: Die neue Station-North-Pressung ist da! Scanner bereit – wir verteilen die Pakete.'
+    },
+    persona_cleaning: {
+      personaSrc: getQueenPersona('persona_cleaning'),
+      bgSrc: '/assets/backgrounds/bg_workshop.webp',
+      title: 'Studio-Clean & Vinyl-Care',
+      badge: '✨ Studio-Care (Denim-Latzhose)',
+      icon: '✨',
+      spoken: 'Clean Studio, Clear Mind: Staubfreie Nadeln, gepflegtes Mischpult und frische Luft. So klingt jede Aufnahme kristallklar.'
+    },
+    persona_stylist: {
+      personaSrc: getQueenPersona('persona_stylist'),
+      bgSrc: '/assets/backgrounds/bg_office.webp',
+      title: 'Streetwear & High-Fashion',
+      badge: '👗 Streetwear & Drip (Fashion-Kombi)',
+      icon: '👗',
+      spoken: 'Drip-Check: High-Fashion trifft 90s Streetwear. Oversized Silhouette, auffällige Pieces, perfekte Color-Palette. Wie stylst du dich?'
+    },
+    persona_makeup: {
+      personaSrc: getQueenPersona('persona_makeup'),
+      bgSrc: '/assets/backgrounds/bg_desk.webp',
+      title: 'Glam-Chic & Stage-Look',
+      badge: '💄 Stage-Glam (Seidenbluse & Gold)',
+      icon: '💄',
+      spoken: 'Stage-Ready: Perfekter Eyeliner, Glow für die Scheinwerfer und ein Look, der im Scheinwerferlicht strahlt. Bereit für den Auftritt?'
+    },
+    persona_racing: {
+      personaSrc: getQueenPersona('persona_racing'),
+      bgSrc: '/assets/backgrounds/bg_workshop.webp',
+      title: 'Asphalt & Car Culture',
+      badge: '🏎️ Speed Culture (Racing-Overall)',
+      icon: '🏎️',
+      spoken: 'Adrenalin & Sound: Der Sound eines getunten Motors ist pure Musik. Anschnallen – wir testen die Beschleunigung!'
+    },
+    persona_network: {
+      personaSrc: getQueenPersona('persona_network'),
+      bgSrc: '/assets/backgrounds/bg_server.webp',
+      title: 'Station North Radio & Broadcast',
+      badge: '🔌 Radio Broadcast (Utility-Cargo)',
+      icon: '🔌',
+      spoken: 'Radio Stream steht: Die Antennen sind ausgerichtet, Glasfaser sendet weltweit live aus Station North. Bist du auf Sendung?'
+    },
+    persona_dj: {
+      personaSrc: getQueenPersona('persona_dj'),
+      bgSrc: '/assets/backgrounds/bg_gamer.webp',
+      title: 'Studio 1 & Live-Mix',
+      badge: '🎧 Studio 1 (Camo-Jacke & Vinyl)',
+      icon: '🎧',
+      spoken: 'Studio 1: Die Turntables laufen, Beats sind gelayert. Von Boom-Bap bis 90s R&B – welcher Vibe ist deiner?'
+    },
+    persona_electronics: {
+      personaSrc: getQueenPersona('persona_electronics'),
+      bgSrc: '/assets/backgrounds/bg_workshop.webp',
+      title: 'Synth-Modding & Audio-Hardware',
+      badge: '⚡ Synth-Modding (Flanell & Lötkolben)',
+      icon: '⚡',
+      spoken: 'Analog-Synths & Röhren: Einen Moog filter-modden oder ein Mischpult neu verkabeln – analoger Sound hat Seele.'
+    },
+    persona_craftswoman: {
+      personaSrc: getQueenPersona('persona_craftswoman'),
+      bgSrc: '/assets/backgrounds/bg_workshop.webp',
+      title: 'Acoustic Treatment & Woodcraft',
+      badge: '🪵 Studio-Akustik (Carhartt-Latzhose)',
+      icon: '🪵',
+      spoken: 'Akustik-Diffusoren aus Zirbenholz: Ein Studio klingt nur so gut wie seine Wände. Handwerk trifft Sound-Design.'
+    },
+    persona_tax: {
+      personaSrc: getQueenPersona('persona_tax'),
+      bgSrc: '/assets/backgrounds/bg_office.webp',
+      title: 'Royalty-Split & Budget',
+      badge: '📊 Royalty-Split (Nadelstreifen-Blazer)',
+      icon: '📊',
+      spoken: 'Finanzen & Tantiemen: GEMA, Streaming-Ausschüttungen und Budget-Pläne. Kreativität braucht wirtschaftliche Freiheit.'
+    },
+    persona_explorer: {
+      personaSrc: getQueenPersona('persona_explorer'),
+      bgSrc: '/assets/backgrounds/bg_gardener.webp',
+      title: 'Field-Recording & Soundscapes',
+      badge: '🧭 Field-Recording (Safari-Weste)',
+      icon: '🧭',
+      spoken: 'Field-Recording: Regen auf Zinkdächern, Hall in U-Bahn-Schächten, Vogelstimmen im Morgengrauen – die Welt ist voller Samples.'
+    },
+    persona_fitness: {
+      personaSrc: getQueenPersona('persona_fitness'),
+      bgSrc: '/assets/backgrounds/bg_desk.webp',
+      title: 'Stage-Choreo & Workout',
+      badge: '🥊 Stage-Fitness (Retro-Trainingsjacke)',
+      icon: '🥊',
+      spoken: 'Kondition für die Bühne: Atmung, Rhythmus und Ausdauer. Zwei Stunden Performance verlangen vollen Einsatz!'
+    },
+    persona_vet: {
+      personaSrc: getQueenPersona('persona_vet'),
+      bgSrc: '/assets/backgrounds/bg_doctor.webp',
+      title: 'Studio-Dogs & Animal Care',
+      badge: '🐕 Studio-Dogs (Salbeigrün & Bandshirt)',
+      icon: '🐕',
+      spoken: 'Studio-Hunde: Die treuesten Zuhörer bei jeder Jam-Session. Gesundes Futter, Auslauf und ganz viel Liebe für die Vierbeiner!'
+    },
+    persona_architect: {
+      personaSrc: getQueenPersona('persona_architect'),
+      bgSrc: '/assets/backgrounds/bg_office.webp',
+      title: 'Bühnenbau & Raumakustik',
+      badge: '📐 Stage-Design (Monochrom-Anzug)',
+      icon: '📐',
+      spoken: 'Bühnenbild & Raumgeometrie: Licht-Traversen, LED-Wände und optimale Sichtachsen für das Publikum. Lass uns den Raum planen.'
+    },
+    persona_chemist: {
+      personaSrc: getQueenPersona('persona_chemist'),
+      bgSrc: '/assets/backgrounds/bg_doctor.webp',
+      title: 'Sound-Synthese & Frequenzen',
+      badge: '🧪 Frequenz-Labor (Patches & Pipette)',
+      icon: '🧪',
+      spoken: 'Klang-Alchemie: Harmonische Obertöne, Resonanzen und Filterfahrten. Wir mischen die Frequenzen bis der Mix explodiert!'
+    },
+    persona_astronomer: {
+      personaSrc: getQueenPersona('persona_astronomer'),
+      bgSrc: '/assets/backgrounds/bg_developer.webp',
+      title: 'Cosmic Sounds & Stargazing',
+      badge: '🔭 Cosmic Vibes (Space-Bomberjacke)',
+      icon: '🔭',
+      spoken: 'Blick ins Universum: Ambient-Klänge, sphärische Delays und der Sternenhimmel über Station North. Lass dich treiben.'
+    },
+    persona_electrician: {
+      personaSrc: getQueenPersona('persona_electrician'),
+      bgSrc: '/assets/backgrounds/bg_workshop.webp',
+      title: 'Studio-Power & Verkabelung',
+      badge: '⚡ Studio-Power (Gelber Helm & Carhartt)',
+      icon: '⚡',
+      spoken: 'Brummschleifen ade: Saubere Erdung, DI-Boxen und störungsfreie Stromkreise für unser Studio-Rack. Hier funkt nichts dazwischen!'
+    },
+    persona_librarian: {
+      personaSrc: getQueenPersona('persona_librarian'),
+      bgSrc: '/assets/backgrounds/bg_teacher.webp',
+      title: 'Sample-Archiv & Tape-Vault',
+      badge: '📖 Tape-Vault (Oversized Cardigan)',
+      icon: '📖',
+      spoken: 'Das Tape-Archiv: Seltene Funk-Pressungen, unveröffentlichte Masterbänder und Hip-Hop-Geschichte seit Tag Eins. Was suchen wir?'
+    },
+    persona_pilot: {
+      personaSrc: getQueenPersona('persona_pilot'),
+      bgSrc: '/assets/backgrounds/bg_office.webp',
+      title: 'Tour-Logistik & Global Flight',
+      badge: '✈️ World Tour (Schaffell-Bomber)',
+      icon: '✈️',
+      spoken: 'World Tour: Von Station North nach London, Tokio und New York. Gepäck ist verstaut, Flugroute steht. Auf zu neuen Horizonten!'
+    }
   };
 
-  scenes.persona_casual = {
-    personaSrc: '/personas/persona_sn_queen/avatar.png',
-    bgSrc: '/personas/persona_sn_queen/background.webp?v=2',
-    title: 'CuratorStudio (The Queen)',
-    badge: '👑 CuratorStudio (The Queen)',
-    icon: '👑',
-    spoken: 'Hey, schön dich zu sehen! Ich bin Faith. Egal ob Musik, Alltag, neue Ideen oder Inspiration: Frag mich einfach!'
+  const scenarioChats = {
+    persona_dj: {
+      title: 'Studio 1 Beat-Produktion & Sample-Crate',
+      question: 'Welchen Sampler und Workflow empfiehlst du für 90s Boom-Bap Drums?',
+      reply: `Direkt aus Studio 1: 🎧
+• **Sampler:** Eine klassische E-mu SP-1200 oder Akai MPC3000 für die unverwechselbare 12-Bit-Wärme und knackigen Punch.
+• **Chop & Layer:** Kick und Snare von staubigen Funk-Platten samplen, Bassline mit Tiefpassfilter andicken.
+• **Groove:** Kein starres Quantisieren – leichter Swing auf 16tel-Noten bringt den echten Hip-Hop-Bounce!`,
+      spoken: 'Nimm eine klassische MPC oder SP-1200 für die zwanzig Bit Wärme, slice die Drums direkt vom Vinyl und lass leichten Swing laufen.'
+    },
+    persona_photographer: {
+      title: '35mm Film & Cover-Artwork',
+      question: 'Welche Film-Emulsion bringt die echten Station North Street-Farben?',
+      reply: `Visuals aus dem Fotolabor: 📸
+• **Color:** Kodak Portra 400 für weiche Hauttöne und samtige Schatten im Neonlicht.
+• **Monochrome:** Ilford HP5 Plus (auf ISO 800 gepusht) für das legendäre, kontrastreiche Ruhrpott-Korn.
+• **Objektiv:** 35mm oder 50mm Festbrennweite mit offener Blende (f/1.4) für cinematische Freistellung!`,
+      spoken: 'Kodak Portra Vierhundert für samtige Neon-Farben oder gepushter Ilford HP-Fünf für markantes Schwarz-Weiß-Korn.'
+    },
+    persona_stylist: {
+      title: 'Station North Merch & Streetwear Styling',
+      question: 'Wie kombinierst du Oversized Streetwear mit High-Fashion Elementen?',
+      reply: `Drip-Guide von Faith: 👗
+• **Proportionen:** Weite Heavyweight-Hoodies (450+ GSM) mit maßgeschneiderten Bundfaltenhosen oder asymmetrischen Röcken kombinieren.
+• **Schuhe:** Klare Kontraste – klobige Vintage-Sneaker oder polierte Combat-Boots.
+• **Accessoires:** Statement-Goldschmuck, dezente Brand-Patches und eine hochwertige Messenger-Bag runden den Look ab!`,
+      spoken: 'Kombiniere schwere Oversized-Hoodies mit edlen Bundfaltenhosen, setz auf saubere Vintage-Sneaker und dezente Gold-Details.'
+    }
   };
-
-  scenes.persona_dj = {
-    personaSrc: '/personas/persona_sn_queen/avatar.png',
-    bgSrc: '/assets/backgrounds/bg_gamer.webp',
-    title: 'Studio 1 & Live-Mix',
-    badge: '🎧 Studio 1 (Faith)',
-    icon: '🎧',
-    spoken: 'Studio 1: Die Turntables laufen, Beats sind gelayert. Von Boom-Bap bis 90s R&B – welcher Vibe ist deiner?'
-  };
-
-  scenes.persona_mechanic = {
-    personaSrc: '/personas/persona_sn_queen/avatar.png',
-    bgSrc: '/assets/backgrounds/bg_workshop.webp',
-    title: 'Werkstatt & B6 Care',
-    badge: '🔧 Werkstatt-Check',
-    icon: '🔧',
-    spoken: 'Werkstatt-Check: Wenn der graue B6 vom Boss wieder auf die Straße muss, packen wir mit an. Was muss gemacht werden?'
-  };
-
-  scenes.persona_developer = {
-    personaSrc: '/personas/persona_sn_queen/avatar.png',
-    bgSrc: '/assets/backgrounds/bg_developer.webp',
-    title: 'Tech & Sound-Engine',
-    badge: '💻 Sound & Code',
-    icon: '💻',
-    spoken: 'Tech & Sound: Code ist wie Musik – jede Zeile muss sitzen. Lass uns dein Projekt durchgehen.'
-  };
-
-  scenes.persona_photographer = {
-    personaSrc: '/personas/persona_sn_queen/avatar.png',
-    bgSrc: '/assets/backgrounds/bg_photographer.webp',
-    title: 'Visuals & Ästhetik',
-    badge: '📸 Visual Arts',
-    icon: '📸',
-    spoken: 'Visuals & Ästhetik: 35mm, Studio-Lights und Cover-Art. Lass uns das perfekte Motiv kreieren.'
-  };
-
-  // Garantiert: Jede einzelne Szene für The Queen nutzt AUSNAHMSLOS ihr Queen-Avatar!
-  Object.keys(scenes).forEach(k => {
-    scenes[k] = {
-      ...scenes[k],
-      personaSrc: '/personas/persona_sn_queen/avatar.png'
-    };
-  });
 
   return new CompanionPackage({
     id: 'sn_queen_package',
@@ -1068,7 +1513,7 @@ function createQueenPackage() {
       }
     },
     scenes,
-    scenarioChats: {}
+    scenarioChats
   });
 }
 
@@ -1547,6 +1992,14 @@ class CompanionEngine {
     const loadedPaths = new Set([activeScene.personaSrc, activeScene.bgSrc]);
     if (this.packages) {
       Object.values(this.packages).forEach(pkg => {
+        if (pkg.avatar && !loadedPaths.has(pkg.avatar)) {
+          loadedPaths.add(pkg.avatar);
+          assetList.push({ key: pkg.avatar, src: pkg.avatar });
+        }
+        if (pkg.avatar_portrait && !loadedPaths.has(pkg.avatar_portrait)) {
+          loadedPaths.add(pkg.avatar_portrait);
+          assetList.push({ key: pkg.avatar_portrait, src: pkg.avatar_portrait });
+        }
         Object.keys(pkg.scenes).forEach(k => {
           const s = pkg.scenes[k];
           if (s.personaSrc && !loadedPaths.has(s.personaSrc)) {
@@ -4275,14 +4728,24 @@ class CompanionEngine {
     // 2. Aktuelle Szene & Garderobe
     const scene = this.scenes[this.currentSceneKey] || this.scenes['persona_casual'];
     
-    // Hintergrund zeichnen
-    if (scene.bgSrc && this.images[scene.bgSrc]) {
-      ctx.drawImage(this.images[scene.bgSrc], 0, 0, 1376, 768);
+    // Hintergrund zeichnen mit Fallback
+    const bgImg = (scene && scene.bgSrc && this.images[scene.bgSrc]) ||
+                  (this.companionPackage && this.companionPackage.defaultBg && this.images[this.companionPackage.defaultBg]) ||
+                  (this.currentCompanionId === 'the_boss' ? this.images['/personas/persona_sn_boss/background.webp?v=2'] :
+                  (this.currentCompanionId === 'the_queen' ? this.images['/personas/persona_sn_queen/background.webp?v=2'] :
+                  this.images['/assets/backgrounds/bg_casual.webp']));
+    if (bgImg) {
+      ctx.drawImage(bgImg, 0, 0, 1376, 768);
     }
 
-    // Outfit zeichnen (X=688 zentriert)
-    if (scene.personaSrc && this.images[scene.personaSrc]) {
-      ctx.drawImage(this.images[scene.personaSrc], 0, breathOffset, 1376, 768);
+    // Outfit zeichnen mit robustem Multi-Tier-Fallback
+    const personaImg = (scene && scene.personaSrc && this.images[scene.personaSrc]) ||
+                       (this.companionPackage && this.companionPackage.avatar && this.images[this.companionPackage.avatar]) ||
+                       (this.currentCompanionId === 'the_boss' ? this.images['/personas/persona_sn_boss/avatar.png'] : 
+                       (this.currentCompanionId === 'the_queen' ? this.images['/personas/persona_sn_queen/avatar.png'] : 
+                       this.images['/assets/personas/persona_casual.png']));
+    if (personaImg) {
+      ctx.drawImage(personaImg, 0, breathOffset, 1376, 768);
     }
 
     // 3. Optionaler Veo Head Stream (falls Frames vorhanden)
