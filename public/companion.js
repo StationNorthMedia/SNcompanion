@@ -16,6 +16,7 @@ class CompanionPackage {
     this.avatar_portrait = config.avatar_portrait || '/assets/personas/persona_casual.png';
     this.defaultScene = config.defaultScene || 'persona_casual';
     this.voice = config.voice || { gender: 'female', pitch: 1.05, rate: 1.0 };
+    this.features = config.features || null;
     this.scenes = config.scenes || {};
     this.scenarioChats = config.scenarioChats || {};
   }
@@ -816,6 +817,29 @@ Wer etwas nicht einfach erklären kann, hat es selbst noch nicht verstanden!`,
     name: 'Lyra',
     version: '4.3',
     voice: { gender: 'female', pitch: 1.05, rate: 1.0 },
+    features: {
+      eyes: {
+        src: '/assets/blink_169.png',
+        key: 'blink_169',
+        x: 615,
+        y: 130,
+        w: 150,
+        h: 45
+      },
+      mouth: {
+        x: 650,
+        y: 195,
+        w: 80,
+        h: 35,
+        visemes: [
+          null,
+          { key: 'viseme_1_169', src: '/assets/viseme_1_169.png' },
+          { key: 'viseme_2_169', src: '/assets/viseme_2_169.png' },
+          { key: 'viseme_3_169', src: '/assets/viseme_3_169.png' },
+          { key: 'viseme_4_169', src: '/assets/viseme_4_169.png' }
+        ]
+      }
+    },
     scenes,
     scenarioChats
   });
@@ -995,6 +1019,29 @@ function createQueenPackage() {
     avatar_portrait: '/personas/persona_sn_queen/avatar_portrait.png',
     defaultScene: 'persona_sn_queen',
     voice: { gender: 'female', pitch: 0.95, rate: 1.0 },
+    features: {
+      eyes: {
+        src: '/personas/persona_sn_queen/blink.png',
+        key: 'blink_queen',
+        x: 615,
+        y: 155,
+        w: 150,
+        h: 45
+      },
+      mouth: {
+        x: 648,
+        y: 225,
+        w: 80,
+        h: 40,
+        visemes: [
+          null,
+          { key: 'viseme_queen_1', src: '/personas/persona_sn_queen/viseme_1.png' },
+          { key: 'viseme_queen_2', src: '/personas/persona_sn_queen/viseme_2.png' },
+          { key: 'viseme_queen_3', src: '/personas/persona_sn_queen/viseme_3.png' },
+          { key: 'viseme_queen_4', src: '/personas/persona_sn_queen/viseme_4.png' }
+        ]
+      }
+    },
     scenes,
     scenarioChats: {}
   });
@@ -1418,6 +1465,16 @@ class CompanionEngine {
             assetList.push({ key: s.bgSrc, src: s.bgSrc });
           }
         });
+        if (pkg.features) {
+          if (pkg.features.eyes && pkg.features.eyes.src) {
+            assetList.push({ key: pkg.features.eyes.key, src: pkg.features.eyes.src });
+          }
+          if (pkg.features.mouth && pkg.features.mouth.visemes) {
+            pkg.features.mouth.visemes.forEach(v => {
+              if (v && v.src) assetList.push({ key: v.key, src: v.src });
+            });
+          }
+        }
       });
     } else {
       Object.keys(this.scenes).forEach(k => {
@@ -3517,6 +3574,25 @@ class CompanionEngine {
       }
     });
 
+    // Preload companion facial feature overlays (eyes / mouth)
+    if (this.companionPackage.features) {
+      const feat = this.companionPackage.features;
+      if (feat.eyes && feat.eyes.src && !this.images[feat.eyes.key]) {
+        const img = new Image();
+        img.src = feat.eyes.src;
+        img.onload = () => { this.images[feat.eyes.key] = img; };
+      }
+      if (feat.mouth && feat.mouth.visemes) {
+        feat.mouth.visemes.forEach(v => {
+          if (v && v.src && !this.images[v.key]) {
+            const img = new Image();
+            img.src = v.src;
+            img.onload = () => { this.images[v.key] = img; };
+          }
+        });
+      }
+    }
+
     this.updateCompanionUI();
 
     // Scene anpassen: falls aktuelle Szene im neuen Paket vorhanden, behalten, sonst Default
@@ -3635,7 +3711,11 @@ class CompanionEngine {
       return;
     }
 
-    // 4. Natürliches Augenblinzeln (verankert bei 615, 130)
+    // 4. Natürliches Augenblinzeln (Companion-spezifisch)
+    const feat = (this.companionPackage && this.companionPackage.features) ? this.companionPackage.features : null;
+    const eyeBox = (feat && feat.eyes) ? feat.eyes : { key: 'blink_169', x: 615, y: 130, w: 150, h: 45 };
+    const mouthBox = (feat && feat.mouth) ? feat.mouth : { x: 650, y: 195, w: 80, h: 35 };
+
     if (!this.isBlinking && now - this.lastBlinkTime > this.nextBlinkInterval) {
       this.isBlinking = true;
       this.lastBlinkTime = now;
@@ -3645,17 +3725,22 @@ class CompanionEngine {
       }, this.blinkDuration);
     }
 
-    if (this.isBlinking && this.images['blink_169']) {
-      ctx.drawImage(this.images['blink_169'], 615, 130 + breathOffset, 150, 45);
+    if (this.isBlinking && eyeBox && this.images[eyeBox.key]) {
+      ctx.drawImage(this.images[eyeBox.key], eyeBox.x, eyeBox.y + breathOffset, eyeBox.w, eyeBox.h);
     }
 
-    // 5. Lippen-Animation (verankert bei 650, 195)
+    // 5. Lippen-Animation (Companion-spezifisch)
     this.updateAudioViseme();
 
-    if (this.visemeIndex > 0) {
-      const visemeImg = this.images[`viseme_${this.visemeIndex}_169`];
+    if (this.visemeIndex > 0 && mouthBox) {
+      let visemeImg = null;
+      if (mouthBox.visemes && mouthBox.visemes[this.visemeIndex]) {
+        visemeImg = this.images[mouthBox.visemes[this.visemeIndex].key];
+      } else {
+        visemeImg = this.images[`viseme_${this.visemeIndex}_169`];
+      }
       if (visemeImg) {
-        ctx.drawImage(visemeImg, 650, 195 + breathOffset, 80, 35);
+        ctx.drawImage(visemeImg, mouthBox.x, mouthBox.y + breathOffset, mouthBox.w, mouthBox.h);
       }
     }
   }
