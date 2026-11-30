@@ -934,6 +934,33 @@ function createBossPackage() {
     avatar_portrait: '/personas/persona_sn_boss/avatar_portrait.png',
     defaultScene: 'persona_sn_boss',
     voice: { gender: 'male', pitch: 0.82, rate: 0.98 },
+    features: {
+      eyes: {
+        src: '/companions/the_boss/blink.png?v=1',
+        key: 'blink_boss',
+        x: 640,
+        y: 138,
+        w: 96,
+        h: 26
+      },
+      mouth: {
+        x: 640,
+        y: 195,
+        w: 100,
+        h: 45,
+        visemes: [
+          null,
+          { key: 'viseme_boss_1', src: '/companions/the_boss/viseme_1.png?v=1' },
+          { key: 'viseme_boss_2', src: '/companions/the_boss/viseme_2.png?v=1' },
+          { key: 'viseme_boss_3', src: '/companions/the_boss/viseme_3.png?v=1' },
+          { key: 'viseme_boss_4', src: '/companions/the_boss/viseme_4.png?v=1' }
+        ]
+      },
+      cigarette: {
+        tipX: 644,
+        tipY: 223
+      }
+    },
     scenes,
     scenarioChats: {}
   });
@@ -3875,6 +3902,86 @@ class CompanionEngine {
         ctx.drawImage(visemeImg, mouthBox.x, mouthBox.y + breathOffset, mouthBox.w, mouthBox.h);
       }
     }
+
+    // 6. Signature Feature: The Boss Cigarette Ember Glow & Live Pixel Smoke
+    if (this.currentCompanionId === 'the_boss' && feat && feat.cigarette) {
+      this.updateAndRenderBossCigarette(ctx, feat.cigarette, breathOffset, now);
+    }
+  }
+
+  updateAndRenderBossCigarette(ctx, cigMeta, breathOffset, now) {
+    if (!this.smokeParticles) this.smokeParticles = [];
+
+    // Drop tip slightly if mouth opens wide (visemes)
+    const jawDrop = (this.visemeIndex === 3 ? 2 : (this.visemeIndex === 2 ? 1 : (this.visemeIndex === 4 ? 1 : 0)));
+    const tipX = cigMeta.tipX || 644;
+    const tipY = (cigMeta.tipY || 223) + breathOffset + jawDrop;
+
+    // 1. Glow intensity based on speech volume (dynamisch beim Reden!)
+    // Im Ruhezustand sanftes Glimmen (0.20 .. 0.30)
+    let glow = 0.22 + Math.sin(now / 380) * 0.08;
+    if (this.isSpeaking && this.smoothedVolume > 4) {
+      // Beim Sprechen helles Aufglimmen gekoppelt an die Audio-Amplitude!
+      const audioBoost = Math.min(1.0, (this.smoothedVolume - 4) / 45);
+      glow = 0.52 + audioBoost * 0.48; // Bis zu 1.0 intensiv!
+    }
+
+    // 2. Glut & Heißer Kern rendern
+    ctx.save();
+    const rad = 2 + glow * 4.5;
+    const grad = ctx.createRadialGradient(tipX, tipY, 0.5, tipX, tipY, rad);
+    grad.addColorStop(0, `rgba(255, 235, 160, ${0.85 * glow})`);
+    grad.addColorStop(0.35, `rgba(255, 110, 20, ${0.65 * glow})`);
+    grad.addColorStop(1, 'rgba(255, 40, 0, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(tipX, tipY, rad, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Heißer Pixel-Kern
+    ctx.fillStyle = glow > 0.65 ? '#FFF8DC' : '#FF6600';
+    ctx.fillRect(Math.round(tipX - 1), Math.round(tipY - 1), 2, 2);
+    ctx.restore();
+
+    // 3. Aufsteigende Pixel-Rauchpartikel erzeugen
+    // Mehr Rauch, wenn er redet (Sprachdruck)
+    const spawnChance = this.isSpeaking ? 0.75 : 0.32;
+    if (Math.random() < spawnChance) {
+      this.smokeParticles.push({
+        x: tipX + (Math.random() - 0.5) * 1.5,
+        y: tipY - 1,
+        vx: -0.18 - Math.random() * 0.35, // Sanfter Drift nach links weg vom Gesicht
+        vy: -0.75 - Math.random() * 0.65, // Steigt nach oben
+        size: 1.2,
+        maxSize: 4.8 + Math.random() * 3.5,
+        alpha: 0.48 + (this.isSpeaking ? 0.22 : 0),
+        life: 0,
+        maxLife: 52 + Math.random() * 35,
+        curl: (Math.random() - 0.5) * 0.035
+      });
+    }
+
+    // 4. Rauchpartikel bewegen & im Pixelart-Stil zeichnen
+    ctx.save();
+    for (let i = this.smokeParticles.length - 1; i >= 0; i--) {
+      const p = this.smokeParticles[i];
+      p.life++;
+      if (p.life >= p.maxLife) {
+        this.smokeParticles.splice(i, 1);
+        continue;
+      }
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vx += p.curl;
+      const progress = p.life / p.maxLife;
+      const curSize = p.size + (p.maxSize - p.size) * progress;
+      const curAlpha = p.alpha * (1 - progress);
+
+      // Stilisierte 16-Bit Rauchpixel
+      ctx.fillStyle = `rgba(215, 222, 235, ${curAlpha.toFixed(2)})`;
+      ctx.fillRect(Math.round(p.x), Math.round(p.y), Math.max(1, Math.round(curSize)), Math.max(1, Math.round(curSize)));
+    }
+    ctx.restore();
   }
 
   setupPWA() {

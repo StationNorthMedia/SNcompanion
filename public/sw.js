@@ -1,5 +1,5 @@
-// Service Worker for Gemini Companion PWA (v5)
-const CACHE_NAME = 'gemini-companion-v5';
+// Service Worker for Gemini Companion PWA (v6)
+const CACHE_NAME = 'gemini-companion-v6';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
