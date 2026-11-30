@@ -216,7 +216,7 @@ const masterDoc = {
       {
         name: 'The Gray B6',
         city: 'Baltimore',
-        description: 'A dark-gray Audi B6 3.0 V6 Quattro with midnight-tinted windows, tuned for sub-bass response and late-night highway cruising.'
+        description: 'The Boss\'s personal Audi A4 B6 Limousine in a distinctive metallic blue-gray (Blaugrau-Metallic). Features full black leather interior, original Harman & Kardon sound system for flawless late-night acoustic mastering, and a brutal slam-lowering (rappel-tiefergelegt) making even 16-inch rims look massive on the front axle.'
       }
     ],
     characters: {

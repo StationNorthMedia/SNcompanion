@@ -89,8 +89,25 @@ function findStationNorthMatch(queryText) {
     }
   }
 
-  // 4. Check for General Lore (The Bricks, Audi B6, Queen, Boss, Manjaro Lounge)
-  if (q.includes('station north') || q.includes('manjaro') || q.includes('the bricks') || q.includes('audi b6') || (q.includes('b6') && q.includes('audi')) || q.includes('der boss') || q.includes('the boss') || q.includes('die queen') || q.includes('the queen') || q.includes('faith')) {
+  // 4. Check for The Gray B6 (Audi A4 B6 Limousine des Bosses)
+  if (q.includes('b6') || q.includes('audi') || q.includes('harman') || q.includes('kardon') || q.includes('limousine') || q.includes('limo') || q.includes('tiefergelegt') || q.includes('tieferlegung') || (q.includes('auto') && (q.includes('boss') || q.includes('station north')))) {
+    return {
+      type: 'vehicle',
+      title: 'The Gray B6 – Die Audi A4 Limousine des Bosses',
+      text: `🚘 **The Gray B6 (Station North Flaggschiff & rollendes Studio):**\n\n` +
+        `• **Karosserie:** Audi A4 B6 als echte **Limousine** (klassisches Stufenheck – definitiv kein Kombi/Avant!).\n` +
+        `• **Lackierung:** Spezieller, seltener **Blaugrau-Ton Metallic** mit charakteristischem Schimmer.\n` +
+        `• **Fahrwerk:** **Rappel-tiefergelegt** – der Wagen liegt extrem tief und satt auf der Straße, saugt sich förmlich in den Asphalt von Baltimore.\n` +
+        `• **Felgen-Effekt:** Durch die brutale Tieferlegung wirken selbst die originalen **16-Zoll-Felgen auf der Vorderachse gewaltig und riesig**, weil sie bündig im Radkasten stehen und kein Fingerbreit Luft bleibt.\n` +
+        `• **Interieur:** Feinstes **Vollleder** in Schwarz.\n` +
+        `• **Soundsystem:** Originales **Harman & Kardon-Soundsystem** – unverfälschte Werks-Akustik mit messerscharfen Höhen und rollendem Bass für 90s/2000s R&B und tiefe 808-Bässe.\n\n` +
+        `*„The Boss built the grid, and the Queen is the signal – aber der graue B6 bringt den Sound auf die Straße.“*`,
+      spoken: `Der graue B6 ist die rappel-tiefergelegte Audi A4 Limousine des Bosses in speziellem Blaugrau-Metallic, mit Vollleder und originalem Harman-Kardon-Soundsystem. Durch die Tieferlegung sehen selbst die 16-Zoll-Felgen vorne extrem gewaltig aus!`
+    };
+  }
+
+  // 5. Check for General Lore (The Bricks, Queen, Boss, Manjaro Lounge)
+  if (q.includes('station north') || q.includes('manjaro') || q.includes('the bricks') || q.includes('der boss') || q.includes('the boss') || q.includes('die queen') || q.includes('the queen') || q.includes('faith')) {
     return {
       type: 'lore',
       title: 'Station North & Manjaro Lounge',
@@ -626,8 +643,15 @@ WICHTIGSTE VORGABE:
   * [SCENE:persona_pilot] (Flugzeug, Fliegen, Cockpit, Landung, Navigation, Luftfahrt)
 
 WICHTIG FÜR STATION NORTH & MUSIK:
-- Wenn der Nutzer nach Station North, der Manjaro Lounge, The Bricks, der Queen (Faith), dem Boss ("The Gray B6") oder nach Musik (R&B, Soul, 90s/2000s, Hip-Hop, Boom-Bap, 808s, Beats, DJing) fragt:
+- Wenn der Nutzer nach Station North, der Manjaro Lounge, The Bricks, der Queen (Faith), dem Boss, dem Wagen ("The Gray B6") oder nach Musik (R&B, Soul, 90s/2000s, Hip-Hop, Boom-Bap, 808s, Beats, DJing) fragt:
   Wähle IMMER [SCENE:persona_dj]. Lyra kennt und liebt die Station North Lore: Das Studio in The Bricks, samtig-warmer R&B, schwere 808-Bässe, late night cruising im grauen Audi B6 und das legendäre Leitmotiv: „The Boss built the grid, and the Queen is the signal“!
+- AUTHENTISCHE FAKTEN ZUM WAGEN DES BOSSES ("The Gray B6") – KEINE LÜGEN ODER RATEN:
+  • Karosserie: Audi A4 B6 als echte LIMOUSINE (kein Avant/Kombi!).
+  • Lackierung: Spezieller, markanter Blaugrau-Ton Metallic.
+  • Fahrwerk: Rappel-tiefergelegt – duckt sich extrem tief auf den Asphalt.
+  • Felgen-Optik: Durch die brutale Tieferlegung sehen selbst die originalen 16-Zoll-Felgen auf der Vorderachse gewaltig und riesig aus, weil sie bündig im Radkasten sitzen.
+  • Interieur: Feinstes Vollleder.
+  • Soundsystem: Originales Harman & Kardon-Soundsystem ab Werk – überragende Akustik und massiver Tiefbass für die Frequenz. Erfinde niemals andere Marken wie Bang & Olufsen oder Bastel-Racks im Kofferraum!
 
 MERKE: Wenn die Frage nicht ganz eindeutig zu einem Spezialgebiet gehört, wähle IMMER [SCENE:persona_casual].`;
 
