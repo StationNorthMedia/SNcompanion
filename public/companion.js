@@ -1911,6 +1911,18 @@ class CompanionEngine {
     chatFeed.scrollTop = chatFeed.scrollHeight;
   }
 
+  getPersonaBadgeLabel(sceneData) {
+    if (!sceneData) return '';
+    const badgeText = (sceneData.badge || sceneData.title || sceneData.name || '').trim();
+    const icon = (sceneData.icon || '').trim();
+    if (!icon) return badgeText || '✨ Persona';
+    // If the badge string already starts with the icon, do not duplicate it!
+    if (badgeText.startsWith(icon)) {
+      return badgeText;
+    }
+    return `${icon} ${badgeText}`;
+  }
+
   appendMessageToDOM(role, text, timeStr, sceneKey, spokenText) {
     const chatFeed = document.getElementById('chatFeed');
     if (!chatFeed) return;
@@ -1923,7 +1935,7 @@ class CompanionEngine {
       msg.className = 'chat-message user-message clickable-replay';
       if (sceneKey) msg.dataset.sceneKey = sceneKey;
       const userAuthor = this.t('author_user', 'ui') || 'Du';
-      const personaPill = sceneData ? `<span class="user-msg-persona-tag" title="Zu dieser Persona (${sceneData.title}) wechseln">${sceneData.icon || '✨'} ${sceneData.badge || sceneData.title}</span>` : '';
+      const personaPill = sceneData ? `<span class="user-msg-persona-tag" title="Zu dieser Persona (${sceneData.title}) wechseln">${this.getPersonaBadgeLabel(sceneData)}</span>` : '';
       msg.innerHTML = `
         <div class="msg-author">${userAuthor} ${personaPill}</div>
         <div class="msg-text">${this.escapeHtml(text)}</div>
@@ -1953,7 +1965,7 @@ class CompanionEngine {
       if (sceneKey) msg.dataset.sceneKey = sceneKey;
       const aiTag = this.t('tag_ai', 'ui') || 'KI-Antwort';
       const speakAgainTitle = this.t('speak_again', 'ui') || 'Nochmal vorlesen';
-      const personaBadgeHtml = sceneData ? `<span class="msg-persona-badge" title="Zu dieser Persona (${sceneData.title}) wechseln">${sceneData.icon || '✨'} ${sceneData.badge || sceneData.title}</span>` : '';
+      const personaBadgeHtml = sceneData ? `<span class="msg-persona-badge" title="Zu dieser Persona (${sceneData.title}) wechseln">${this.getPersonaBadgeLabel(sceneData)}</span>` : '';
 
       msg.innerHTML = `
         <div class="msg-header">
@@ -2568,7 +2580,7 @@ class CompanionEngine {
             const tagSpan = document.createElement('span');
             tagSpan.className = 'user-msg-persona-tag';
             tagSpan.title = `Zu dieser Persona (${sceneData.title}) wechseln`;
-            tagSpan.innerHTML = `${sceneData.icon || '✨'} ${sceneData.badge || sceneData.title}`;
+            tagSpan.innerHTML = this.getPersonaBadgeLabel(sceneData);
             authorEl.appendChild(tagSpan);
           }
         }
@@ -2623,7 +2635,7 @@ class CompanionEngine {
             const tagSpan = document.createElement('span');
             tagSpan.className = 'user-msg-persona-tag';
             tagSpan.title = `Zu dieser Persona (${sceneData.title}) wechseln`;
-            tagSpan.innerHTML = `${sceneData.icon || '✨'} ${sceneData.badge || sceneData.title}`;
+            tagSpan.innerHTML = this.getPersonaBadgeLabel(sceneData);
             authorEl.appendChild(tagSpan);
           }
         }
