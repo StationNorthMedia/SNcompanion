@@ -228,8 +228,8 @@
         <div class="form-group">
           <label for="languageSelect" data-i18n="label_language">🌍 Sprache / Language (TTS, STT & Demo):</label>
           <select id="languageSelect">
-            <option value="de" selected>🇩🇪 Deutsch (Standard)</option>
-            <option value="en">🇬🇧 English</option>
+            <option value="en" selected>🇬🇧 English (Default)</option>
+            <option value="de">🇩🇪 Deutsch</option>
             <option value="es">🇪🇸 Español</option>
             <option value="fr">🇫🇷 Français</option>
           </select>
@@ -238,9 +238,9 @@
         <div class="form-group-checkbox">
           <label class="checkbox-label" for="showDemoChatsToggle">
             <input type="checkbox" id="showDemoChatsToggle" checked>
-            <span data-i18n="label_demo_chats">💬 Demo-Themen in Seitenleiste anzeigen (23 Szenarien)</span>
+            <span data-i18n="label_demo_chats">💬 Demo-Themen in Seitenleiste anzeigen (31 Szenarien)</span>
           </label>
-          <small class="field-hint">Haken abwählen für eine leere, saubere Chat-Oberfläche für eigene Unterhaltungen.</small>
+          <small class="field-hint" data-i18n="field_hint_demo_toggle">Haken abwählen für eine leere, saubere Chat-Oberfläche für eigene Unterhaltungen.</small>
         </div>
 
         <div class="form-group">
@@ -258,27 +258,27 @@
             <button type="button" id="testApiKeyBtn" class="api-key-test-btn" data-i18n="btn_test_key">⚡ Key testen</button>
           </div>
           <div id="apiKeyTestResult" class="api-key-test-feedback"></div>
-          <small class="field-hint">Wird sicher in deinem lokalen Browser (localStorage) gespeichert.</small>
+          <small class="field-hint" data-i18n="field_hint_local_storage">Wird sicher in deinem lokalen Browser (localStorage) gespeichert.</small>
         </div>
 
         <div class="api-key-help-box">
-          <div class="help-title">💡 Wie bekomme ich den kostenlosen Gemini API Key?</div>
-          <p>Mit deinem normalen Google-Konto kannst du dir in 30 Sekunden einen kostenlosen Key auf Google AI Studio erstellen (Free Tier: 15 Anfragen/Minute, komplett gratis):</p>
-          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="ai-studio-link-btn">
+          <div class="help-title" data-i18n="help_api_key_title">💡 Wie bekomme ich den kostenlosen Gemini API Key?</div>
+          <p data-i18n="help_api_key_text">Mit deinem normalen Google-Konto kannst du dir in 30 Sekunden einen kostenlosen Key auf Google AI Studio erstellen (Free Tier: 15 Anfragen/Minute, komplett gratis):</p>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="ai-studio-link-btn" data-i18n="help_api_key_btn">
             🔑 Kostenlosen Key auf aistudio.google.com erstellen ↗
           </a>
-          <small class="field-hint" style="margin-top:6px; display:block;">Tipp: Auch ohne Key beantwortet Lyra offline alle Themen (Kochen, Kfz, Recht, Code etc.) mit voller Stimme und Garderobe!</small>
+          <small class="field-hint" style="margin-top:6px; display:block;" data-i18n="help_api_key_hint">Tipp: Auch ohne Key beantwortet Lyra offline alle Themen (Kochen, Kfz, Recht, Code etc.) mit voller Stimme und Garderobe!</small>
         </div>
         <div class="form-group">
-          <label for="modelSelect">KI-Modell:</label>
+          <label for="modelSelect" data-i18n="label_model">KI-Modell:</label>
           <select id="modelSelect">
-            <option value="gemini-3.5-flash" selected>Gemini 3.5 Flash (Empfohlen - Ultraschnell & Intelligent)</option>
-            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite (Blitzschnell)</option>
-            <option value="gemini-flash-latest">Gemini Flash Latest (Aktuellste Version)</option>
+            <option value="gemini-3.5-flash-lite" selected data-i18n="model_lite">Gemini 3.5 Flash Lite (Blitzschnell & Quota-Frei)</option>
+            <option value="gemini-3.5-flash" data-i18n="model_recommended">Gemini 3.5 Flash (Ultraschnell & Intelligent)</option>
+            <option value="gemini-flash-latest" data-i18n="model_latest">Gemini Flash Latest (Aktuellste Version)</option>
           </select>
         </div>
         <div class="form-group">
-          <label for="voiceSelect">Stimme (Google Cloud Voice):</label>
+          <label for="voiceSelect" data-i18n="label_voice">Stimme (Google Cloud Voice):</label>
           <select id="voiceSelect"></select>
         </div>
         <div class="form-actions">

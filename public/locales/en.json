@@ -45,7 +45,19 @@
     "label_task_title": "What should be done?",
     "label_task_timer": "Due in how many minutes?",
     "label_task_persona": "Outfit for reminder:",
-    "btn_start_task": "Start task ⏱️"
+    "btn_start_task": "Start task ⏱️",
+    "label_model": "AI Model:",
+    "model_recommended": "Gemini 3.5 Flash (Recommended - Ultra-fast & Intelligent)",
+    "model_lite": "Gemini 3.5 Flash Lite (Lightning fast)",
+    "model_latest": "Gemini Flash Latest (Most recent version)",
+    "label_voice": "Voice (Google Cloud Voice):",
+    "voice_cloud": "🌟 Lyra (Google Cloud Voice - Natural)",
+    "field_hint_local_storage": "Stored securely in your local browser (localStorage).",
+    "field_hint_demo_toggle": "Uncheck for a clean, blank chat interface for your own conversations.",
+    "help_api_key_title": "💡 How do I get a free Gemini API Key?",
+    "help_api_key_text": "Using your standard Google account, you can create a free key in 30 seconds on Google AI Studio (Free Tier: 15 requests/minute, 100% free):",
+    "help_api_key_btn": "🔑 Create free API Key on aistudio.google.com ↗",
+    "help_api_key_hint": "Tip: Even without an API key, Lyra answers all topics offline (Cooking, Auto, Law, Code etc.) with full voice and outfits!"
   },
   "tasks": {
     "task_default_1": "Turn off oven",
@@ -195,6 +207,54 @@
       "question": "How do I pack a multi-day hiking backpack under 10 kg base weight?",
       "reply": "Trail gear inspected! ⛺ Reaching an ultralight base weight requires auditing the 'Big Three':\n\n**1. The Big 3 (Shelter, Sleep, Pack):**\n• **Tent:** A lightweight 2-person trekking pole tent (under 1.2 kg).\n• **Sleeping Bag & Mat:** 800-fill down quilt and an insulated sleeping pad (under 1 kg total).\n• **Backpack:** Frameless or light alloy pack under 1 kg.\n\n**2. The 3-Layer Clothing Principle:**\n• Moisture-wicking base layer (merino wool), insulating fleece midlayer, and waterproof rain shell.\n\n**Weight rule:** Pack for conditions you will encounter, not fears you imagine!",
       "spoken": "Hiking guide: Keep shelter, sleeping gear, and pack under three kilograms total. Use merino wool and down insulation, and pack only what is truly essential."
+    },
+    "persona_fitness": {
+      "title": "Fitness & Workout",
+      "question": "How do I best start a regular workout routine?",
+      "reply": "Great choice! 🏋️ Starting with 3 sessions of 30 minutes per week is ideal. Combine bodyweight strength training (squats, push-ups) with brisk walking or cycling. Crucial tip: Always keep one rest day between intense workouts for muscle recovery!",
+      "spoken": "Workout mode activated! Three 30-minute sessions per week are the perfect start. Focus on proper form and adequate rest!"
+    },
+    "persona_vet": {
+      "title": "Pet Care & Veterinary",
+      "question": "What vaccinations does my dog or cat need?",
+      "reply": "Veterinary clinic ready! 🐾 For dogs, core vaccines include distemper, hepatitis, parvovirus, and rabies. For cats, feline panleukopenia and cat flu are essential. Have your pet checked annually by a veterinarian to keep the vaccine record up to date!",
+      "spoken": "Veterinary clinic ready: Core vaccinations like rabies and parvovirus provide vital protection. Keep records up to date!"
+    },
+    "persona_architect": {
+      "title": "Architecture & Floorplans",
+      "question": "What makes a great home floor plan?",
+      "reply": "Blueprint mode ready! 📐 A thoughtful floor plan separates social active areas (living, kitchen) from quiet zones (bedrooms, home office). Keep short pathways between the entrance and pantry, and face large windows toward the south and west for optimal daylight.",
+      "spoken": "Blueprint mode ready: An optimal layout separates living spaces from rest zones and maximizes natural sunlight exposure!"
+    },
+    "persona_chemist": {
+      "title": "Chemistry & Lab Science",
+      "question": "What is the difference between acids and bases?",
+      "reply": "Lab mode active! 🧪 Acids donate protons (H+ ions) in aqueous solutions and have a pH below 7 (e.g. lemon juice, vinegar). Bases accept protons and have a pH above 7 (e.g. soap, baking soda). Pure water is neutral at exactly pH 7.",
+      "spoken": "Lab mode active: Acids donate protons below pH 7, while bases accept protons above pH 7. Water sits neutrally in the center!"
+    },
+    "persona_astronomer": {
+      "title": "Astronomy & Cosmos",
+      "question": "How far is the closest star to Earth?",
+      "reply": "Gazing into the cosmos! 🔭 Aside from our Sun, Proxima Centauri is the nearest star to Earth at about 4.24 light-years away – that is an incredible 40 trillion kilometers! Even with our fastest spacecraft, traveling there would take tens of thousands of years.",
+      "spoken": "Gazing into the cosmos: Proxima Centauri is our closest stellar neighbor at 4.24 light-years – that is 40 trillion kilometers away!"
+    },
+    "persona_electrician": {
+      "title": "Electrical & Home Power",
+      "question": "Why does a residual current circuit breaker (RCD) trip?",
+      "reply": "Electrical safety check! 💡 An RCD breaker measures the current balance between live and neutral wires. If current leaks to ground through a faulty appliance or moisture (exceeding 30mA), it cuts power within milliseconds to prevent fatal electric shocks.",
+      "spoken": "Electrical safety check: The breaker trips in milliseconds if leakage current flows to ground, protecting lives and preventing fires!"
+    },
+    "persona_librarian": {
+      "title": "Literature & Classics",
+      "question": "Which classic books are absolute must-reads?",
+      "reply": "Opening the archives! 📖 Three timeless masterworks: George Orwell's \"1984\" for razor-sharp dystopian critique, Hermann Hesse's \"Siddhartha\" for inner peace and mindfulness, and Mary Shelley's \"Frankenstein\" as the birth of science fiction.",
+      "spoken": "Opening the archives: Timeless books like Orwell's 1984 or Hesse's Siddhartha offer deep wisdom. What genre do you enjoy most?"
+    },
+    "persona_pilot": {
+      "title": "Aviation & Flight Cockpit",
+      "question": "How does a heavy airplane stay in the air?",
+      "reply": "Cleared for takeoff! ✈️ Through the aerodynamic camber of the wings, air flows faster over the top than underneath, generating lift via Bernoulli's principle and Newton's third law. Once jet engine thrust creates sufficient forward airspeed, lift overcomes gravity and the plane ascends effortlessly!",
+      "spoken": "Cleared for takeoff: As forward speed builds up, wing camber generates tremendous aerodynamic lift, carrying the aircraft effortlessly into the sky!"
     }
   }
 }

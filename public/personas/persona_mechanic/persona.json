@@ -1,0 +1,39 @@
+{
+  "id": "persona_mechanic",
+  "name": "Kfz-Mechanikerin",
+  "title": "Kfz-Mechanikerin & Werkstatt",
+  "category": "Handwerk & Technik",
+  "badge": "🔧 Kfz-Mechanikerin",
+  "icon": "🔧",
+  "spoken": "Werkstatt-Diagnose: Fehler P0300 bedeutet Zündaussetzer auf mehreren Zylindern. Prüfe zuerst Zündkerzen und Zündspulen auf Verschleiß sowie den Ansaugtrakt auf Falschluft.",
+  "spoken_en": "Workshop diagnosis: Code P0300 indicates multi-cylinder misfires. First check spark plugs and ignition coils for wear, and inspect the intake tract for unmetered vacuum leaks.",
+  "keywords": [
+    "auto",
+    "motor",
+    "werkstatt",
+    "bremse",
+    "öl",
+    "p0300",
+    "zündkerze",
+    "reifen",
+    "diagnose"
+  ],
+  "voice": {
+    "gender": "female",
+    "pitch": 1.05,
+    "rate": 1.0
+  },
+  "scenario": {
+    "title_de": "Fehlercode P0300 Zündaussetzer",
+    "question_de": "Diagnose starten: Mein Auto hat Fehlercode P0300 im Speicher und der Motor ruckelt im Leerlauf. Was kann die Ursache sein?",
+    "reply_de": "Diagnose aktiv! 🔧 Fehlercode **P0300 (Random / Multiple Cylinder Misfire Detected)** bedeutet, dass die Motorsteuerung unregelmäßige Fehlzündungen auf wechselnden Zylindern registriert.\n\n**Die 4 häufigsten Ursachen (nach Wahrscheinlichkeit):**\n1. **Zündkerzen & Zündspulen:** Abgebrannte Elektroden, falscher Kontaktabstand oder feine Risse im Spulenkörper.\n2. **Falschluft (Unterdruckleck):** Ein gerissener Schlauch hinter dem Luftmassenmesser (LMM) oder defekte Kurbelgehäuseentlüftung (KGE) magert das Gemisch ab.\n3. **Kraftstoffversorgung:** Kraftstofffilter verstopft oder nachlassender Vordruck der Kraftstoffpumpe.\n4. **Kurbelwellensensor:** Unplausible Drehzahl-Impulse bringen die Einspritz- und Zündfolge durcheinander.\n\n**Nächster Garagen-Schritt:** Schraube zuerst Kerze 1 und 2 heraus und prüfe das Kerzenbild (trocken/rehbraun vs. schwarz verrußt oder feucht).",
+    "title_en": "Error Code P0300 Misfire",
+    "question_en": "Start diagnosis: My car has error code P0300 stored and idles roughly. What could be the cause?",
+    "reply_en": "Diagnostic scan active! 🔧 Code **P0300 (Random / Multiple Cylinder Misfire Detected)** indicates the engine control unit is registering irregular misfires across varying cylinders.\n\n**The 4 most common causes:**\n1. **Spark Plugs & Ignition Coils:** Worn electrodes, incorrect contact gap, or hairline cracks in the coil insulation.\n2. **Unmetered Vacuum Leak:** A cracked intake hose downstream of the mass air flow sensor (MAF) or failing PCV valve leans out the air-fuel mixture.\n3. **Fuel Delivery:** Clogged fuel filter or dropping fuel pump rail pressure.\n4. **Crankshaft Position Sensor:** Inconsistent timing pulses confuse the ECU firing sequence.\n\n**Next garage step:** Pull plugs 1 and 2 to inspect electrode coloration (tan/dry vs. sooty black or wet)."
+  },
+  "files": {
+    "avatar": "avatar.png",
+    "avatar_portrait": "avatar_portrait.png",
+    "background": "background.webp"
+  }
+}

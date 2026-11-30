@@ -1,0 +1,39 @@
+{
+  "id": "persona_lawyer",
+  "name": "Juristin",
+  "title": "Juristin & Recht",
+  "category": "Recht & Finanzen",
+  "badge": "⚖️ Juristin",
+  "icon": "⚖️",
+  "spoken": "Rechtlicher Check: Gesetzliche Kassen haben zwei Monate Kündigungsfrist zum Monatsende nach zwölf Monaten Bindung. Bei Beitragserhöhung hast du sofortiges Sonderkündigungsrecht!",
+  "spoken_en": "Legal summary: Statutory insurance can be canceled with two full calendar months notice. In case of premium increases, an extraordinary right of termination applies without binding lock-in.",
+  "keywords": [
+    "recht",
+    "gesetz",
+    "anwalt",
+    "jurist",
+    "vertrag",
+    "aok",
+    "paragraph",
+    "klage",
+    "kündigung"
+  ],
+  "voice": {
+    "gender": "female",
+    "pitch": 1.05,
+    "rate": 1.0
+  },
+  "scenario": {
+    "title_de": "Mietrecht & Kündigungsfristen",
+    "question_de": "Prüfe bitte meine Unterlagen: Ich möchte die Krankenkasse wechseln – welche Fristen gelten bei der AOK und was ist mit Sonderkündigungsrecht?",
+    "reply_de": "Hier ist die rechtliche Auswertung zum Krankenkassenwechsel nach dem Fünften Sozialgesetzbuch (§ 175 SGB V):\n\n📄 **Reguläre Kündigungsfrist:**\n• Du kannst deine gesetzliche Krankenkasse jederzeit mit einer Frist von **2 vollen Kalendermonaten** zum Monatsende kündigen.\n• Voraussetzung: Du warst mindestens **12 Monate** bei der bisherigen Kasse versichert (Bindungsfrist).\n\n⚡ **Sonderkündigungsrecht bei Beitragserhöhung:**\n• Erhöht deine Krankenkasse den Zusatzbeitrag, entfällt die 12-Monats-Bindungsfrist komplett!\n• Du hast dann bis zum Ende des Monats, in dem der neue Beitrag erstmals erhoben wird, ein außerordentliches Kündigungsrecht.\n\n💡 **Der elektronische Wechsel-Service:**\nSeit 2021 musst du nicht mehr selbst per Brief kündigen: Du meldest dich einfach bei deiner neuen Wunschkasse an – diese kündigt elektronisch bei der AOK für dich.",
+    "title_en": "Contract Law & Notice Periods",
+    "question_en": "Please review my contract details: I want to switch my health insurance – what notice periods apply and what about special termination rights?",
+    "reply_en": "Here is the legal summary regarding statutory health insurance transitions:\n\n📄 **Regular Notice Period:**\n• You can cancel statutory insurance with a **2 full calendar months** notice period to the end of the month.\n• Requirement: You must have been insured with your current provider for at least **12 months** (binding period).\n\n⚡ **Special Termination Right upon Premium Increase:**\n• If your insurer raises supplemental premiums, the 12-month lock-in period is waived immediately!\n• You hold an extraordinary right of cancellation until the end of the month in which the new rate first applies.\n\n💡 **Electronic Switching Service:**\nYou no longer need to write physical cancellation letters: simply apply with your desired new provider – they execute electronic cancellation on your behalf."
+  },
+  "files": {
+    "avatar": "avatar.png",
+    "avatar_portrait": "avatar_portrait.png",
+    "background": "background.webp"
+  }
+}

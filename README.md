@@ -104,50 +104,101 @@ companion-demo/
 
 ---
 
-## 📦 How to Build a Custom Companion Package
+## 📦 Modular Persona Package System (`public/personas/`)
 
-Lyra North is built around the **Companion Package Pattern**. The entire character, art, voices, and scenarios are decoupled into a clean specification.
+Lyra North features a completely modular package structure. You can drop new personas into `public/personas/<persona_id>/` without writing a single line of backend code.
 
-### Companion Package Schema
+### Persona Directory Structure:
+```
+public/personas/
+├── persona_chef/
+│   ├── avatar.png           # 16:9 Desktop widescreen sprite (1376x768)
+│   ├── avatar_portrait.png  # 3:4 Mobile portrait sprite (1024x1365)
+│   ├── background.webp      # Themed scene environment
+│   └── persona.json         # Metadata, keywords, spoken lines, and scenarios
+├── persona_mechanic/
+└── ... (31 specialist personas included!)
+```
 
-```javascript
-class CompanionPackage {
-  constructor({ id, name, version, author, scenes, scenarioChats }) {
-    this.id = id;                     // e.g. 'cyber_sam_v1'
-    this.name = name;                 // Character name, e.g. 'Sam'
-    this.version = version;           // Semantic version, e.g. '1.0.0'
-    this.author = author;             // Creator / Station North
-    this.scenes = scenes;             // Dictionary of wardrobes & backgrounds
-    this.scenarioChats = scenarioChats;// Default demo conversations
+### Example `persona.json`:
+```json
+{
+  "id": "persona_fitness",
+  "name": "Fitnesstrainerin",
+  "title": "Fitnesstrainerin & Sport",
+  "badge": "🏋️ Fitnesstrainerin",
+  "icon": "🏋️",
+  "spoken": "Sport frei! Drei Trainingseinheiten à 30 Minuten pro Woche sind der perfekte Einstieg.",
+  "spoken_en": "Workout mode activated! Three 30-minute sessions per week are the perfect start.",
+  "keywords": ["fitness", "training", "sport", "workout", "gym"],
+  "voice": { "gender": "female", "pitch": 1.05, "rate": 1.0 },
+  "scenario": {
+    "title_de": "Fitness & Workout",
+    "question_de": "Wie starte ich am besten mit regelmäßigem Training?",
+    "reply_de": "Starte mit 3 Einheiten à 30 Minuten pro Woche...",
+    "title_en": "Fitness & Workout",
+    "question_en": "How do I best start a workout routine?",
+    "reply_en": "Starting with 3 sessions per week is ideal..."
+  },
+  "files": {
+    "avatar": "avatar.png",
+    "avatar_portrait": "avatar_portrait.png",
+    "background": "background.webp"
   }
 }
 ```
 
-### Defining a Scene / Persona
-
-```javascript
-const scenes = {
-  persona_chef: {
-    personaSrc: '/assets/personas/persona_chef.png',     // Transparent sprite (1376x768 or cropped)
-    bgSrc: '/assets/backgrounds/bg_kitchen.webp',       // 16:9 Background environment
-    title: 'Küche & Rezepte',                           // Display label
-    badge: '🍳 Köchin',                                 // Header badge
-    icon: '🍳',                                         // Emoji icon
-    spoken: 'Küchen-Modus bereit! Was kochen wir heute?' // Greeting speech
-  }
-};
-```
-
-> 💡 **For AI Agents:** You can ask any LLM to generate a complete `CompanionPackage` by referencing [COMPANION_SPEC.md](./COMPANION_SPEC.md).
+The runtime auto-discovers all packages via `GET /api/personas`, preloads images, and maps them to speech and wardrobe menus seamlessly.
 
 ---
 
-## ⚡ Getting Started
+## 🐳 Docker & Portainer Deployment
+
+Deploying Lyra North on an external home server or VPS with Portainer and Cloudflare Tunnel takes under 2 minutes:
+
+### Option A: Portainer Web UI (Recommended)
+1. In Portainer, go to **Stacks** ➔ **Add stack**.
+2. Select **Repository** (Build from Git):
+   - **Repository URL**: `https://github.com/StationNorthMedia/SNcompanion.git`
+   - **Repository reference**: `refs/heads/main`
+   - **Compose path**: `docker-compose.yml`
+3. Add Environment Variables (optional):
+   - `GEMINI_API_KEY`: Your Google Gemini API Key
+   - `GEMINI_MODEL`: `gemini-3.5-flash-lite` (or `gemini-3.5-flash`)
+4. Click **Deploy the stack**. Portainer clones, builds the lightweight Alpine container in ~2 seconds, and starts the service on port `3000`.
+
+### Option B: Command Line (docker-compose)
+```bash
+git clone https://github.com/StationNorthMedia/SNcompanion.git
+cd SNcompanion
+# Optional: create config.json or pass via environment
+docker compose up -d --build
+```
+
+---
+
+## ☁️ Cloudflare Tunnel & Subdomain Setup
+
+Because Lyra North serves on standard HTTP (port 3000), placing it behind **Cloudflare Tunnel (cloudflared)** provides automatic SSL and microphone permissions on all remote devices:
+
+1. In the **Cloudflare Zero Trust Dashboard**, navigate to **Access ➔ Tunnels**.
+2. Select your existing tunnel or create a new public hostname:
+   - **Subdomain**: e.g. `companion` (e.g. `companion.yourdomain.com`)
+   - **Service Type**: `HTTP`
+   - **URL**: `localhost:3000` (or `http://<local-docker-server-ip>:3000`)
+3. **Save Hostname**. Cloudflare automatically terminates HTTPS with trusted TLS certificates!
+4. Open `https://companion.yourdomain.com` on your iPhone, Android, or laptop:
+   - Full microphone and speech recognition access works out-of-the-box.
+   - Default language is set to English (`en`) for international deployments, with 1-click German switching.
+
+---
+
+## ⚡ Getting Started Locally
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/station-north/lyra-north.git
-cd lyra-north
+git clone https://github.com/StationNorthMedia/SNcompanion.git
+cd SNcompanion
 ```
 
 ### 2. Start the Server
@@ -163,23 +214,19 @@ node server.js
   👉 `https://<YOUR-LAN-IP>:3443`  
   *(Accept the local self-signed certificate warning once to enable the microphone).*
 
-### 4. Optional: Add your Google Gemini API Key
-Click on **⚙️ Settings** in the bottom left sidebar and enter your Gemini API key for dynamic multi-turn AI conversations. Without a key, Lyra operates in full offline Demo Mode with 12 rich scenarios.
-
 ---
 
 ## 🤝 Contributing & Community
 
 Lyra North was created by **Station North** to prove that voice-first AI companions can be lively, beautiful, and modular.
 
-We warmly invite you to:
 - 🎨 **Submit new Companion Packages** (Pixel art, anime, realistic 3D, fantasy avatars).
-- 🔊 **Improve TTS & STT Pipelines** (Piper TTS, ElevenLabs, Whisper).
-- 📱 **Expand Mobile & Native Capabilities** (Capacitor / React Native / Flutter wrappers).
-- 💡 **Share Ideas:** Open an Issue or Pull Request!
+- 🔊 **Voice Pipeline** (Includes gender indicators `👩 Weiblich` / `👨 Männlich` and Google Cloud TTS).
+- 💡 **Share Ideas:** Open an Issue or Pull Request on [StationNorthMedia/SNcompanion](https://github.com/StationNorthMedia/SNcompanion)!
 
 ---
 
 ## 📄 License
 
-MIT License — Feel free to use, modify, and build upon Lyra North for your own personal or commercial projects. Created with passion by **Station North**.
+MIT License — Created with passion by **Station North**.
+

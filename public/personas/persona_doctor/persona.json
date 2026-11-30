@@ -1,0 +1,39 @@
+{
+  "id": "persona_doctor",
+  "name": "Ärztin",
+  "title": "Ärztin & Medizin",
+  "category": "Medizin & Gesundheit",
+  "badge": "🩺 Ärztin",
+  "icon": "🩺",
+  "spoken": "Medizinische Ersteinschätzung: Bei Kopfschmerzen mit Nackensteife und Fieber bitte zeitnah einen Arzt oder die 116 117 kontaktieren. Ruhe dich im abgedunkelten Zimmer aus und trinke viel Wasser.",
+  "spoken_en": "Medical advisory: For headaches accompanied by neck stiffness and fever, please seek prompt medical attention. Rest in a darkened room and stay well hydrated.",
+  "keywords": [
+    "arzt",
+    "ärztin",
+    "schmerz",
+    "krank",
+    "fieber",
+    "symptom",
+    "gesundheit",
+    "medizin",
+    "husten"
+  ],
+  "voice": {
+    "gender": "female",
+    "pitch": 1.05,
+    "rate": 1.0
+  },
+  "scenario": {
+    "title_de": "Kopfschmerzen & AOK Ratgeber",
+    "question_de": "Medizinischer Rat: Ich habe seit zwei Tagen pochende Kopfschmerzen, Nackensteife und leichtes Fieber. Was soll ich tun?",
+    "reply_de": "Hallo! Bei pochenden Kopfschmerzen in Verbindung mit **Nackensteifigkeit** und **Fieber** ist besondere Vorsicht geboten:\n\n⚠️ **Wichtiger Sicherheitshinweis:**\nDiese Symptom-Kombination (sogenannter Meningismus) kann ein Alarmsignal für eine ernsthafte Entzündung sein und sollte **zeitnah ärztlich untersucht** werden.\n\n**Empfohlene Sofortmaßnahmen:**\n1. **Ärztliche Abklärung:** Bitte kontaktiere zeitnah deinen Hausarzt oder den ärztlichen Bereitschaftsdienst unter **116 117**. Bei akuter Verschlechterung, Schüttelfrost oder Verwirrtheit zögere nicht, die 112 zu rufen.\n2. **Ruhe & Abdunkelung:** Lege dich in ein kühles, abgedunkeltes Zimmer ohne laute Reize.\n3. **Flüssigkeit:** Trinke ausreichend stilles Wasser oder lauwarmen Kräutertee.\n\nKannst du dein Kinn noch schmerzfrei auf das Brustbein senken, oder blockiert der Nacken spürbar?",
+    "title_en": "Headache & Health Advice",
+    "question_en": "Medical question: I have had throbbing headaches, neck stiffness, and a mild fever for two days. What should I do?",
+    "reply_en": "Hello! For throbbing headaches accompanied by **neck stiffness** and **fever**, extra vigilance is necessary:\n\n⚠️ **Important Medical Advisory:**\nThis combination of symptoms (meningism) can be an indicator of serious central inflammation and warrants **prompt medical evaluation**.\n\n**Recommended immediate actions:**\n1. **Seek medical attention:** Contact your physician or medical on-call service promptly. If you experience sudden neurological symptoms, chills, or confusion, call emergency services immediately.\n2. **Quiet & darkness:** Rest in a cool, quiet, darkened room without digital screens.\n3. **Hydration:** Sip room-temperature water or herbal tea steadily.\n\nCan you touch your chin to your chest without pain, or does your neck feel rigid?"
+  },
+  "files": {
+    "avatar": "avatar.png",
+    "avatar_portrait": "avatar_portrait.png",
+    "background": "background.webp"
+  }
+}

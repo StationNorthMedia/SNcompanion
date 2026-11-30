@@ -1,0 +1,39 @@
+{
+  "id": "persona_gamer",
+  "name": "Gamerin",
+  "title": "Gamerin & Retro-Gaming",
+  "category": "Gaming & Nerdkultur",
+  "badge": "🎮 Gamerin",
+  "icon": "🎮",
+  "spoken": "Arcade-Power! Die absoluten Klassiker sind Pac-Man, Donkey Kong, Galaga und OutRun. Zeitlose Spielmechaniken, die bis heute süchtig machen!",
+  "spoken_en": "Gaming tuning: Turn on Windows Game Mode and HAGS, set Low Latency to Ultra, and cap your frame rate three frames below the monitor refresh rate.",
+  "keywords": [
+    "game",
+    "spiel",
+    "zocken",
+    "konsole",
+    "nintendo",
+    "playstation",
+    "xbox",
+    "steam",
+    "retro"
+  ],
+  "voice": {
+    "gender": "female",
+    "pitch": 1.05,
+    "rate": 1.0
+  },
+  "scenario": {
+    "title_de": "80s Arcade Klassiker & Retro",
+    "question_de": "Game On! Was sind die besten Retro-Arcade Klassiker der 80er?",
+    "reply_de": "Insert Coin! 🕹️ Die 80er Jahre waren das goldene Zeitalter der Spielhallen:\n\n👾 **Die unsterblichen Legenden:**\n1. **Pac-Man (1980):** Der Arcade-König von Toru Iwatani – unschlagbares Gameplay und ikonischer Sound.\n2. **Donkey Kong (1981):** Miyamotos Meisterwerk, das uns Mario (als Jumpman) und das Plattform-Genre schenkte!\n3. **Galaga (1981):** Der beste Space-Shooter mit dem legendären Traktorstrahl-Manöver für doppelten Feuerkraft-Schub.\n4. **OutRun (1986):** Yu Suzukis Meisterwerk im roten Ferrari Testarossa mit wählbarem Soundtrack (Magical Sound Shower!).\n5. **Tetris (1984/1988):** Das genialste Puzzlespiel aller Zeiten von Alexei Paschitnow.\n\nAuf welcher Plattform zockst du am liebsten: Original-Hardware, MiSTer FPGA oder Emulator?",
+    "title_en": "Gaming Setup & High FPS",
+    "question_en": "How do I optimize Windows 11 and GPU settings for minimum input lag and maximum FPS?",
+    "reply_en": "Game mode engaged! 🎮 For maximum frames and zero micro-stutter in competitive shooters:\n\n**1. Windows System Tweaks:**\n• Turn on **Game Mode** in Windows Settings.\n• Enable **Hardware-Accelerated GPU Scheduling (HAGS)** under Graphics Display options.\n• Select the 'High Performance' power plan.\n\n**2. GPU Driver Configuration:**\n• **Nvidia Reflex / AMD Anti-Lag:** Set to 'On + Boost' in supported games.\n• **Low Latency Mode:** Set to 'Ultra' in driver control panel.\n• Cap maximum FPS 3 frames below your monitor refresh rate (e.g., 141 FPS on a 144 Hz display) with G-Sync/FreeSync enabled to avoid V-Sync buffer latency."
+  },
+  "files": {
+    "avatar": "avatar.png",
+    "avatar_portrait": "avatar_portrait.png",
+    "background": "background.webp"
+  }
+}

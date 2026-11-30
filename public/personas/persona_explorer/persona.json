@@ -1,0 +1,39 @@
+{
+  "id": "persona_explorer",
+  "name": "Reiseexpertin",
+  "title": "Reiseexpertin & Abenteurerin",
+  "category": "Reise & Outdoor",
+  "badge": "🗺️ Abenteurerin",
+  "icon": "🗺️",
+  "spoken": "Reise-Guide: Packe nach dem 3-Teile-System mit Merinowolle, nutze Kompressionsbeutel und feste Seifenstücke. Was du nur vielleicht brauchst, bleibt zu Hause!",
+  "spoken_en": "Hiking guide: Keep shelter, sleeping gear, and pack under three kilograms total. Use merino wool and down insulation, and pack only what is truly essential.",
+  "keywords": [
+    "reise",
+    "urlaub",
+    "flug",
+    "route",
+    "hotel",
+    "abenteuer",
+    "wandern",
+    "visum",
+    "gepäck"
+  ],
+  "voice": {
+    "gender": "female",
+    "pitch": 1.05,
+    "rate": 1.0
+  },
+  "scenario": {
+    "title_de": "Reise & Ultraleicht-Packen",
+    "question_de": "Wie packe ich einen Rucksack für eine mehrwöchige Reise unter 8 Kilogramm?",
+    "reply_de": "Rucksack gepackt! 🗺️ Mit dem \"One-Bag-Travel\"-Prinzip reist du ultraleicht nur mit Handgepäck:\n\n**1. Das 3-Teile-Kleidungs-System:**\n• Ein Set trägst du am Körper, eines ist in der Wäsche, eines ist als Reserve im Rucksack.\n• **Merinowolle schlägt Baumwolle:** Merino riecht auch nach tagelangem Tragen nicht, trocknet in 2 Stunden und kühlt bei Hitze bzw. wärmt bei Kälte.\n\n**2. Kompressions-Packwürfel (Packing Cubes):**\n• Trenne Oberteile, Hosen und Unterwäsche in Kompressionsbeuteln. Spart 40 % Volumen und hält Ordnung.\n\n**3. Kulturbeutel radikal minimieren:**\n• Feste Shampoobars und Seifenstücke statt Flüssigflaschen (kein Auslaufen, kein Ärger an der Sicherheitskontrolle!).\n\n**Faustregel:** Wenn du vor einer Reise zweifelst *\"Könnte ich das vielleicht gebrauchen?\"*, lass es zu Hause!",
+    "title_en": "Backpacking & Lightweight Gear",
+    "question_en": "How do I pack a multi-day hiking backpack under 10 kg base weight?",
+    "reply_en": "Trail gear inspected! ⛺ Reaching an ultralight base weight requires auditing the 'Big Three':\n\n**1. The Big 3 (Shelter, Sleep, Pack):**\n• **Tent:** A lightweight 2-person trekking pole tent (under 1.2 kg).\n• **Sleeping Bag & Mat:** 800-fill down quilt and an insulated sleeping pad (under 1 kg total).\n• **Backpack:** Frameless or light alloy pack under 1 kg.\n\n**2. The 3-Layer Clothing Principle:**\n• Moisture-wicking base layer (merino wool), insulating fleece midlayer, and waterproof rain shell.\n\n**Weight rule:** Pack for conditions you will encounter, not fears you imagine!"
+  },
+  "files": {
+    "avatar": "avatar.png",
+    "avatar_portrait": "avatar_portrait.png",
+    "background": "background.webp"
+  }
+}

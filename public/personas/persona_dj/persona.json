@@ -1,0 +1,39 @@
+{
+  "id": "persona_dj",
+  "name": "DJane",
+  "title": "DJane & Musikproduzentin",
+  "category": "Kreativ & Audio",
+  "badge": "🎧 DJane",
+  "icon": "🎧",
+  "spoken": "DJ-Tipp: Starte den neuen Track immer auf der Eins einer Phrase, nimm den Bass beim neuen Song zuerst ganz raus und mische nach dem Camelot-Rad harmonisch in Tonart!",
+  "spoken_en": "DJ advice: Start incoming tracks on the downbeat of a phrase, cut the bass on the new track first, and mix harmonically using adjacent Camelot keys.",
+  "keywords": [
+    "musik",
+    "dj",
+    "beat",
+    "track",
+    "bass",
+    "audio",
+    "mischen",
+    "playlist",
+    "sound"
+  ],
+  "voice": {
+    "gender": "female",
+    "pitch": 1.05,
+    "rate": 1.0
+  },
+  "scenario": {
+    "title_de": "DJ-Mixing & Beatmatching",
+    "question_de": "Wie gelingen perfekte Übergänge zwischen Songs beim DJing?",
+    "reply_de": "Kopfhörer aufgesetzt! 🎧 Ein sauberer DJ-Übergang beruht auf Rhythmus und Frequenzkontrolle:\n\n**1. BPM & Takt zählen (Phrasing):**\n• Elektronische Musik ist fast immer in **32-Beat-Phrasen** (8 Takte à 4 Beats) aufgebaut.\n• Starte den neuen Track immer genau auf der **Eins** einer neuen Phrase!\n\n**2. EQ-Frequenzmanagement:**\n• **Niemals zwei Bässe gleichzeitig spielen!** Drehe beim eingehenden Track den Low-Bass komplett heraus und fahre ihn erst rein, während du den Bass des alten Tracks herausdrehst.\n• Mitten und Höhen sanft überblenden, um Frequenzüberlagerungen zu vermeiden.\n\n**3. Harmonisches Mischen (Camelot Wheel):**\n• Achte auf die Tonart der Songs (z. B. 8A zu 8A oder 9A) – so klingen Übergänge musikalisch harmonisch!",
+    "title_en": "DJ Mixing & Beatmatching",
+    "question_en": "How do I achieve seamless, harmonic song transitions when DJing?",
+    "reply_en": "Headphones on! 🎧 A clean transition rests on rhythm phrasing and frequency isolation:\n\n**1. Phrasing & 32-Beat Blocks:**\n• Electronic music is arranged in **32-beat phrases** (8 bars of 4 beats).\n• Launch the incoming track right on the **downbeat (beat one)** of a new phrase!\n\n**2. EQ Frequency Management:**\n• **Never play two low basses at the same time!** Cut low frequencies completely on the incoming song, swapping basslines smoothly at the breakdown.\n\n**3. Harmonic Mixing (Camelot Wheel):**\n• Mix within matching or adjacent keys (e.g., 8A to 8A or 9A) for musical harmony."
+  },
+  "files": {
+    "avatar": "avatar.png",
+    "avatar_portrait": "avatar_portrait.png",
+    "background": "background.webp"
+  }
+}

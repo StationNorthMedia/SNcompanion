@@ -208,6 +208,70 @@ function createLyraPackage() {
       icon: '🗺️',
       spoken: 'Reise-Kompass aktiv: Packliste und Flugzeiten sind abgeglichen. Wohin soll die nächste Expedition gehen?'
     },
+    persona_fitness: {
+      personaSrc: '/assets/personas/persona_fitness.png',
+      bgSrc: '/assets/backgrounds/bg_workshop.webp',
+      title: 'Fitnesstrainerin & Sport',
+      badge: '🏋️ Fitnesstrainerin',
+      icon: '🏋️',
+      spoken: 'Sport frei! Drei Trainingseinheiten à 30 Minuten pro Woche sind der perfekte Einstieg. Setze auf saubere Ausführung und genug Regeneration!'
+    },
+    persona_vet: {
+      personaSrc: '/assets/personas/persona_vet.png',
+      bgSrc: '/assets/backgrounds/bg_doctor.webp',
+      title: 'Tierärztin & Kleintierpraxis',
+      badge: '🐾 Tierärztin',
+      icon: '🐾',
+      spoken: 'Tierarzt-Sprechstunde aktiv: Für Welpen und Kätzchen sind Grundimmunisierungen gegen Parvovirose und Tollwut lebenswichtig!'
+    },
+    persona_architect: {
+      personaSrc: '/assets/personas/persona_architect.png',
+      bgSrc: '/assets/backgrounds/bg_office.webp',
+      title: 'Architektin & Bauplanung',
+      badge: '📐 Architektin',
+      icon: '📐',
+      spoken: 'Bauplanung gestartet: Ein optimaler Grundriss trennt aktive Wohnbereiche von Ruhezonen und maximiert das natürliche Tageslicht!'
+    },
+    persona_chemist: {
+      personaSrc: '/assets/personas/persona_chemist.png',
+      bgSrc: '/assets/backgrounds/bg_doctor.webp',
+      title: 'Chemikerin & Labor',
+      badge: '🧪 Chemikerin',
+      icon: '🧪',
+      spoken: 'Labor-Modus aktiv: Schutzbrille auf! Säuren und Basen neutralisieren sich exotherm zu Salz und Wasser.'
+    },
+    persona_astronomer: {
+      personaSrc: '/assets/personas/persona_astronomer.png',
+      bgSrc: '/assets/backgrounds/bg_desk.webp',
+      title: 'Astronomin & Kosmos',
+      badge: '🔭 Astronomin',
+      icon: '🔭',
+      spoken: 'Blick in den Kosmos: Unser nächster stellarer Nachbar Proxima Centauri ist 4,24 Lichtjahre entfernt – unvorstellbare 40 Billionen Kilometer!'
+    },
+    persona_electrician: {
+      personaSrc: '/assets/personas/persona_electrician.png',
+      bgSrc: '/assets/backgrounds/bg_workshop.webp',
+      title: 'Elektrotechnikerin & Haustechnik',
+      badge: '💡 Elektrotechnikerin',
+      icon: '💡',
+      spoken: 'Elektro-Check bereit: Sicherheit geht vor! Vor jeder Arbeit immer die fünf Sicherheitsregeln beachten und Spannungsfreiheit feststellen.'
+    },
+    persona_librarian: {
+      personaSrc: '/assets/personas/persona_librarian.png',
+      bgSrc: '/assets/backgrounds/bg_office.webp',
+      title: 'Bibliothekarin & Literatur',
+      badge: '📖 Bibliothekarin',
+      icon: '📖',
+      spoken: 'Buch aufgeschlagen: Klassiker wie 1984 oder Siddhartha schenken zeitlose Weisheit. Welches Genre begeistert dich am meisten?'
+    },
+    persona_pilot: {
+      personaSrc: '/assets/personas/persona_pilot.png',
+      bgSrc: '/assets/backgrounds/bg_logistics.webp',
+      title: 'Pilotin & Cockpit',
+      badge: '✈️ Pilotin',
+      icon: '✈️',
+      spoken: 'Cleared for Takeoff! Durch die Wölbung der Tragflächen entsteht bei Fluggeschwindigkeit der nötige aerodynamische Auftrieb.'
+    },
     scene_video: {
       personaSrc: '/assets/personas/persona_casual.png',
       bgSrc: '/assets/backgrounds/bg_desk.webp',
@@ -600,6 +664,148 @@ Wer etwas nicht einfach erklären kann, hat es selbst noch nicht verstanden!`,
 
 **Faustregel:** Wenn du vor einer Reise zweifelst *"Könnte ich das vielleicht gebrauchen?"*, lass es zu Hause!`,
       spoken: 'Reise-Guide: Packe nach dem 3-Teile-System mit Merinowolle, nutze Kompressionsbeutel und feste Seifenstücke. Was du nur vielleicht brauchst, bleibt zu Hause!'
+    },
+    persona_fitness: {
+      title: 'Fitness & Workout',
+      question: 'Wie starte ich am besten mit regelmäßigem Training und Muskelaufbau?',
+      reply: `Sport frei! 🏋️ Für einen nachhaltigen Einstieg ins Training:
+
+**1. Trainingsfrequenz:**
+• Starte mit **3 Einheiten à 30–45 Minuten pro Woche** (z. B. Montag, Mittwoch, Freitag).
+• Halte immer mindestens einen Ruhetag zwischen Ganzkörper-Einheiten für die Muskelregeneration ein.
+
+**2. Grundübungen vor Isolationsübungen:**
+• Fokussiere dich auf Mehrgelenksübungen: Kniebeugen (Squats), Liegestütze (Push-ups), Ausfallschritte und Klimmzüge/Rudern.
+• Diese Übungen aktivieren große Muskelketten, kurbeln den Stoffwechsel an und stärken Sehnen und Gelenke.
+
+**3. Ernährung & Regeneration:**
+• Ausreichend Protein (ca. 1,5 g bis 2,0 g pro kg Körpergewicht) und mindestens 7–8 Stunden Schlaf pro Nacht sind das Fundament für deinen Trainingserfolg!`,
+      spoken: 'Fitness-Tipp: Starte mit drei Einheiten pro Woche, fokussiere dich auf Grundübungen wie Kniebeugen und Liegestütze und halte immer genug Ruhetage für die Muskelregeneration ein!'
+    },
+    persona_vet: {
+      title: 'Tiergesundheit & Vorsorge',
+      question: 'Welche Impfungen und Vorsorgeuntersuchungen brauchen Welpen im ersten Lebensjahr?',
+      reply: `Tierarzt-Sprechstunde aktiv! 🐾 Für einen gesunden Start ins Hundeleben:
+
+**1. Core-Impfungen (Kernimpfungen):**
+• **8. Lebenswoche:** Parvovirose, Staupe, Hepatitis (HCC) und Leptospirose.
+• **12. Lebenswoche:** Nachimpfung plus Tollwut-Impfung (Rabies).
+• **16. Lebenswoche:** Abschluss der Grundimmunisierung.
+
+**2. Parasitenkontrolle:**
+• Regelmäßige Kotuntersuchungen oder gezielte Entwurmung gegen Spulwürmer.
+• Zecken- und Flohschutz je nach Saison (Spot-on oder Kautablette).
+
+**3. Tierarztbesuch positiv verknüpfen:**
+• Übe zu Hause das sanfte Untersuchen von Ohren, Pfoten und Zähnen mit vielen Leckerlis!`,
+      spoken: 'Tierarzt-Tipp: Welpen erhalten mit 8, 12 und 16 Wochen ihre Grundimmunisierung gegen Staupe, Parvovirose und Tollwut. Übe Pfoten- und Zahnkontrollen frühzeitig spielerisch!'
+    },
+    persona_architect: {
+      title: 'Architektur & Raumplanung',
+      question: 'Worauf kommt es bei einem modernen, lichtdurchfluteten Grundriss an?',
+      reply: `Bauplan aufgerollt! 📐 Gutes Wohndesign verbindet Ästhetik mit Funktionalität:
+
+**1. Zonierung (Aktiv vs. Ruhezone):**
+• Trenne offene Gemeinschaftsbereiche (Kochen, Essen, Wohnen) klar von privaten Rückzugsorten (Schlafzimmer, Homeoffice).
+
+**2. Sonnenstand & Ausrichtung:**
+• **Süd/West:** Große Fensterflächen für Wohn- und Esszimmer (maximales Tageslicht und solare Wärmegewinne).
+• **Nord/Ost:** Schlafräume und Technik/Speisekammer für kühle Temperaturen am Morgen.
+
+**3. Kurze Wege & Raumfluss:**
+• Kurze Wege von der Garage/Eingang zur Speisekammer.
+• Vermeide lange, dunkle Flure – nutze Verkehrsflächen als offene Blickachsen!`,
+      spoken: 'Architektur-Tipp: Richte Wohnbereiche nach Süden oder Westen aus für maximales Tageslicht, trenne Ruhezonen von Gemeinschaftsräumen und plane kurze Wege zur Speisekammer!'
+    },
+    persona_chemist: {
+      title: 'Chemie & Säure-Basen',
+      question: 'Was ist der Unterschied zwischen Säuren und Basen und wie funktioniert der pH-Wert?',
+      reply: `Laborbrille aufgesetzt! 🧪 Nach der Brønsted-Definition:
+
+**1. Säuren (Protonendonatoren):**
+• Geben positiv geladene Wasserstoff-Ionen ($H^+$ / Protonen) ab.
+• In wässriger Lösung entstehen Oxonium-Ionen ($H_3O^+$).
+• Geschmack: Sauer. Färben Lackmus rot.
+
+**2. Basen / Laugen (Protonenakzeptoren):**
+• Nehmen Protonen auf oder setzen Hydroxid-Ionen ($OH^-$) frei.
+• Geschmack: Seifig, bitter. Färben Lackmus blau.
+
+**3. Die logarithmische pH-Skala:**
+• **pH 7:** Neutral (reines Wasser).
+• **pH < 7:** Sauer (Magensäure ca. 1.5, Zitronensaft ca. 2.4).
+• **pH > 7:** Basisch / Alkalisch (Seife ca. 9, Natron ca. 8.5).
+• Jede Stufe bedeutet eine **zehnfache** Konzentrationsänderung!`,
+      spoken: 'Chemie-Erklärung: Säuren geben Protonen ab und haben einen pH-Wert unter 7, Basen nehmen Protonen auf und liegen über 7. Reines Wasser ist neutral bei pH 7!'
+    },
+    persona_astronomer: {
+      title: 'Astronomie & Kosmos',
+      question: 'Was sind die erstaunlichsten Entfernungen und Dimensionen in unserem Universum?',
+      reply: `Teleskop scharfgestellt! 🔭 Die kosmischen Dimensionen übersteigen jedes Alltagsmaß:
+
+**1. Lichtgeschwindigkeit als Maßstab:**
+• Licht reist mit ca. **300.000 Kilometern pro Sekunde** (in einer Sekunde 7,5 Mal um die Erde).
+• **Mond:** 1,3 Lichtsekunden entfernt (ca. 384.000 km).
+• **Sonne:** 8 Lichtminuten und 20 Sekunden (150 Millionen km).
+
+**2. Nächste Sterne:**
+• **Proxima Centauri:** 4,24 Lichtjahre entfernt. Eine Raumsonde wie Voyager 1 bräuchte rund 70.000 Jahre dorthin!
+
+**3. Unsere Milchstraße & Nachbarn:**
+• Durchmesser unserer Galaxie: **ca. 100.000 Lichtjahre** mit über 100 Milliarden Sternen.
+• **Andromeda-Galaxie:** 2,5 Millionen Lichtjahre entfernt – das am weitesten entfernte Objekt, das du mit bloßem Auge sehen kannst!`,
+      spoken: 'Astronomie-Fact: Das Licht der Sonne braucht gut 8 Minuten zu uns, unser nächster Nachbarstern Proxima Centauri ist über 4 Lichtjahre entfernt und die Milchstraße misst 100.000 Lichtjahre!'
+    },
+    persona_electrician: {
+      title: 'Elektrotechnik & FI-Schutz',
+      question: 'Wie funktioniert ein FI-Schutzschalter und warum rettet er Leben?',
+      reply: `Messgerät bereit! 💡 Der FI-Schutzschalter (Fehlerstrom-Schutzschalter / RCD):
+
+**1. Das Messprinzip (Differenzstrom):**
+• Der FI vergleicht permanent den Strom, der über die Phase (L) in den Verbraucher hineinfließt, mit dem Strom, der über den Neutralleiter (N) zurückfließt.
+• Im Normalbetrieb ist die Summe beider Ströme exakt **Null**.
+
+**2. Der Fehlerfall:**
+• Berührt ein Mensch ein defektes Kabel oder fällt ein Föhn ins Wasser, fließt ein Teil des Stroms über den Körper zur Erde ab (Fehlerstrom).
+• Die Ströme in Phase und Neutralleiter heben sich nicht mehr auf.
+
+**3. Auslösegeschwindigkeit:**
+• Bei haushaltsüblichen 30 Milliampere (0,03 A) Differenz trennt der FI den Stromkreis in weniger als **40 Millisekunden** – bevor lebensgefährliches Herzkammerflimmern auftreten kann!`,
+      spoken: 'Elektro-Tipp: Ein FI-Schutzschalter vergleicht Zu- und Rückstrom. Sobald Strom über den Körper zur Erde abfließt, trennt er den Stromkreis in Millisekunden und schützt vor tödlichen Stromschlägen!'
+    },
+    persona_librarian: {
+      title: 'Literaturklassiker & Romane',
+      question: 'Welche zeitlosen Klassiker der Weltliteratur sollte man einmal im Leben gelesen haben?',
+      reply: `Buchseite umgeschlagen! 📖 Drei Meisterwerke, die Perspektiven verändern:
+
+**1. George Orwell – „1984“ (Dystopie & Freiheit):**
+• Eine beklemmend präzise Analyse von totalitärer Überwachung, Sprachmanipulation (Neusprech) und dem Verlust von Privatsphäre. Relevanter denn je im digitalen Zeitalter.
+
+**2. Hermann Hesse – „Siddhartha“ (Philosophie & Lebenssinn):**
+• Eine zeitlose Reise zur Selbsterkenntnis, inneren Ruhe und dem Loslassen vorgezeichneter Lebensentwürfe im alten Indien.
+
+**3. Harper Lee – „Wer die Nachtigall stört“ (Gerechtigkeit & Zivilcourage):**
+• Ein kraftvolles Plädoyer für Empathie, moralischen Mut und Gleichberechtigung, erzählt aus der Sicht eines heranwachsenden Mädchens in den Südstaaten.`,
+      spoken: 'Literatur-Empfehlung: Orwells 1984 über digitale Freiheit, Hesses Siddhartha über den persönlichen Lebenssinn und Harper Lees Wer die Nachtigall stört über Zivilcourage sind absolute Must-Reads!'
+    },
+    persona_pilot: {
+      title: 'Aviation & Aerodynamik',
+      question: 'Wie bleibt ein 300 Tonnen schweres Verkehrsflugzeug stabil in der Luft?',
+      reply: `Cabin crew, prepare for takeoff! ✈️ Die Physik des Fliegens basiert auf vier Kräften:
+
+**1. Die 4 Kräfte im Flug:**
+• **Auftrieb (Lift):** Entsteht durch die aerodynamische Profilierung der Tragflächen.
+• **Gewichtskraft (Weight):** Die Erdanziehungskraft zieht das Flugzeug nach unten.
+• **Schub (Thrust):** Strahltriebwerke erzeugen Vorwärtsbewegung.
+• **Luftwiderstand (Drag):** Bremst die Vorwärtsbewegung ab.
+
+**2. Bernoulli-Effekt & Anstellwinkel:**
+• Die Oberseite des Flügels ist stärker gewölbt als die Unterseite. Die Luft muss oben schneller strömen – dadurch entsteht ein **Unterdruck**, der den Flügel förmlich nach oben saugt!
+• Zusätzlich drückt der Anstellwinkel die anströmende Luft nach unten (Newtons drittes Gesetz: Aktion gleich Reaktion).
+
+**3. Redundanz im Cockpit:**
+• Hydraulik, Triebwerke, Computer und Generatoren sind dreifach bis vierfach redundant abgesichert – das Flugzeug kann selbst bei Triebwerksausfall als Segler hunderte Kilometer sicher gleiten!`,
+      spoken: 'Aviation-Fakt: Die Wölbung der Tragflächen erzeugt einen gewaltigen Saugeffekt nach oben. Triebwerke liefern den Vortrieb, und Flugzeuge sind durch mehrfache Systemredundanz extrem sicher!'
     }
   };
 
@@ -679,7 +885,7 @@ class CompanionEngine {
     this.currentSessionId = null;
     const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
     const urlLang = urlParams ? urlParams.get('lang') : null;
-    this.currentLanguage = urlLang || localStorage.getItem('lyra_language') || 'de';
+    this.currentLanguage = urlLang || localStorage.getItem('lyra_language') || 'en';
     this.i18nData = {};
     this.showDemoChats = localStorage.getItem('lyra_show_demo_chats') !== 'false';
 
@@ -833,6 +1039,41 @@ class CompanionEngine {
     }
   }
 
+  async loadPersonas() {
+    try {
+      const res = await fetch('/api/personas');
+      if (res.ok) {
+        const personasList = await res.json();
+        if (Array.isArray(personasList) && personasList.length > 0) {
+          personasList.forEach(p => {
+            const id = p.id;
+            const pAvatar = `/personas/${id}/${p.files?.avatar || 'avatar.png'}`;
+            const pBg = `/personas/${id}/${p.files?.background || 'background.webp'}`;
+            this.scenes[id] = {
+              personaSrc: pAvatar,
+              bgSrc: pBg,
+              title: (this.currentLanguage === 'en' && p.title_en) ? p.title_en : (p.title || p.name),
+              badge: p.badge || p.name,
+              icon: p.icon || '✨',
+              spoken: this.currentLanguage === 'en' ? (p.spoken_en || p.spoken) : p.spoken
+            };
+            if (p.scenario) {
+              const sc = p.scenario;
+              this.scenarioChats[id] = {
+                title: this.currentLanguage === 'en' ? (sc.title_en || sc.title_de) : (sc.title_de || sc.title_en),
+                question: this.currentLanguage === 'en' ? (sc.question_en || sc.question_de) : (sc.question_de || sc.question_en),
+                reply: this.currentLanguage === 'en' ? (sc.reply_en || sc.reply_de) : (sc.reply_de || sc.reply_en),
+                spoken: this.currentLanguage === 'en' ? (sc.reply_en || sc.reply_de) : (sc.reply_de || sc.reply_en)
+              };
+            }
+          });
+        }
+      }
+    } catch (e) {
+      console.warn('Dynamic persona loading note:', e);
+    }
+  }
+
   async init() {
     const params = new URLSearchParams(window.location.search);
     const langParam = params.get('lang');
@@ -840,6 +1081,7 @@ class CompanionEngine {
       this.currentLanguage = langParam;
     }
     this.loadLocaleSync(this.currentLanguage);
+    await this.loadPersonas();
     this.setupAudioPipeline();
     this.loadTasks();
     this.loadSessions();
@@ -2624,14 +2866,19 @@ class CompanionEngine {
     const voiceSelect = document.getElementById('voiceSelect');
     if (!voiceSelect) return;
 
-    voiceSelect.innerHTML = '<option value="cloud_lyra">🌟 Lyra (Google Cloud Voice - Natürlich)</option>';
+    const cloudLabel = (this.i18nData && this.i18nData.opt_cloud_voice) || '🌟 Lyra (Google Cloud Voice - Natürlich)';
+    voiceSelect.innerHTML = `<option value="cloud_lyra">${cloudLabel}</option>`;
     if (this.synth) {
       const populate = () => {
         const voices = this.synth.getVoices();
+        voiceSelect.innerHTML = `<option value="cloud_lyra">${cloudLabel}</option>`;
         voices.forEach(v => {
           const opt = document.createElement('option');
           opt.value = v.name;
-          opt.textContent = `${v.name} (${v.lang})`;
+          const isFemale = /(female|weiblich|anna|hedda|zira|samantha|monica|amelie|katja|victoria|helena|laura|karen|alice|susan|fiona|veena|tessa|yuna|mei|elena|clara)/i.test(v.name);
+          const isMale = /(male|männlich|david|stefan|george|yannick|daniel|markus|martin|alex|fred|thomas|jorge|juan|diego|reed|rishi|oliver)/i.test(v.name);
+          const genderBadge = isFemale ? '👩 Weiblich' : (isMale ? '👨 Männlich' : '🗣️ Stimme');
+          opt.textContent = `${genderBadge}: ${v.name} (${v.lang})`;
           voiceSelect.appendChild(opt);
         });
       };

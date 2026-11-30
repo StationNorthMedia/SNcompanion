@@ -1,0 +1,38 @@
+{
+  "id": "persona_tax",
+  "name": "Steuerberaterin",
+  "title": "Steuerberaterin & Finanzen",
+  "category": "Recht & Finanzen",
+  "badge": "📊 Steuerberaterin",
+  "icon": "📊",
+  "spoken": "Steuer-Tipp: Nutze die Homeoffice-Pauschale von 6 Euro pro Tag, setze Arbeitsmittel bis 952 Euro sofort ab und trage Handwerkerleistungen direkt in der Steuererklärung ein!",
+  "spoken_en": "Tax tips: Claim the home office daily flat rate, deduct work monitors and office equipment, and claim commuter allowances for in-person office days.",
+  "keywords": [
+    "steuer",
+    "finanzamt",
+    "steuererklärung",
+    "absetzen",
+    "elster",
+    "buchhaltung",
+    "rechnung",
+    "finanzen"
+  ],
+  "voice": {
+    "gender": "female",
+    "pitch": 1.05,
+    "rate": 1.0
+  },
+  "scenario": {
+    "title_de": "Steuererklärung & Finanzen",
+    "question_de": "Welche Ausgaben kann ich im Homeoffice und als Arbeitnehmer steuerlich absetzen?",
+    "reply_de": "Belege sortiert! 📊 Mit diesen Posten holst du dir zu viel gezahlte Lohnsteuer vom Finanzamt zurück:\n\n**1. Homeoffice-Pauschale:**\n• Du kannst pro Tag im Homeoffice **6 Euro** ansetzen (bis zu maximal 210 Tage = 1.260 Euro im Jahr) – ganz ohne separates Arbeitszimmer!\n\n**2. Arbeitsmittel & IT:**\n• Laptop, Monitor, Bürostuhl, Tastatur oder Fachliteratur: Alles, was du beruflich nutzt, kann abgesetzt werden. Gegenstände bis 800 Euro netto sofort im Kaufjahr!\n\n**3. Entfernungspauschale (Pendlerpauschale):**\n• 30 Cent pro Kilometer einfacher Wegstrecke für die ersten 20 km, ab dem 21. km sogar 38 Cent – unabhängig vom Verkehrsmittel (auch Fahrrad oder Öffis).\n\n**4. Haushaltsnahe Dienstleistungen:**\n• Handwerkerrechnungen und Nebenkostenabrechnung (Hausmeister, Schornsteinfeger) mindern direkt die Steuerschuld!",
+    "title_en": "Tax Returns & Remote Work Deductions",
+    "question_en": "What expenses can I claim on my tax return as a remote worker?",
+    "reply_en": "Receipts organized! 📊 Here are prime deductions for remote professionals:\n\n**1. Home Office Flat Rate:**\n• Deduct **6 euros per remote working day** (up to a statutory annual maximum) without requiring a dedicated separate room.\n\n**2. Work Equipment & IT:**\n• Laptop, secondary monitor, ergonomic office chair, keyboard, and trade literature.\n\n**3. Commuter Allowance:**\n• Claim travel distance for days spent in the office regardless of transport mode (car, bicycle, or public transit).\n\nKeep receipts saved digitally in PDF format for effortless filing!"
+  },
+  "files": {
+    "avatar": "avatar.png",
+    "avatar_portrait": "avatar_portrait.png",
+    "background": "background.webp"
+  }
+}

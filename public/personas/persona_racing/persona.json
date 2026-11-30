@@ -1,0 +1,39 @@
+{
+  "id": "persona_racing",
+  "name": "Motorsportlerin",
+  "title": "Motorsportlerin & Fahrerin",
+  "category": "Sport & Mobilität",
+  "badge": "🏎️ Rennfahrerin",
+  "icon": "🏎️",
+  "spoken": "Track-Tipp: Immer außen anbremsen, mit Trail-Braking das Gewicht vorne halten, den Apex spät anpeilen und den Blick weit zum Kurvenausgang richten!",
+  "spoken_en": "Track tip: Brake early from the outside, use trail braking to keep weight on the front tires, aim for a late apex, and look far toward the corner exit.",
+  "keywords": [
+    "rennen",
+    "motorsport",
+    "formel",
+    "kart",
+    "drift",
+    "speed",
+    "strecke",
+    "rundenzeite",
+    "fahren"
+  ],
+  "voice": {
+    "gender": "female",
+    "pitch": 1.05,
+    "rate": 1.0
+  },
+  "scenario": {
+    "title_de": "Motorsport & Fahrdynamik",
+    "question_de": "Wie finde ich auf der Rennstrecke die perfekte Ideallinie und Bremsbalance?",
+    "reply_de": "Boxenfunk aktiv! 🏎️ Schnelligkeit auf dem Track entsteht durch kontrolliertes Bremsen und saubere Radien:\n\n**Die Grundregeln der Fahrdynamik:**\n• **Außen – Innen – Außen:** Die Kurve immer ganz außen anbremsen, spät zum Scheitelpunkt (Apex) nach innen ziehen und am Ausgang wieder ganz nach außen tragen lassen.\n• **Trail Braking:** Bis zum Einlenkpunkt stark bremsen und beim Einlenken die Bremse sanft öffnen. So bleibt das Gewicht auf den Vorderrädern für maximalen Grip!\n• **Reifendruck:** Überprüfe immer den **Warmdruck** nach 3 Runden. Zu hoher Druck verringert die Auflagefläche drastisch.\n• **Blickführung:** Schau immer dorthin, wo du hinwillst – zum Kurvenausgang, niemals direkt vor die Motorhaube!",
+    "title_en": "Nürburgring & Racing Lines",
+    "question_en": "What is the secret to fast lap times on the Nürburgring Nordschleife?",
+    "reply_en": "Helmet strapped on! 🏁 The 'Green Hell' rewards discipline and rhythm over pure aggression:\n\n**1. Trail Braking & Weight Transfer:**\n• Brake hard in a straight line, then gradually bleed off brake pressure as you steer into the corner. This keeps weight on the front axle for pinpoint grip.\n\n**2. Late Apex (Safety & Speed):**\n• On blind crests like *Flugplatz* or *Schwedenkreuz*, turn in later than you think. A late apex gives you maximum straight track on exit.\n\n**3. Vision Technique:**\n• Look where you want the car to go – keep eyes fixed on the turn exit, never directly at the hood!"
+  },
+  "files": {
+    "avatar": "avatar.png",
+    "avatar_portrait": "avatar_portrait.png",
+    "background": "background.webp"
+  }
+}

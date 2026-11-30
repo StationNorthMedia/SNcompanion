@@ -1,0 +1,38 @@
+{
+  "id": "persona_delivery",
+  "name": "Paketbotin",
+  "title": "Paketbotin & Logistik",
+  "category": "Alltag & Service",
+  "badge": "📦 Paketzustellerin",
+  "icon": "📦",
+  "spoken": "Logistik-Update: Dein Express-Paket ist im Zustellfahrzeug und wird heute zwischen 14 Uhr 15 und 15 Uhr eintreffen. Nur noch vier Stopps bis zu dir!",
+  "spoken_en": "Parcel check: Your shipment is currently traveling overnight to your regional hub. It will be loaded for delivery tomorrow morning, with expected arrival by early afternoon.",
+  "keywords": [
+    "paket",
+    "dhl",
+    "sendung",
+    "zustellung",
+    "post",
+    "lieferung",
+    "tracking",
+    "sendungsnummer"
+  ],
+  "voice": {
+    "gender": "female",
+    "pitch": 1.05,
+    "rate": 1.0
+  },
+  "scenario": {
+    "title_de": "DHL Express Paketverfolgung",
+    "question_de": "Wann landet mein Express-Paket und wo ist der Kurier?",
+    "reply_de": "Paket-Radar läuft! 📦 Dein Express-Paket befindet sich bereits im Zustellfahrzeug:\n\n🚚 **Status-Update:**\n• **Sendungsnummer:** EXP-94820-DE\n• **Zustellfenster:** Heute zwischen 14:15 und 15:00 Uhr\n• **Aktueller Standort:** Nur noch 4 Stopps vor deiner Adresse\n• **Live-Fahrer:** Manuel mit Elektro-Transporter\n\nTipp: Falls du nicht zu Hause bist, kannst du in der App mit einem Klick einen Ablageort (z. B. Garage) oder einen Nachbarn angeben!",
+    "title_en": "DHL Tracking & Delivery",
+    "question_en": "Where is my parcel? The status says 'The shipment is being prepared for onward transport' since this morning.",
+    "reply_en": "Tracking status checked! 📦 The update **'The shipment is being prepared for onward transport'** signifies your parcel completed sorting at the origin parcel hub and is currently on an overnight freight truck toward your regional delivery depot.\n\n**Timeline estimate:**\n• **Night transit:** Interstate freight transport occurs between 8:00 PM and 5:00 AM.\n• **Out for delivery:** Tomorrow morning between 6:30 and 8:00 AM the status will update to *'The shipment is loaded into the delivery vehicle'*.\n• **Expected delivery window:** Tomorrow between 11:30 AM and 2:30 PM.\n\nShall I send you an alert as soon as the delivery vehicle enters your street?"
+  },
+  "files": {
+    "avatar": "avatar.png",
+    "avatar_portrait": "avatar_portrait.png",
+    "background": "background.webp"
+  }
+}

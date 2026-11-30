@@ -174,6 +174,30 @@ function getLocalScenarioResponse(prompt) {
   } else if (q.includes('reise') || q.includes('urlaub') || q.includes('kompass') || q.includes('wandern') || q.includes('route')) {
     scene = 'persona_explorer';
     reply = 'Expedition gestartet: Kompass nach Norden ausgerichtet und Landkarte entfaltet! Lass uns die schönste Reiseroute abstecken.';
+  } else if (q.includes('fitness') || q.includes('workout') || q.includes('training') || q.includes('muskel') || q.includes('abnehmen') || q.includes('cardio') || q.includes('kraftsport')) {
+    scene = 'persona_fitness';
+    reply = 'Sport frei! 🏋️ Für den Einstieg sind 3 Einheiten à 30 Minuten pro Woche ideal. Achte auf saubere Ausführung und genug Regeneration!';
+  } else if (q.includes('tier') || q.includes('hund') || q.includes('katze') || q.includes('tierarzt') || q.includes('impf') || q.includes('welpe')) {
+    scene = 'persona_vet';
+    reply = 'Tierarzt-Sprechstunde aktiv: 🐾 Staupe, Parvovirose und Tollwut gehören zu den Kernimpfungen. Halte den Impfpass deines Lieblings aktuell!';
+  } else if (q.includes('architekt') || q.includes('bauplan') || q.includes('grundriss') || q.includes('statik') || q.includes('hausbau') || q.includes('renovier')) {
+    scene = 'persona_architect';
+    reply = 'Bauplanung gestartet: 📐 Ein durchdachter Grundriss trennt aktive Wohnbereiche von Ruhezonen und maximiert das Tageslicht!';
+  } else if (q.includes('chemie') || q.includes('labor') || q.includes('molekül') || q.includes('säure') || q.includes('base') || q.includes('ph-wert')) {
+    scene = 'persona_chemist';
+    reply = 'Labor-Modus aktiv: 🧪 Säuren geben Protonen ab und liegen unter pH 7, Basen nehmen Protonen auf und liegen über pH 7!';
+  } else if (q.includes('astronomie') || q.includes('sterne') || q.includes('weltall') || q.includes('planet') || q.includes('galaxie') || q.includes('teleskop') || q.includes('mond')) {
+    scene = 'persona_astronomer';
+    reply = 'Blick in den Kosmos: 🔭 Nach der Sonne ist Proxima Centauri mit 4,24 Lichtjahren unser nächster stellarer Nachbar – unvorstellbare 40 Billionen Kilometer!';
+  } else if (q.includes('elektrik') || q.includes('sicherung') || q.includes('fi-schalter') || q.includes('stromschlag') || q.includes('schaltschrank')) {
+    scene = 'persona_electrician';
+    reply = 'Elektro-Check bereit: 💡 Der FI-Schutzschalter trennt den Stromkreis in Millisekunden, sobald Fehlerstrom gegen Erde abfließt!';
+  } else if (q.includes('buch') || q.includes('roman') || q.includes('literatur') || q.includes('autor') || q.includes('bibliothek') || q.includes('klassiker') || q.includes('lesen')) {
+    scene = 'persona_librarian';
+    reply = 'Buch aufgeschlagen: 📖 Zeitlose Klassiker wie 1984 von Orwell oder Siddhartha von Hesse bieten tiefgründige Weisheit. Welches Genre liest du am liebsten?';
+  } else if (q.includes('flugzeug') || q.includes('pilot') || q.includes('fliegen') || q.includes('cockpit') || q.includes('landung') || q.includes('luftfahrt')) {
+    scene = 'persona_pilot';
+    reply = 'Cleared for Takeoff! ✈️ Durch die Flügelwölbung entsteht bei Reisegeschwindigkeit gewaltiger aerodynamischer Auftrieb, der die Maschine sicher trägt!';
   } else {
     scene = 'persona_casual';
     reply = `Hallo! Zu deiner Frage „${prompt}“: Ich begleite dich sehr gern. Frag mich nach Kochen, Recht, Werkstatt, Medizin, Coding, Steuern, Kaffee und mehr!`;
@@ -243,7 +267,7 @@ function getLocalScenarioResponse(prompt) {
               }
 
               logEvent('auth', 'verify_key_success', { model, valid: true });
-              serverConfig.apiKey = key;
+              serverConfig.apiKey = apiKey;
               serverConfig.model = model;
               try { fs.writeFileSync(CONFIG_FILE, JSON.stringify(serverConfig, null, 2), 'utf8'); } catch (e) {}
 
@@ -281,7 +305,10 @@ function getLocalScenarioResponse(prompt) {
   // Endpoint: GET /api/config (Liefert die serverweit hinterlegten Grundeinstellungen)
   if (req.url === '/api/config' && req.method === 'GET') {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
-    res.end(JSON.stringify({ apiKey: serverConfig.apiKey || '', model: serverConfig.model || 'gemini-3.5-flash' }));
+    res.end(JSON.stringify({
+      apiKey: serverConfig.apiKey || process.env.GEMINI_API_KEY || '',
+      model: serverConfig.model || process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
+    }));
     return;
   }
 
@@ -335,6 +362,29 @@ function getLocalScenarioResponse(prompt) {
         res.end(JSON.stringify({ error: err.message }));
       }
     });
+    return;
+  }
+
+  // Endpoint: GET /api/personas (Lese alle modularen Persona-Pakete aus public/personas/)
+  if (req.url === '/api/personas' && req.method === 'GET') {
+    const personasRoot = path.join(PUBLIC_DIR, 'personas');
+    const result = [];
+    if (fs.existsSync(personasRoot)) {
+      try {
+        const dirs = fs.readdirSync(personasRoot);
+        dirs.forEach(d => {
+          const metaFile = path.join(personasRoot, d, 'persona.json');
+          if (fs.existsSync(metaFile)) {
+            try {
+              const meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
+              result.push(meta);
+            } catch (e) {}
+          }
+        });
+      } catch (err) {}
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+    res.end(JSON.stringify(result));
     return;
   }
 
@@ -397,6 +447,14 @@ WICHTIGSTE VORGABE:
   * [SCENE:persona_craftswoman] (Holzverarbeitung, Tischlerei, Heimwerker-Handwerk)
   * [SCENE:persona_teacher] (Schulunterricht, Mathe, Geschichte)
   * [SCENE:persona_explorer] (Reisen, Expeditionsrouten, Wanderurlaub)
+  * [SCENE:persona_fitness] (Fitness, Workout, Training, Muskelaufbau, Abnehmen, Cardio, Gym)
+  * [SCENE:persona_vet] (Tiermedizin, Haustiere, Hund, Katze, Tierarzt, Impfung, Welpe)
+  * [SCENE:persona_architect] (Architektur, Bauplanung, Grundriss, Statik, Hausbau, Renovierung)
+  * [SCENE:persona_chemist] (Chemie, Labor, Moleküle, Säure, Base, pH-Wert, Periodensystem)
+  * [SCENE:persona_astronomer] (Astronomie, Universum, Sterne, Planeten, Galaxien, Teleskop)
+  * [SCENE:persona_electrician] (Elektrotechnik, Haustechnik, Strom, Sicherung, FI-Schalter)
+  * [SCENE:persona_librarian] (Literatur, Bücher, Romane, Klassiker, Autoren, Bibliotheken)
+  * [SCENE:persona_pilot] (Flugzeug, Fliegen, Cockpit, Landung, Navigation, Luftfahrt)
 
 MERKE: Wenn die Frage nicht ganz eindeutig zu einem Spezialgebiet gehört, wähle IMMER [SCENE:persona_casual].`;
 
@@ -550,8 +608,11 @@ MERKE: Wenn die Frage nicht ganz eindeutig zu einem Spezialgebiet gehört, wähl
             }));
           });
 
-            apiReq.write(currentPayload);
-            apiReq.end();
+          apiReq.setTimeout(15000, () => {
+            apiReq.destroy(new Error('Gemini API Timeout'));
+          });
+          apiReq.write(currentPayload);
+          apiReq.end();
           };
 
           executeGeminiRequest(targetModel);
