@@ -213,11 +213,11 @@ function getLocalScenarioResponse(prompt) {
   return { reply, spoken, scene };
 }
 
-  // Verify API Key Endpoint (Quick Health-Check against Gemini API)
+  // Verify API Key Endpoint (Quick Health-Check against Gemini API with resilient fallback)
   if (req.url === '/api/verify_key' && req.method === 'POST') {
     let body = '';
     req.on('data', chunk => { body += chunk; });
-    req.on('end', () => {
+    req.on('end', async () => {
       try {
         const payload = JSON.parse(body || '{}');
         const apiKey = (payload.apiKey || '').trim();
@@ -232,77 +232,118 @@ function getLocalScenarioResponse(prompt) {
           return;
         }
 
-        const pingPayload = JSON.stringify({
-          contents: [{ parts: [{ text: 'ping' }] }],
-          generationConfig: { maxOutputTokens: 5 }
-        });
-
-        const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-
-        const apiReq = https.request(geminiUrl, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Content-Length': Buffer.byteLength(pingPayload)
-          }
-        }, (apiRes) => {
-          let apiData = '';
-          apiRes.on('data', d => { apiData += d; });
-          apiRes.on('end', () => {
-            try {
-              const json = JSON.parse(apiData);
-              if (json.error) {
-                let friendlyMessage = json.error.message || 'Unbekannter API-Fehler';
-                if (json.error.code === 402 || (json.error.message && json.error.message.includes('prepayment'))) {
-                  friendlyMessage = 'Google Fehler 402: Prepayment-Guthaben aufgebraucht. Bitte neuen Key mit "Create API key in new project" auf AI Studio erstellen.';
-                } else if (json.error.code === 400 || (json.error.message && json.error.message.includes('API key not valid'))) {
-                  friendlyMessage = 'Google Fehler 400: API-Key ungültig oder unvollständig kopiert.';
-                } else if (json.error.code === 403) {
-                  friendlyMessage = 'Google Fehler 403: Zugriff verweigert oder Quota erschöpft.';
-                } else if (json.error.code === 404) {
-                  friendlyMessage = `Google Fehler 404: Modell ${model} nicht verfügbar. Bitte Gemini 3.5 Flash wählen.`;
-                }
-                res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
-                res.end(JSON.stringify({
-                  valid: false,
-                  code: json.error.code,
-                  error: json.error.message,
-                  message: friendlyMessage
-                }));
-                return;
-              }
-
-              logEvent('auth', 'verify_key_success', { model, valid: true });
-              serverConfig.apiKey = apiKey;
-              serverConfig.model = model;
-              try { fs.writeFileSync(CONFIG_FILE, JSON.stringify(serverConfig, null, 2), 'utf8'); } catch (e) {}
-
-              res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
-              res.end(JSON.stringify({
-                valid: true,
-                model: model,
-                message: `API-Key erfolgreich verifiziert! Verbindung zu Google Gemini (${model}) steht bereit.`
-              }));
-            } catch (err) {
-              logEvent('auth', 'verify_key_error', { model, valid: false, error: err.message });
-              res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
-              res.end(JSON.stringify({ valid: false, message: 'Antwort von Google konnte nicht verarbeitet werden: ' + err.message }));
+        const checkModel = (targetModel, timeoutMs = 5000) => {
+          return new Promise((resolve) => {
+            const genConfig = { maxOutputTokens: 10 };
+            if (!targetModel.includes('lite')) {
+              genConfig.thinkingConfig = { thinkingBudget: 0 };
             }
+            const pingPayload = JSON.stringify({
+              contents: [{ parts: [{ text: 'ping' }] }],
+              generationConfig: genConfig
+            });
+
+            const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${targetModel}:generateContent?key=${apiKey}`;
+
+            const apiReq = https.request(geminiUrl, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Content-Length': Buffer.byteLength(pingPayload)
+              }
+            }, (apiRes) => {
+              let apiData = '';
+              apiRes.on('data', d => { apiData += d; });
+              apiRes.on('end', () => {
+                try {
+                  const json = JSON.parse(apiData);
+                  resolve({ success: !json.error, statusCode: apiRes.statusCode, json });
+                } catch (e) {
+                  resolve({ success: false, error: 'Ungültige Antwort von Google: ' + e.message });
+                }
+              });
+            });
+
+            apiReq.on('error', (err) => {
+              resolve({ success: false, networkError: true, error: err.message });
+            });
+
+            apiReq.setTimeout(timeoutMs, () => {
+              apiReq.destroy(new Error(`Timeout nach ${Math.round(timeoutMs / 1000)} Sekunden`));
+            });
+
+            apiReq.write(pingPayload);
+            apiReq.end();
           });
-        });
+        };
 
-        apiReq.on('error', (err) => {
-          logEvent('auth', 'verify_key_network_error', { model, valid: false, error: err.message });
+        // Try primary model
+        let result = await checkModel(model, 5000);
+        let activeModel = model;
+
+        // If primary model failed due to timeout, 503 high demand or 429 quota, fallback to gemini-3.5-flash-lite
+        if (!result.success && model !== 'gemini-3.5-flash-lite') {
+          const isOverloadedOrTimeout = result.networkError || (result.json && (result.json.error?.code === 503 || result.json.error?.code === 429));
+          if (isOverloadedOrTimeout) {
+            console.log(`[AUTH] Primary model ${model} timed out or overloaded. Testing gemini-3.5-flash-lite fallback...`);
+            const fallbackResult = await checkModel('gemini-3.5-flash-lite', 4000);
+            if (fallbackResult.success) {
+              result = fallbackResult;
+              activeModel = 'gemini-3.5-flash-lite';
+              result.autoFallback = true;
+            }
+          }
+        }
+
+        if (result.success) {
+          logEvent('auth', 'verify_key_success', { model: activeModel, valid: true, autoFallback: !!result.autoFallback });
+          serverConfig.apiKey = apiKey;
+          serverConfig.model = activeModel;
+          try { fs.writeFileSync(CONFIG_FILE, JSON.stringify(serverConfig, null, 2), 'utf8'); } catch (e) {}
+
+          let msg = `API-Key erfolgreich verifiziert! Verbindung zu Google Gemini (${activeModel}) steht bereit.`;
+          if (result.autoFallback) {
+            msg = `API-Key erfolgreich verifiziert! (Automatisch auf '${activeModel}' optimiert, da Google Gemini 3.5 Flash aktuell überlastet ist).`;
+          }
+
           res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
-          res.end(JSON.stringify({ valid: false, message: 'Netzwerkfehler beim Kontaktieren von Google: ' + err.message }));
-        });
+          res.end(JSON.stringify({
+            valid: true,
+            model: activeModel,
+            autoFallback: !!result.autoFallback,
+            message: msg
+          }));
+          return;
+        }
 
-        apiReq.setTimeout(8000, () => {
-          apiReq.destroy(new Error('Google API Timeout nach 8 Sekunden'));
-        });
+        // Handle error responses
+        if (result.json && result.json.error) {
+          const err = result.json.error;
+          let friendlyMessage = err.message || 'Unbekannter API-Fehler';
+          if (err.code === 402 || (err.message && err.message.includes('prepayment'))) {
+            friendlyMessage = 'Google Fehler 402: Prepayment-Guthaben aufgebraucht. Bitte neuen Key mit "Create API key in new project" auf AI Studio erstellen.';
+          } else if (err.code === 400 || (err.message && err.message.includes('API key not valid'))) {
+            friendlyMessage = 'Google Fehler 400: API-Key ungültig oder unvollständig kopiert.';
+          } else if (err.code === 403) {
+            friendlyMessage = 'Google Fehler 403: Zugriff verweigert oder Quota erschöpft.';
+          } else if (err.code === 404) {
+            friendlyMessage = `Google Fehler 404: Modell ${model} nicht verfügbar. Bitte Gemini 3.5 Flash Lite wählen.`;
+          }
+          logEvent('auth', 'verify_key_error', { model, valid: false, error: err.message });
+          res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+          res.end(JSON.stringify({
+            valid: false,
+            code: err.code,
+            error: err.message,
+            message: friendlyMessage
+          }));
+          return;
+        }
 
-        apiReq.write(pingPayload);
-        apiReq.end();
+        const errMsg = result.error || 'Netzwerkfehler beim Kontaktieren von Google.';
+        logEvent('auth', 'verify_key_network_error', { model, valid: false, error: errMsg });
+        res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+        res.end(JSON.stringify({ valid: false, message: 'Netzwerkfehler beim Kontaktieren von Google: ' + errMsg }));
       } catch (err) {
         logEvent('auth', 'verify_key_exception', { valid: false, error: err.message });
         res.writeHead(500, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
@@ -522,8 +563,8 @@ MERKE: Wenn die Frage nicht ganz eindeutig zu einem Spezialgebiet gehört, wähl
                 try {
                   const json = JSON.parse(apiData);
                   if (json.error) {
-                    if (json.error.code === 429 && !isRetry && activeModel !== 'gemini-3.5-flash-lite') {
-                      console.log(`Quota limit hit on ${activeModel}, auto-retrying with gemini-3.5-flash-lite...`);
+                    if ((json.error.code === 429 || json.error.code === 503) && !isRetry && activeModel !== 'gemini-3.5-flash-lite') {
+                      console.log(`[CHAT] Model ${activeModel} hit error ${json.error.code}. Auto-retrying with gemini-3.5-flash-lite...`);
                       return executeGeminiRequest('gemini-3.5-flash-lite', true);
                     }
 
@@ -607,6 +648,10 @@ MERKE: Wenn die Frage nicht ganz eindeutig zu einem Spezialgebiet gehört, wähl
           });
 
           apiReq.on('error', (reqErr) => {
+            if (!isRetry && activeModel !== 'gemini-3.5-flash-lite') {
+              console.log(`[CHAT] Model ${activeModel} failed (${reqErr.message}). Auto-retrying with gemini-3.5-flash-lite...`);
+              return executeGeminiRequest('gemini-3.5-flash-lite', true);
+            }
             console.error('Gemini API Network Error:', reqErr);
             const fallback = getLocalScenarioResponse(prompt);
             res.writeHead(200, {
@@ -622,8 +667,8 @@ MERKE: Wenn die Frage nicht ganz eindeutig zu einem Spezialgebiet gehört, wähl
             }));
           });
 
-          apiReq.setTimeout(15000, () => {
-            apiReq.destroy(new Error('Gemini API Timeout'));
+          apiReq.setTimeout(8000, () => {
+            apiReq.destroy(new Error('Google API Timeout nach 8 Sekunden'));
           });
           apiReq.write(currentPayload);
           apiReq.end();

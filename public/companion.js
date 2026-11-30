@@ -868,9 +868,9 @@ class CompanionEngine {
     this.synth = window.speechSynthesis;
     this.voice = null;
     this.autoSpeak = true;
-    let storedModel = localStorage.getItem('gemini_model') || 'gemini-3.5-flash';
-    if (storedModel.includes('1.5') || storedModel.includes('2.0') || storedModel.includes('2.5')) {
-      storedModel = 'gemini-3.5-flash';
+    let storedModel = localStorage.getItem('gemini_model') || 'gemini-3.5-flash-lite';
+    if (storedModel.includes('1.5') || storedModel.includes('2.0') || storedModel.includes('2.5') || storedModel === 'gemini-3.5-flash') {
+      storedModel = 'gemini-3.5-flash-lite';
       localStorage.setItem('gemini_model', storedModel);
     }
     this.model = storedModel;
@@ -2346,7 +2346,7 @@ class CompanionEngine {
 
     const testApiKey = async (silent = false) => {
       const key = apiKeyInput ? apiKeyInput.value.trim() : '';
-      const chosenModel = modelSelect ? modelSelect.value : 'gemini-3.5-flash';
+      const chosenModel = modelSelect ? modelSelect.value : (this.model || 'gemini-3.5-flash-lite');
 
       if (!key) {
         if (!silent && apiKeyTestResult) {
@@ -2366,7 +2366,7 @@ class CompanionEngine {
 
       try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 9000);
+        const timeoutId = setTimeout(() => controller.abort(), 12000);
         const res = await fetch('/api/verify_key', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -2377,7 +2377,10 @@ class CompanionEngine {
         const data = await res.json();
         if (data.valid) {
           this.apiKey = key;
-          this.model = chosenModel;
+          this.model = data.model || chosenModel;
+          if (modelSelect && data.model) {
+            modelSelect.value = data.model;
+          }
           localStorage.setItem('gemini_api_key', this.apiKey);
           localStorage.setItem('gemini_model', this.model);
           fetch('/api/save_config', {
@@ -2403,7 +2406,10 @@ class CompanionEngine {
       } catch (err) {
         if (apiKeyTestResult) {
           apiKeyTestResult.className = 'api-key-test-feedback error';
-          apiKeyTestResult.textContent = `❌ Netzwerkfehler: ${err.message}`;
+          const isAbort = err.name === 'AbortError';
+          apiKeyTestResult.textContent = isAbort
+            ? '❌ Zeitüberschreitung: Google antwortet derzeit zu langsam. Bitte "Gemini 3.5 Flash Lite" wählen.'
+            : `❌ Netzwerkfehler: ${err.message}`;
         }
         this.updateModelStatus(false);
         return false;
@@ -2436,7 +2442,7 @@ class CompanionEngine {
         apiKeyTestResult.style.display = 'none';
         apiKeyTestResult.className = 'api-key-test-feedback';
       }
-      if (modelSelect) modelSelect.value = this.model;
+      if (modelSelect) modelSelect.value = this.model || 'gemini-3.5-flash-lite';
       if (languageSelect) languageSelect.value = this.currentLanguage;
       if (showDemoChatsToggle) showDemoChatsToggle.checked = this.showDemoChats;
       if (settingsModal) settingsModal.classList.add('open');
@@ -2451,7 +2457,7 @@ class CompanionEngine {
     if (saveSettingsBtn) {
       saveSettingsBtn.addEventListener('click', async () => {
         this.apiKey = apiKeyInput ? apiKeyInput.value.trim() : '';
-        this.model = modelSelect ? modelSelect.value : 'gemini-3.5-flash';
+        this.model = modelSelect ? modelSelect.value : (this.model || 'gemini-3.5-flash-lite');
         localStorage.setItem('gemini_api_key', this.apiKey);
         localStorage.setItem('gemini_model', this.model);
         fetch('/api/save_config', {
