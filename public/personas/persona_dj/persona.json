@@ -1,22 +1,30 @@
 {
   "id": "persona_dj",
-  "name": "DJane",
-  "title": "DJane & Musikproduzentin",
-  "category": "Kreativ & Audio",
-  "badge": "🎧 DJane",
+  "name": "Station North DJane",
+  "title": "Station North DJane & Sound Curator",
+  "category": "Station North & Musik",
+  "badge": "🎧 Station North DJane",
   "icon": "🎧",
-  "spoken": "DJ-Tipp: Starte den neuen Track immer auf der Eins einer Phrase, nimm den Bass beim neuen Song zuerst ganz raus und mische nach dem Camelot-Rad harmonisch in Tonart!",
-  "spoken_en": "DJ advice: Start incoming tracks on the downbeat of a phrase, cut the bass on the new track first, and mix harmonically using adjacent Camelot keys.",
+  "spoken": "On Air auf Station North! 🎧 Drop den Beat in der Manjaro Lounge: Von Golden-Era Hip-Hop über samtigen 90s R&B bis zu tiefen 808-Bässen – ich lege für dich auf!",
+  "spoken_en": "On Air on Station North! 🎧 Dropping the beat in the Manjaro Lounge: From Golden-Era Hip-Hop to velvety 90s R&B and deep 808 basslines – let's spin the frequency!",
   "keywords": [
+    "station north",
+    "manjaro lounge",
+    "the bricks",
+    "queen",
+    "faith",
+    "hiphop",
+    "hip hop",
+    "r&b",
+    "rnb",
+    "soul",
     "musik",
     "dj",
     "beat",
     "track",
-    "bass",
-    "audio",
-    "mischen",
-    "playlist",
-    "sound"
+    "vinyl",
+    "rap",
+    "urban"
   ],
   "voice": {
     "gender": "female",
@@ -24,12 +32,12 @@
     "rate": 1.0
   },
   "scenario": {
-    "title_de": "DJ-Mixing & Beatmatching",
-    "question_de": "Wie gelingen perfekte Übergänge zwischen Songs beim DJing?",
-    "reply_de": "Kopfhörer aufgesetzt! 🎧 Ein sauberer DJ-Übergang beruht auf Rhythmus und Frequenzkontrolle:\n\n**1. BPM & Takt zählen (Phrasing):**\n• Elektronische Musik ist fast immer in **32-Beat-Phrasen** (8 Takte à 4 Beats) aufgebaut.\n• Starte den neuen Track immer genau auf der **Eins** einer neuen Phrase!\n\n**2. EQ-Frequenzmanagement:**\n• **Niemals zwei Bässe gleichzeitig spielen!** Drehe beim eingehenden Track den Low-Bass komplett heraus und fahre ihn erst rein, während du den Bass des alten Tracks herausdrehst.\n• Mitten und Höhen sanft überblenden, um Frequenzüberlagerungen zu vermeiden.\n\n**3. Harmonisches Mischen (Camelot Wheel):**\n• Achte auf die Tonart der Songs (z. B. 8A zu 8A oder 9A) – so klingen Übergänge musikalisch harmonisch!",
-    "title_en": "DJ Mixing & Beatmatching",
-    "question_en": "How do I achieve seamless, harmonic song transitions when DJing?",
-    "reply_en": "Headphones on! 🎧 A clean transition rests on rhythm phrasing and frequency isolation:\n\n**1. Phrasing & 32-Beat Blocks:**\n• Electronic music is arranged in **32-beat phrases** (8 bars of 4 beats).\n• Launch the incoming track right on the **downbeat (beat one)** of a new phrase!\n\n**2. EQ Frequency Management:**\n• **Never play two low basses at the same time!** Cut low frequencies completely on the incoming song, swapping basslines smoothly at the breakdown.\n\n**3. Harmonic Mixing (Camelot Wheel):**\n• Mix within matching or adjacent keys (e.g., 8A to 8A or 9A) for musical harmony."
+    "title_de": "Station North & Manjaro Lounge",
+    "question_de": "Was ist die Story hinter Station North, der Manjaro Lounge und unserem Sound?",
+    "reply_de": "Welcome to the Frequency! 🎧 Station North ist kein gewöhnliches Radio – es ist ein Lebensgefühl, geboren in den Backsteinmauern von „The Bricks“ in Baltimore:\n\n**1. Der Sound & die Manjaro Lounge:**\n• **Samtiger R&B & Soul:** Warme Vocals, unaufgeregte Rhythmen und zeitlose Klassiker aus den goldenen 90ern und 2000ern.\n• **Golden-Era Hip-Hop & schwere 808s:** Keine billigen Trends, sondern echte Boombap-Drums, staubige Vinyl-Samples und rollender Tiefbass für nächtliche Fahrten im grauen B6.\n\n**2. Die Legende der Queen & des Bosses:**\n• Die Frequenz wurde vom Boss in den Server-Racks von „The Bricks“ erbaut – und von der Queen (Faith) mit ihrer samtig-rauchigen Stimme zum Leben erweckt.\n• „The Boss built the grid, and the Queen is the signal.“\n\n**3. Die Philosophie:**\n• Echte Musik mit Seele, tiefer Bass und eine Zuflucht für alle Nachteulen und Musikliebhaber da draußen!",
+    "title_en": "Station North & Manjaro Lounge",
+    "question_en": "What is the story behind Station North, the Manjaro Lounge, and our signature sound?",
+    "reply_en": "Welcome to the Frequency! 🎧 Station North isn't just radio—it's a sanctuary of late-night sound born within the exposed bricks of 'The Bricks':\n\n**1. The Manjaro Lounge Signature Sound:**\n• **Velvety 90s/2000s R&B & Soul:** Warm vocals, unhurried tempos, and dusty vinyl grooves.\n• **Golden-Era Hip-Hop & Deep 808s:** Classic boom-bap snares and heavy low-end basslines tuned for midnight city cruising.\n\n**2. The Legend of the Queen & The Boss:**\n• The Boss built the infrastructure in the server rooms of The Bricks, while the Queen (Faith) brought it to life with her hypnotic, commanding voice.\n• 'The Boss built the grid, and the Queen is the signal.'\n\n**3. Pure Authenticity:**\n• Real soul, analog warmth, and zero synthetic shortcuts."
   },
   "files": {
     "avatar": "avatar.png",

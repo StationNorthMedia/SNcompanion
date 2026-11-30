@@ -159,9 +159,15 @@ function getLocalScenarioResponse(prompt) {
   } else if (q.includes('netzwerk') || q.includes('lan') || q.includes('router') || q.includes('ethernet') || q.includes('ping')) {
     scene = 'persona_network';
     reply = 'Netzwerk-Check: Crimpzange und Kabeltester liegen bereit. Wenn der Ping schwankt, prüfen wir Paketverluste und die DNS-Auflösung.';
-  } else if (q.includes('musik') || q.includes('dj') || q.includes('beat') || q.includes('mix') || q.includes('track')) {
+  } else if (q.includes('station north') || q.includes('manjaro') || q.includes('the bricks') || q.includes('queen') || q.includes('faith') || q.includes('musik') || q.includes('dj') || q.includes('beat') || q.includes('mix') || q.includes('track') || q.includes('hiphop') || q.includes('hip hop') || q.includes('r&b') || q.includes('rnb') || q.includes('soul') || q.includes('rap') || q.includes('vinyl')) {
     scene = 'persona_dj';
-    reply = 'Drop the Beat! Kopfhörer auf und Fader hochgezogen. Auf 128 BPM harmonieren Bassline und Hi-Hats perfekt im Club.';
+    if (q.includes('station north') || q.includes('manjaro') || q.includes('the bricks') || q.includes('queen') || q.includes('faith')) {
+      reply = 'Welcome to Station North! 🎧 Du bist direkt auf unserer Frequenz in der Manjaro Lounge gelandet. Gegründet in den Backsteinmauern von „The Bricks“ in Baltimore: Wo staubige Vinyl-Rillen, rohe 808-Bässe und die samtige Stimme der Queen auf den Code des Bosses treffen. Echter, ungeschönter 90s R&B, Soul und Golden-Era Hip-Hop für nächtliche Fahrten im grauen B6 durch die Stadt!';
+      spoken = 'Welcome to Station North! Du bist in der Manjaro Lounge gelandet: Staubige Vinyls, rohe 808-Bässe und die legendäre Frequenz der Queen und des Bosses.';
+    } else {
+      reply = 'Drop the Beat! 🎧 Station North Sound aktiv: Von butterweichem 90s R&B über pumpenden Golden-Era Hip-Hop bis hin zu tiefen 808-Bässen. Drehe den Bass auf und lass die Musik den Raum füllen!';
+      spoken = 'Drop the Beat! Station North Sound aktiv: Butterweicher R&B, pumpender Hip-Hop und satter Bass. Lass die Musik laufen!';
+    }
   } else if (q.includes('löten') || q.includes('elektronik') || q.includes('schaltung') || q.includes('platine') || q.includes('arduino')) {
     scene = 'persona_electronics';
     reply = 'Lötstation aufgeheizt: 350 Grad eingestellt. Achte auf eine saubere Lötspitze und vermeide kalte Lötstellen auf dem PCB.';
@@ -442,7 +448,7 @@ WICHTIGSTE VORGABE:
   * [SCENE:persona_stylist] (Modeberatung, Kleidung, Outfitkombination)
   * [SCENE:persona_makeup] (Schminktipps, Kosmetik, Make-up)
   * [SCENE:persona_network] (Netzwerktechnik, Router, WLAN, Ethernet, LAN)
-  * [SCENE:persona_dj] (Musikproduktion, DJing, Beats, Audio-Tracks)
+  * [SCENE:persona_dj] (Station North, Manjaro Lounge, The Bricks, Queen, Faith, Hip-Hop, R&B, Soul, Rap, Vinyl, DJing, Beats, Audio-Tracks)
   * [SCENE:persona_electronics] (Löten, Platinen, Schaltungen, Hardware)
   * [SCENE:persona_craftswoman] (Holzverarbeitung, Tischlerei, Heimwerker-Handwerk)
   * [SCENE:persona_teacher] (Schulunterricht, Mathe, Geschichte)
@@ -455,6 +461,10 @@ WICHTIGSTE VORGABE:
   * [SCENE:persona_electrician] (Elektrotechnik, Haustechnik, Strom, Sicherung, FI-Schalter)
   * [SCENE:persona_librarian] (Literatur, Bücher, Romane, Klassiker, Autoren, Bibliotheken)
   * [SCENE:persona_pilot] (Flugzeug, Fliegen, Cockpit, Landung, Navigation, Luftfahrt)
+
+WICHTIG FÜR STATION NORTH & MUSIK:
+- Wenn der Nutzer nach Station North, der Manjaro Lounge, The Bricks, der Queen (Faith), dem Boss ("The Gray B6") oder nach Musik (R&B, Soul, 90s/2000s, Hip-Hop, Boom-Bap, 808s, Beats, DJing) fragt:
+  Wähle IMMER [SCENE:persona_dj]. Lyra kennt und liebt die Station North Lore: Das Studio in The Bricks, samtig-warmer R&B, schwere 808-Bässe, late night cruising im grauen Audi B6 und das legendäre Leitmotiv: „The Boss built the grid, and the Queen is the signal“!
 
 MERKE: Wenn die Frage nicht ganz eindeutig zu einem Spezialgebiet gehört, wähle IMMER [SCENE:persona_casual].`;
 

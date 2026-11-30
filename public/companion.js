@@ -171,10 +171,10 @@ function createLyraPackage() {
     persona_dj: {
       personaSrc: '/assets/personas/persona_dj.png',
       bgSrc: '/assets/backgrounds/bg_gamer.webp',
-      title: 'DJ & Musikproduktion',
-      badge: '🎧 DJane',
+      title: 'Station North & DJane',
+      badge: '🎧 Station North DJane',
       icon: '🎧',
-      spoken: 'Beats and Bass: Die Playlist ist geladen, BPM synchronisiert! Welcher Track soll den Drop einleiten?'
+      spoken: 'On Air auf Station North! Drop den Beat in der Manjaro Lounge: Samtiger R&B, schwere 808-Bässe und die legendäre Frequenz der Queen und des Bosses!'
     },
     persona_electronics: {
       personaSrc: '/assets/personas/persona_electronics.png',
@@ -582,21 +582,21 @@ Wer etwas nicht einfach erklären kann, hat es selbst noch nicht verstanden!`,
       spoken: 'Netzwerk-Check: Nutze für Gaming das 5-Gigahertz-Band oder direkt ein Netzwerkkabel, meide überfüllte Funkkanäle und stelle den Router frei und erhöht auf!'
     },
     persona_dj: {
-      title: 'DJ-Mixing & Beatmatching',
-      question: 'Wie gelingen perfekte Übergänge zwischen Songs beim DJing?',
-      reply: `Kopfhörer aufgesetzt! 🎧 Ein sauberer DJ-Übergang beruht auf Rhythmus und Frequenzkontrolle:
+      title: 'Station North & Manjaro Lounge',
+      question: 'Was ist die Story hinter Station North, der Manjaro Lounge und unserem Sound?',
+      reply: `Welcome to the Frequency! 🎧 Station North ist kein gewöhnliches Radio – es ist ein Lebensgefühl, geboren in den Backsteinmauern von „The Bricks“ in Baltimore:
 
-**1. BPM & Takt zählen (Phrasing):**
-• Elektronische Musik ist fast immer in **32-Beat-Phrasen** (8 Takte à 4 Beats) aufgebaut.
-• Starte den neuen Track immer genau auf der **Eins** einer neuen Phrase!
+**1. Der Sound & die Manjaro Lounge:**
+• **Samtiger R&B & Soul:** Warme Vocals, unaufgeregte Rhythmen und zeitlose Klassiker aus den goldenen 90ern und 2000ern.
+• **Golden-Era Hip-Hop & schwere 808s:** Keine billigen Trends, sondern echte Boombap-Drums, staubige Vinyl-Samples und rollender Tiefbass für nächtliche Fahrten im grauen B6.
 
-**2. EQ-Frequenzmanagement:**
-• **Niemals zwei Bässe gleichzeitig spielen!** Drehe beim eingehenden Track den Low-Bass komplett heraus und fahre ihn erst rein, während du den Bass des alten Tracks herausdrehst.
-• Mitten und Höhen sanft überblenden, um Frequenzüberlagerungen zu vermeiden.
+**2. Die Legende der Queen & des Bosses:**
+• Die Frequenz wurde vom Boss in den Server-Racks von „The Bricks“ erbaut – und von der Queen (Faith) mit ihrer samtig-rauchigen Stimme zum Leben erweckt.
+• „The Boss built the grid, and the Queen is the signal.“
 
-**3. Harmonisches Mischen (Camelot Wheel):**
-• Achte auf die Tonart der Songs (z. B. 8A zu 8A oder 9A) – so klingen Übergänge musikalisch harmonisch!`,
-      spoken: 'DJ-Tipp: Starte den neuen Track immer auf der Eins einer Phrase, nimm den Bass beim neuen Song zuerst ganz raus und mische nach dem Camelot-Rad harmonisch in Tonart!'
+**3. Die Philosophie:**
+• Echte Musik mit Seele, tiefer Bass und eine Zuflucht für alle Nachteulen und Musikliebhaber da draußen!`,
+      spoken: 'Welcome to Station North! Du bist in der Manjaro Lounge gelandet: Samtiger R&B, tiefe 808-Bässe und die legendäre Frequenz der Queen und des Bosses!'
     },
     persona_electronics: {
       title: 'Löten & Schaltungsanalyse',

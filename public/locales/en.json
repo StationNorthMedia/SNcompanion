@@ -179,10 +179,10 @@
       "spoken": "Network check: Use the 5 gigahertz Wi-Fi band or direct Ethernet cabling, avoid congested channels, and place your router in an elevated, open spot."
     },
     "persona_dj": {
-      "title": "DJ Mixing & Beatmatching",
-      "question": "How do I achieve seamless, harmonic song transitions when DJing?",
-      "reply": "Headphones on! 🎧 A clean transition rests on rhythm phrasing and frequency isolation:\n\n**1. Phrasing & 32-Beat Blocks:**\n• Electronic music is arranged in **32-beat phrases** (8 bars of 4 beats).\n• Launch the incoming track right on the **downbeat (beat one)** of a new phrase!\n\n**2. EQ Frequency Management:**\n• **Never play two low basses at the same time!** Cut low frequencies completely on the incoming song, swapping basslines smoothly at the breakdown.\n\n**3. Harmonic Mixing (Camelot Wheel):**\n• Mix within matching or adjacent keys (e.g., 8A to 8A or 9A) for musical harmony.",
-      "spoken": "DJ advice: Start incoming tracks on the downbeat of a phrase, cut the bass on the new track first, and mix harmonically using adjacent Camelot keys."
+      "title": "Station North & Manjaro Lounge",
+      "question": "What is the story behind Station North, the Manjaro Lounge, and our signature sound?",
+      "reply": "Welcome to the Frequency! 🎧 Station North isn't just radio—it's a sanctuary of late-night sound born within the exposed bricks of 'The Bricks':\n\n**1. The Manjaro Lounge Signature Sound:**\n• **Velvety 90s/2000s R&B & Soul:** Warm vocals, unhurried tempos, and dusty vinyl grooves.\n• **Golden-Era Hip-Hop & Deep 808s:** Classic boom-bap snares and heavy low-end basslines tuned for midnight city cruising.\n\n**2. The Legend of the Queen & The Boss:**\n• The Boss built the infrastructure in the server rooms of The Bricks, while the Queen (Faith) brought it to life with her hypnotic, commanding voice.\n• 'The Boss built the grid, and the Queen is the signal.'\n\n**3. Pure Authenticity:**\n• Real soul, analog warmth, and zero synthetic shortcuts.",
+      "spoken": "Welcome to Station North! You're locked into the Manjaro Lounge: Velvety R&B, deep 808 basslines, and the timeless frequency of the Queen and the Boss!"
     },
     "persona_electronics": {
       "title": "Soldering & Circuit Diagnostics",
