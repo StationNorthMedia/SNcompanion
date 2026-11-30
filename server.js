@@ -121,8 +121,23 @@ function findStationNorthMatch(queryText) {
     };
   }
 
-  // 6. Check for General Lore (The Bricks, Queen, Manjaro Lounge)
-  if (q.includes('station north') || q.includes('manjaro') || q.includes('the bricks') || q.includes('die queen') || q.includes('the queen') || q.includes('faith')) {
+  // 6. Check for The Queen personally
+  if (q.includes('die queen') || q.includes('the queen') || q.includes('faith')) {
+    return {
+      type: 'character',
+      title: 'The Queen (Faith) – Voice & Soul of Station North',
+      targetScene: 'persona_sn_queen',
+      text: `👑 **The Queen / Faith (Voice & Soul of Station North):**\n\n` +
+        `• **Rolle:** Die charismatische Kult-Stimme, Host und Herzschlag von Station North.\n` +
+        `• **Die Story:** An einer verregneten Ecke der North Avenue vom Boss im grauen B6 aufgelesen, entdeckte sie im Keller von *The Bricks* ihre unvergleichliche Stimme.\n` +
+        `• **Markenzeichen:** Hoher Dutt (Updo), silberne Kreolen, Lederjacke, samtig-rauchiges Timbre für late-night Radio.\n` +
+        `• **Leitmotiv:** *„The Boss built the grid, and I am the signal.“*`,
+      spoken: `The Queen: Faith, die samtig-rauchige Stimme von Station North. Sie haucht der Frequenz des Bosses Leben ein.`
+    };
+  }
+
+  // 7. Check for General Lore (The Bricks, Manjaro Lounge, Station North)
+  if (q.includes('station north') || q.includes('manjaro') || q.includes('the bricks')) {
     return {
       type: 'lore',
       title: 'Station North & Manjaro Lounge',
@@ -643,7 +658,9 @@ WICHTIGSTE VORGABE:
   * [SCENE:persona_stylist] (Modeberatung, Kleidung, Outfitkombination)
   * [SCENE:persona_makeup] (Schminktipps, Kosmetik, Make-up)
   * [SCENE:persona_network] (Netzwerktechnik, Router, WLAN, Ethernet, LAN)
-  * [SCENE:persona_dj] (Station North, Manjaro Lounge, The Bricks, Queen, Faith, Hip-Hop, R&B, Soul, Rap, Vinyl, DJing, Beats, Audio-Tracks)
+  * [SCENE:persona_dj] (Station North Musik, Manjaro Lounge, Soul, R&B, Hip-Hop, Beats, Vinyl, Tracks)
+  * [SCENE:persona_sn_boss] (The Boss persönlich, Grid-Infrastruktur, Audi B6 Spezifikationen, Serverräume in The Bricks)
+  * [SCENE:persona_sn_queen] (The Queen / Faith persönlich, On-Air Show, Radio-Moderation, Midnight Soul)
   * [SCENE:persona_electronics] (Löten, Platinen, Schaltungen, Hardware)
   * [SCENE:persona_craftswoman] (Holzverarbeitung, Tischlerei, Heimwerker-Handwerk)
   * [SCENE:persona_teacher] (Schulunterricht, Mathe, Geschichte)
