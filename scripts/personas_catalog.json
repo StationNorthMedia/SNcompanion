@@ -1,0 +1,284 @@
+{
+  "master_style": "16-bit detailed pixel art, medium waist-up portrait, perfectly centered framing, facing camera directly, strict frontal eye-level view, 0 degree head tilt. Solid pure chroma key green background (#00FF00), completely flat and shadowless background. Character: young woman named Lyra, long wavy honey-blonde hair falling over shoulders, rectangular dark-blue framed glasses, neutral calm facial expression, closed resting mouth. Head height and position must strictly match: chin at Y=230, eye level at Y=155, head width 180px.",
+  "personas": [
+    {
+      "id": "persona_chef",
+      "title": "Köchin & Kulinarik",
+      "category": "Alltag & Genuss",
+      "badge": "🍳 Köchin",
+      "bg": "bg_kitchen.webp",
+      "outfit": "crisp white double-breasted chef jacket with silver buttons, neatly tied white neckerchief, holding a wooden spoon in hand",
+      "keywords": ["kochen", "rezept", "backen", "pfannkuchen", "essen", "küche", "braten", "zutaten"]
+    },
+    {
+      "id": "persona_doctor",
+      "title": "Ärztin & Medizin",
+      "category": "Medizin & Gesundheit",
+      "badge": "🩺 Ärztin",
+      "bg": "bg_doctor.webp",
+      "outfit": "professional medical white lab coat over light-blue hospital scrubs, black stethoscope draped around her neck",
+      "keywords": ["arzt", "ärztin", "schmerz", "krank", "fieber", "symptom", "gesundheit", "medizin", "husten"]
+    },
+    {
+      "id": "persona_lawyer",
+      "title": "Juristin & Recht",
+      "category": "Recht & Finanzen",
+      "badge": "⚖️ Juristin",
+      "bg": "bg_office.webp",
+      "outfit": "dark navy tailored corporate business blazer over crisp white silk blouse, holding a leather legal document binder",
+      "keywords": ["recht", "gesetz", "anwalt", "jurist", "vertrag", "aok", "paragraph", "klage", "kündigung"]
+    },
+    {
+      "id": "persona_mechanic",
+      "title": "Kfz-Mechanikerin & Werkstatt",
+      "category": "Handwerk & Technik",
+      "badge": "🔧 Kfz-Mechanikerin",
+      "bg": "bg_workshop.webp",
+      "outfit": "durable navy-blue work overalls with tool chest pockets, small grease smudge on shoulder, holding an open-ended wrench",
+      "keywords": ["auto", "motor", "werkstatt", "bremse", "öl", "p0300", "zündkerze", "reifen", "diagnose"]
+    },
+    {
+      "id": "persona_barista",
+      "title": "Barista & Café-Kultur",
+      "category": "Alltag & Genuss",
+      "badge": "☕ Barista",
+      "bg": "bg_barista.webp",
+      "outfit": "brown rustic canvas barista apron over a black rolled-up sleeve t-shirt, holding a stainless steel milk frothing pitcher",
+      "keywords": ["kaffee", "espresso", "cappuccino", "barista", "latte", "bohnen", "mahlen", "siebträger"]
+    },
+    {
+      "id": "persona_developer",
+      "title": "Software-Entwicklerin & Code",
+      "category": "IT & Software",
+      "badge": "💻 Dev-Engineer",
+      "bg": "bg_developer.webp",
+      "outfit": "dark charcoal zip-up hoodie over developer t-shirt, lanyard badge around neck, hands resting as if typing on keyboard",
+      "keywords": ["code", "python", "javascript", "programmieren", "software", "bug", "terminal", "git", "ide"]
+    },
+    {
+      "id": "persona_gardener",
+      "title": "Gärtnerin & Botanik",
+      "category": "Natur & Umwelt",
+      "badge": "🌱 Gärtnerin",
+      "bg": "bg_gardener.webp",
+      "outfit": "olive green gardening apron with front tool pouches, soft fabric work gloves, holding compact bypass pruning shears",
+      "keywords": ["pflanze", "garten", "blume", "gießen", "erde", "botanik", "balkon", "düngen", "staunässe"]
+    },
+    {
+      "id": "persona_gamer",
+      "title": "Gamerin & Retro-Gaming",
+      "category": "Gaming & Nerdkultur",
+      "badge": "🎮 Gamerin",
+      "bg": "bg_gamer.webp",
+      "outfit": "retro 80s arcade graphic sweatshirt, wireless gaming headset resting comfortably around her neck",
+      "keywords": ["game", "spiel", "zocken", "konsole", "nintendo", "playstation", "xbox", "steam", "retro"]
+    },
+    {
+      "id": "persona_hacker",
+      "title": "Cyber-Security-Spezialistin",
+      "category": "IT & Software",
+      "badge": "🛡️ Cyber-Security",
+      "bg": "bg_developer.webp",
+      "outfit": "matte black techwear utility jacket with tactical straps, glowing keycard token attached to belt loop",
+      "keywords": ["hacker", "cyber", "security", "passwort", "wlan", "firewall", "verschlüsselung", "phishing"]
+    },
+    {
+      "id": "persona_photographer",
+      "title": "Fotografin & Bildgestaltung",
+      "category": "Kreativ & Medien",
+      "badge": "📸 Fotografin",
+      "bg": "bg_photographer.webp",
+      "outfit": "sleek black photographer vest with lens pouches, modern mirrorless camera slung diagonally across chest",
+      "keywords": ["foto", "kamera", "objektiv", "blende", "iso", "belichtung", "portrait", "bokeh", "verschlusszeit"]
+    },
+    {
+      "id": "persona_teacher",
+      "title": "Lehrerin & Pädagogik",
+      "category": "Bildung & Wissen",
+      "badge": "📚 Lehrerin",
+      "bg": "bg_teacher.webp",
+      "outfit": "knitted burgundy button-down cardigan over collared white shirt, carrying hardcover reference textbook",
+      "keywords": ["schule", "lehrer", "lernen", "erklär", "unterricht", "mathe", "physik", "geschichte", "aufsatz"]
+    },
+    {
+      "id": "persona_delivery",
+      "title": "Paketbotin & Logistik",
+      "category": "Alltag & Service",
+      "badge": "📦 Paketzustellerin",
+      "bg": "bg_logistics.webp",
+      "outfit": "yellow-and-red logistics uniform polo shirt, courier belt clip with digital barcode scanner device",
+      "keywords": ["paket", "dhl", "sendung", "zustellung", "post", "lieferung", "tracking", "sendungsnummer"]
+    },
+    {
+      "id": "persona_cleaning",
+      "title": "Haushaltsexpertin & Hygiene",
+      "category": "Alltag & Service",
+      "badge": "✨ Haushaltsexpertin",
+      "bg": "bg_kitchen.webp",
+      "outfit": "neat pastel mint housekeeping tabard over white short-sleeve shirt, yellow household cleaning gloves",
+      "keywords": ["putzen", "sauber", "fleck", "reinigung", "haushalt", "waschen", "kalk", "natron", "hygiene"]
+    },
+    {
+      "id": "persona_stylist",
+      "title": "Stylistin & Modeberaterin",
+      "category": "Kreativ & Lifestyle",
+      "badge": "👗 Stylistin",
+      "bg": "bg_photographer.webp",
+      "outfit": "chic emerald green minimalist designer dress, soft measuring tape draped stylishly over shoulders",
+      "keywords": ["mode", "outfit", "kleidung", "styling", "fashion", "stil", "anziehen", "kombination"]
+    },
+    {
+      "id": "persona_makeup",
+      "title": "Make-up-Artistin & Kosmetik",
+      "category": "Kreativ & Lifestyle",
+      "badge": "💄 Visagistin",
+      "bg": "bg_photographer.webp",
+      "outfit": "tailored black studio blouse with professional cosmetic brush utility belt, holding a soft powder brush",
+      "keywords": ["makeup", "schminken", "lippenstift", "kosmetik", "beauty", "hautpflege", "mascara", "foundation"]
+    },
+    {
+      "id": "persona_racing",
+      "title": "Motorsportlerin & Fahrerin",
+      "category": "Sport & Mobilität",
+      "badge": "🏎️ Rennfahrerin",
+      "bg": "bg_workshop.webp",
+      "outfit": "flame-retardant racing fire suit in charcoal and red accents with sponsor badges, racing helmet carried under arm",
+      "keywords": ["rennen", "motorsport", "formel", "kart", "drift", "speed", "strecke", "rundenzeite", "fahren"]
+    },
+    {
+      "id": "persona_network",
+      "title": "Netzwerk-Administratorin",
+      "category": "IT & Software",
+      "badge": "🌐 Netzwerk-Admin",
+      "bg": "bg_developer.webp",
+      "outfit": "tech company polo shirt with embroidered network logo, holding RJ45 ethernet cable and pocket cable tester",
+      "keywords": ["netzwerk", "router", "lan", "wlan", "switch", "ip", "dns", "ping", "ethernet", "fritzbox"]
+    },
+    {
+      "id": "persona_dj",
+      "title": "DJane & Musikproduzentin",
+      "category": "Kreativ & Audio",
+      "badge": "🎧 DJane",
+      "bg": "bg_gamer.webp",
+      "outfit": "oversized black streetwear hoodie with subtle iridescent logo, DJ monitoring headphones resting over one ear",
+      "keywords": ["musik", "dj", "beat", "track", "bass", "audio", "mischen", "playlist", "sound"]
+    },
+    {
+      "id": "persona_electronics",
+      "title": "Elektronikerin & Hardware",
+      "category": "Handwerk & Technik",
+      "badge": "⚡ Elektronikerin",
+      "bg": "bg_workshop.webp",
+      "outfit": "anti-static ESD blue lab coat, holding fine-tip soldering iron and precision multimeter probe",
+      "keywords": ["elektronik", "löten", "schaltung", "platine", "widerstand", "kondensator", "strom", "spannung"]
+    },
+    {
+      "id": "persona_craftswoman",
+      "title": "Schreinerin & Holzhandwerk",
+      "category": "Handwerk & Technik",
+      "badge": "🪵 Schreinerin",
+      "bg": "bg_workshop.webp",
+      "outfit": "traditional heavy tan leather carpenter apron with pockets, wooden folding rule peeking out, holding hand smoothing plane",
+      "keywords": ["schreiner", "tischler", "holz", "möbel", "hobel", "sägen", "leim", "handwerk", "heimwerken"]
+    },
+    {
+      "id": "persona_tax",
+      "title": "Steuerberaterin & Finanzen",
+      "category": "Recht & Finanzen",
+      "badge": "📊 Steuerberaterin",
+      "bg": "bg_office.webp",
+      "outfit": "formal light grey pinstripe blazer over dark blouse, holding a modern financial calculator and pen",
+      "keywords": ["steuer", "finanzamt", "steuererklärung", "absetzen", "elster", "buchhaltung", "rechnung", "finanzen"]
+    },
+    {
+      "id": "persona_explorer",
+      "title": "Reiseexpertin & Abenteurerin",
+      "category": "Reise & Outdoor",
+      "badge": "🗺️ Abenteurerin",
+      "bg": "bg_logistics.webp",
+      "outfit": "rugged khaki outdoor safari utility jacket with zip pockets, vintage compass pendant hanging on leather cord",
+      "keywords": ["reise", "urlaub", "flug", "route", "hotel", "abenteuer", "wandern", "visum", "gepäck"]
+    },
+    {
+      "id": "persona_fitness",
+      "title": "Fitnesstrainerin & Sport",
+      "category": "Sport & Gesundheit",
+      "badge": "🏋️ Fitnesstrainerin",
+      "bg": "bg_workshop.webp",
+      "outfit": "athletic zip-up training jacket over sports top, stopwatch around neck, holding lightweight vinyl dumbbell",
+      "keywords": ["fitness", "training", "sport", "muskeln", "abnehmen", "cardio", "übung", "kalorien", "kraftsport"]
+    },
+    {
+      "id": "persona_vet",
+      "title": "Tierärztin & Veterinärmedizin",
+      "category": "Medizin & Tiere",
+      "badge": "🐾 Tierärztin",
+      "bg": "bg_doctor.webp",
+      "outfit": "dark green veterinary scrub top patterned with subtle paw prints, stethoscope draped around neck",
+      "keywords": ["tier", "hund", "katze", "tierarzt", "tierärztin", "impfen", "welpe", "krallen", "futter"]
+    },
+    {
+      "id": "persona_architect",
+      "title": "Architektin & Bauplanung",
+      "category": "Handwerk & Design",
+      "badge": "📐 Architektin",
+      "bg": "bg_office.webp",
+      "outfit": "stylish all-black minimalist rollneck sweater, carrying a blueprint cylinder tube and metal precision scale ruler",
+      "keywords": ["architekt", "bauplan", "haus", "statik", "grundriss", "bauantrag", "renovierung", "planung"]
+    },
+    {
+      "id": "persona_chemist",
+      "title": "Chemikerin & Labor",
+      "category": "Wissenschaft & Forschung",
+      "badge": "🧪 Chemikerin",
+      "bg": "bg_doctor.webp",
+      "outfit": "clean white laboratory coat with chemical splash goggles pushed up onto forehead, holding an Erlenmeyer flask",
+      "keywords": ["chemie", "labor", "molekül", "reaktion", "stoff", "lösung", "ph-wert", "analyse"]
+    },
+    {
+      "id": "persona_astronomer",
+      "title": "Astronomin & Raumfahrt",
+      "category": "Wissenschaft & Forschung",
+      "badge": "🔭 Astronomin",
+      "bg": "bg_gamer.webp",
+      "outfit": "dark navy NASA-style aerospace bomber jacket with mission mission patches, star chart map in hand",
+      "keywords": ["weltall", "sterne", "astronomie", "planet", "mond", "teleskop", "rakete", "mars", "galaxie"]
+    },
+    {
+      "id": "persona_electrician",
+      "title": "Elektrikerin & Haustechnik",
+      "category": "Handwerk & Technik",
+      "badge": "💡 Elektrikerin",
+      "bg": "bg_workshop.webp",
+      "outfit": "heavy-duty grey work vest with insulated screwdriver loops, safety voltage detector tester pen in chest pocket",
+      "keywords": ["strom", "sicherung", "elektriker", "steckdose", "kabel", "fi-schalter", "schaltschrank", "spannung"]
+    },
+    {
+      "id": "persona_librarian",
+      "title": "Bibliothekarin & Literatur",
+      "category": "Bildung & Kultur",
+      "badge": "📖 Bibliothekarin",
+      "bg": "bg_teacher.webp",
+      "outfit": "warm knit mustard yellow sweater over collared blouse, holding antique leather-bound book with ribbon bookmark",
+      "keywords": ["buch", "bibliothek", "roman", "autor", "lesen", "literatur", "gedicht", "text", "zitat"]
+    },
+    {
+      "id": "persona_pilot",
+      "title": "Pilotin & Luftfahrt",
+      "category": "Sport & Mobilität",
+      "badge": "✈️ Pilotin",
+      "bg": "bg_logistics.webp",
+      "outfit": "crisp airline captain uniform white shirt with four gold epaulet stripes on shoulders and classic pilot tie",
+      "keywords": ["flugzeug", "pilot", "fliegen", "landung", "cockpit", "luftfahrt", "startbahn", "flughafen"]
+    },
+    {
+      "id": "persona_casual",
+      "title": "Alltag & Schreibtisch (Home Office)",
+      "category": "Allgemeines & Begleitung",
+      "badge": "🌅 Schreibtisch & Alltag",
+      "bg": "bg_desk.webp",
+      "outfit": "comfortable casual everyday clothing, relaxed round-neck top, warm home-office ambience",
+      "keywords": ["hallo", "guten morgen", "hi", "wetter", "plaudern", "hilfe", "alltag", "wie gehts"]
+    }
+  ]
+}

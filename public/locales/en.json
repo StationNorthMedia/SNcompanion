@@ -1,0 +1,200 @@
+{
+  "meta": {
+    "code": "en",
+    "name": "English",
+    "locale": "en-US"
+  },
+  "ui": {
+    "brand_title": "Lyra North",
+    "brand_subtitle": "powered by Station North",
+    "status_online": "Online",
+    "menu_title": "Menu & Navigation",
+    "companion_tasks_header": "⚡ COMPANION TASKS",
+    "btn_new_task": "New Task",
+    "chats_topics_header": "💬 CHATS & TOPICS",
+    "btn_new_chat": "New Chat",
+    "btn_settings": "Settings",
+    "placeholder_input": "Type or talk with your companion...",
+    "btn_send": "Send",
+    "speech_ctrl_play": "Start playback",
+    "speech_ctrl_pause": "Pause playback",
+    "speech_ctrl_repeat": "Listen again (Repeat)",
+    "mute_btn_title": "Mute / Unmute sound",
+    "chat_fullscreen_title": "Show Chat only / Hide Lyra",
+    "app_fullscreen_title": "Show Lyra only / Hide Chat",
+    "task_alert_done": "Done & Return",
+    "task_alert_title": "Task due:",
+    "task_alert_sub": "Lyra is reminding you as agreed.",
+    "task_alert_chat_prefix": "⚡ COMPANION REMINDER: Time for your task:",
+    "task_alert_chat_suffix": "As requested, I am letting you know now.",
+    "task_alert_spoken_prefix": "Attention, important reminder! Time for your task:",
+    "no_active_tasks": "No active tasks.<br>Click ＋ above to start one!",
+    "author_user": "You",
+    "tag_ai": "AI Response",
+    "speak_again": "Listen again",
+    "settings_title": "⚙️ Settings & AI Model",
+    "label_language": "🌍 Language (TTS, STT & Demo):",
+    "label_demo_chats": "💬 Show Demo Personas & Topics in sidebar (23 Scenarios)",
+    "label_api_key": "Google Gemini API Key (Optional for unlimited free responses):",
+    "btn_test_key": "⚡ Test Key",
+    "testing_key": "⏳ Checking connection to Google Gemini...",
+    "key_valid": "API Key is valid! Google Gemini connected.",
+    "key_empty": "No key entered – Lyra uses offline mode.",
+    "btn_save_settings": "Save & Apply",
+    "modal_new_task_title": "⚡ Create new task for Lyra",
+    "label_task_title": "What should be done?",
+    "label_task_timer": "Due in how many minutes?",
+    "label_task_persona": "Outfit for reminder:",
+    "btn_start_task": "Start task ⏱️"
+  },
+  "tasks": {
+    "task_default_1": "Turn off oven",
+    "task_default_2": "Check DHL parcel"
+  },
+  "scenarios": {
+    "persona_chef": {
+      "title": "Fluffy Pancakes",
+      "question": "How do I make perfect, fluffy pancakes in a pan?",
+      "reply": "For golden, airy pancakes you will need:\n• **200 g all-purpose flour**\n• **2 fresh eggs**\n• **300 ml milk** (room temperature)\n• **1 pinch of salt** & butter for frying\n\n**Step-by-step instructions:**\n1. Whisk flour and salt in a bowl.\n2. Add eggs and half the milk, whisking until smooth without lumps.\n3. Whisk in remaining milk and let the batter **rest for 10 minutes** (allows the starch to hydrate optimally!).\n4. Preheat the pan over medium heat, melt a knob of butter, and pour in one ladle of batter evenly.\n5. Flip as soon as bubbles burst on top and edges set (approx. 2 min), then bake 1 more minute.\n\nEnjoy your meal! Would you like sweet or savory topping ideas?",
+      "spoken": "For perfect pancakes: mix 200 grams of flour, two eggs, and 300 milliliters of milk until smooth, add a pinch of salt. Let the batter rest for ten minutes, then fry in butter until golden brown!"
+    },
+    "persona_mechanic": {
+      "title": "Error Code P0300 Misfire",
+      "question": "Start diagnosis: My car has error code P0300 stored and idles roughly. What could be the cause?",
+      "reply": "Diagnostic scan active! 🔧 Code **P0300 (Random / Multiple Cylinder Misfire Detected)** indicates the engine control unit is registering irregular misfires across varying cylinders.\n\n**The 4 most common causes:**\n1. **Spark Plugs & Ignition Coils:** Worn electrodes, incorrect contact gap, or hairline cracks in the coil insulation.\n2. **Unmetered Vacuum Leak:** A cracked intake hose downstream of the mass air flow sensor (MAF) or failing PCV valve leans out the air-fuel mixture.\n3. **Fuel Delivery:** Clogged fuel filter or dropping fuel pump rail pressure.\n4. **Crankshaft Position Sensor:** Inconsistent timing pulses confuse the ECU firing sequence.\n\n**Next garage step:** Pull plugs 1 and 2 to inspect electrode coloration (tan/dry vs. sooty black or wet).",
+      "spoken": "Workshop diagnosis: Code P0300 indicates multi-cylinder misfires. First check spark plugs and ignition coils for wear, and inspect the intake tract for unmetered vacuum leaks."
+    },
+    "persona_doctor": {
+      "title": "Headache & Health Advice",
+      "question": "Medical question: I have had throbbing headaches, neck stiffness, and a mild fever for two days. What should I do?",
+      "reply": "Hello! For throbbing headaches accompanied by **neck stiffness** and **fever**, extra vigilance is necessary:\n\n⚠️ **Important Medical Advisory:**\nThis combination of symptoms (meningism) can be an indicator of serious central inflammation and warrants **prompt medical evaluation**.\n\n**Recommended immediate actions:**\n1. **Seek medical attention:** Contact your physician or medical on-call service promptly. If you experience sudden neurological symptoms, chills, or confusion, call emergency services immediately.\n2. **Quiet & darkness:** Rest in a cool, quiet, darkened room without digital screens.\n3. **Hydration:** Sip room-temperature water or herbal tea steadily.\n\nCan you touch your chin to your chest without pain, or does your neck feel rigid?",
+      "spoken": "Medical advisory: For headaches accompanied by neck stiffness and fever, please seek prompt medical attention. Rest in a darkened room and stay well hydrated."
+    },
+    "persona_casual": {
+      "title": "Daily Life & Cozy Evening",
+      "question": "Good morning! What is on the schedule today and how is the weather?",
+      "reply": "Good morning! ☀️ Great to see you. Your day looks relaxed and well-paced: No urgent meetings before noon, and the weather forecast predicts pleasant 19 degrees with light clouds.\n\nLet's get things rolling – what would you like to start with: emails, research, or a creative project?",
+      "spoken": "Good morning! Great to see you. The weather is mild at 19 degrees. Let's tackle your schedule – what would you like to start with?"
+    },
+    "persona_lawyer": {
+      "title": "Contract Law & Notice Periods",
+      "question": "Please review my contract details: I want to switch my health insurance – what notice periods apply and what about special termination rights?",
+      "reply": "Here is the legal summary regarding statutory health insurance transitions:\n\n📄 **Regular Notice Period:**\n• You can cancel statutory insurance with a **2 full calendar months** notice period to the end of the month.\n• Requirement: You must have been insured with your current provider for at least **12 months** (binding period).\n\n⚡ **Special Termination Right upon Premium Increase:**\n• If your insurer raises supplemental premiums, the 12-month lock-in period is waived immediately!\n• You hold an extraordinary right of cancellation until the end of the month in which the new rate first applies.\n\n💡 **Electronic Switching Service:**\nYou no longer need to write physical cancellation letters: simply apply with your desired new provider – they execute electronic cancellation on your behalf.",
+      "spoken": "Legal summary: Statutory insurance can be canceled with two full calendar months notice. In case of premium increases, an extraordinary right of termination applies without binding lock-in."
+    },
+    "persona_barista": {
+      "title": "Latte Art & Espresso Extraction",
+      "question": "Why does my espresso taste sour and bitter at the same time, and how do I fix channeling?",
+      "reply": "Barista mode ready! ☕ When espresso tastes simultaneously sour and bitter, you are encountering **channeling (uneven water extraction)**:\n\n**The cause:** Pressurized water shoots through micro-fissures in the coffee puck. Channels over-extract (harsh bitterness), while surrounding dense areas under-extract (sharp sourness).\n\n**The 3 Fixes:**\n1. **WDT Needle Distribution:** Stir through ground coffee using thin 0.35 mm acupuncture needles to break clumps.\n2. **Even Tamping:** Tamp strictly level and perpendicular – never twist under heavy downward force.\n3. **Extraction Window:** Aim for a 1:2 brew ratio (e.g., 18 g dry coffee in, 36 g liquid out) in **26 to 30 seconds**.\n\nWhat grinder and basket size are you currently operating?",
+      "spoken": "Barista advice: Simultaneous sour and bitter notes indicate channeling. De-clump grounds with a needle WDT tool, tamp completely level, and target a 1 to 2 ratio in 28 seconds."
+    },
+    "persona_developer": {
+      "title": "Full-Stack & System Architecture",
+      "question": "How do I best architect a scalable real-time chat application with WebSockets and Node.js?",
+      "reply": "Architecture session online! 🚀 For a production-ready real-time engine handling high concurrency:\n\n**1. Transport & Connection Layer:**\n• Utilize **WebSockets (or uWebSockets.js)** for bi-directional lightweight messaging.\n• Implement heartbeat ping-pongs every 30 seconds to drop ghost connections.\n\n**2. Horizontal Scaling via Redis Pub/Sub:**\n• Single Node instances hit connection ceilings around 10k connections. Use **Redis Streams or Redis Pub/Sub** to fan out room events across multiple cluster workers.\n\n**3. Persistence & Reconnection:**\n• Ephemeral cache in Redis; write message batches asynchronously to PostgreSQL or MongoDB.\n• Client reconnections should pass `lastMessageId` cursor tokens rather than re-requesting full conversation history.\n\nWould you like a sample handshake heartbeat code snippet?",
+      "spoken": "Developer guide: Use WebSockets with a 30-second heartbeat, scale horizontally using Redis Pub-Sub across Node workers, and paginate message history via ID cursors."
+    },
+    "persona_gardener": {
+      "title": "Urban Gardening & Herbs",
+      "question": "Why do store-bought potted basil plants wither so quickly on the windowsill?",
+      "reply": "Green thumb activated! 🌿 Store-bought pot basil collapses for one main reason: **Extreme Overcrowding**.\n\n**What nurseries do:** To make pots look lush in supermarket aisles, growers cram 30 to 50 seedlings into a tiny 10 cm plastic cup. After 5 days on your counter, the root system suffocates.\n\n**The Rescue Procedure:**\n1. Slide the plant from the plastic cup and gently divide the root ball into **4 to 5 separate clusters**.\n2. Pot each cluster into separate soil containers with bottom drainage holes.\n3. **Bottom watering only:** Place pots into saucers and allow roots to drink from below. Never drench the fragile leaves!\n4. Pinch off top shoot pairs instead of stripping lower leaves.",
+      "spoken": "Plant advice: Supermarket basil pots contain too many seedlings. Divide the root ball into four smaller pots, water strictly from below, and provide a sunny windowsill."
+    },
+    "persona_gamer": {
+      "title": "Gaming Setup & High FPS",
+      "question": "How do I optimize Windows 11 and GPU settings for minimum input lag and maximum FPS?",
+      "reply": "Game mode engaged! 🎮 For maximum frames and zero micro-stutter in competitive shooters:\n\n**1. Windows System Tweaks:**\n• Turn on **Game Mode** in Windows Settings.\n• Enable **Hardware-Accelerated GPU Scheduling (HAGS)** under Graphics Display options.\n• Select the 'High Performance' power plan.\n\n**2. GPU Driver Configuration:**\n• **Nvidia Reflex / AMD Anti-Lag:** Set to 'On + Boost' in supported games.\n• **Low Latency Mode:** Set to 'Ultra' in driver control panel.\n• Cap maximum FPS 3 frames below your monitor refresh rate (e.g., 141 FPS on a 144 Hz display) with G-Sync/FreeSync enabled to avoid V-Sync buffer latency.",
+      "spoken": "Gaming tuning: Turn on Windows Game Mode and HAGS, set Low Latency to Ultra, and cap your frame rate three frames below the monitor refresh rate."
+    },
+    "persona_delivery": {
+      "title": "DHL Tracking & Delivery",
+      "question": "Where is my parcel? The status says 'The shipment is being prepared for onward transport' since this morning.",
+      "reply": "Tracking status checked! 📦 The update **'The shipment is being prepared for onward transport'** signifies your parcel completed sorting at the origin parcel hub and is currently on an overnight freight truck toward your regional delivery depot.\n\n**Timeline estimate:**\n• **Night transit:** Interstate freight transport occurs between 8:00 PM and 5:00 AM.\n• **Out for delivery:** Tomorrow morning between 6:30 and 8:00 AM the status will update to *'The shipment is loaded into the delivery vehicle'*.\n• **Expected delivery window:** Tomorrow between 11:30 AM and 2:30 PM.\n\nShall I send you an alert as soon as the delivery vehicle enters your street?",
+      "spoken": "Parcel check: Your shipment is currently traveling overnight to your regional hub. It will be loaded for delivery tomorrow morning, with expected arrival by early afternoon."
+    },
+    "persona_photographer": {
+      "title": "Portrait Photography & Lighting",
+      "question": "Which lens and camera settings produce the softest background blur (bokeh) in portraits?",
+      "reply": "Camera settings locked! 📸 Beautiful portrait subject separation is governed by focal length, aperture, and physical geometry:\n\n**1. The Classic 85mm Prime:**\n• An **85mm f/1.8 (or 50mm f/1.8)** is the timeless portrait choice. It compresses facial perspective naturally without wide-angle facial distortion.\n\n**2. Camera Settings:**\n• Aperture: **f/1.8 to f/2.8** (wide open for silky bokeh balls).\n• Shutter speed: at least **1/250s** to prevent hand-shake and micro-motion blur.\n• Eye AF: pin focus precisely to the subject's nearest eye pupil.\n\n**3. Geometry Rule:**\n• Maximize distance between your subject and the backdrop! The further background lights or trees stand behind the model, the creamier the blur.",
+      "spoken": "Photo tip: Use an 85mm lens at aperture f/1.8, lock focus on the closest eye, and create plenty of physical distance between your subject and the background."
+    },
+    "scene_video": {
+      "title": "Live Studio Greeting (Veo Video)",
+      "question": "Welcome to Lyra North! What makes this visual voice companion special?",
+      "reply": "Welcome to Station North! ✨ Lyra is an interactive visual AI companion. With multi-layered animated visual personas, real-time vocal lip-sync, live task reminders, and local intelligence, she combines warm personal presence with powerful assistance.",
+      "spoken": "Welcome to Lyra North! I am your visual voice companion, powered by Station North. How can I help you today?"
+    },
+    "persona_hacker": {
+      "title": "Penetration Testing & Security",
+      "question": "What are the most common OWASP Top 10 vulnerabilities in modern web applications?",
+      "reply": "Security audit ready! 🛡️ Modern web application vulnerabilities center on authorization flaws and parameter hygiene:\n\n**1. Broken Object Level Authorization (BOLA / IDOR):**\n• An endpoint `/api/documents/123` returns resource 123 without checking if the requester owns it. Always enforce ownership queries in the database layer.\n\n**2. Injection (SQL, NoSQL, SSRF):**\n• Never concatenate untrusted client strings into queries. Always use parameterized queries and strict outbound URL allowlists.\n\n**3. Sensitive Data Exposure & Leaks:**\n• Unprotected `.env` files, default credentials, and unrotated API tokens.\n\nShall I inspect an example endpoint for authentication best practices?",
+      "spoken": "Security overview: Watch out for broken access controls, IDOR vulnerabilities, and unsanitized parameters. Always validate permissions on the server and use prepared queries."
+    },
+    "persona_teacher": {
+      "title": "Math & Physics Tutoring",
+      "question": "Can you explain the Pythagorean theorem simply with a real-life example?",
+      "reply": "Class in session! 📐 The Pythagorean theorem states: In every right-angled triangle, the square of the hypotenuse equals the sum of the squares of the two legs:\n\n**Formula:** \\( a^2 + b^2 = c^2 \\)\n\n**Practical living room example:**\n• Imagine you want to buy a 65-inch television and know the display is **120 cm wide** and **90 cm high**.\n• How long is the diagonal?\n1. Square width: \\( 120^2 = 14,400 \\)\n2. Square height: \\( 90^2 = 8,100 \\)\n3. Sum: \\( 14,400 + 8,100 = 22,500 \\)\n4. Square root of 22,500: \\( \\sqrt{22,500} = 150 \\text{ cm} \\)!\n\nThe diagonal measures exactly 150 cm (approx. 59 inches). Isn't geometry fun?",
+      "spoken": "Tutoring breakdown: In a right triangle, a squared plus b squared equals c squared. For example, a screen 120 centimeters wide and 90 high has a diagonal of exactly 150 centimeters."
+    },
+    "persona_cleaning": {
+      "title": "Spring Cleaning & Organization",
+      "question": "How do I clean calcified glass shower doors and stubborn limescale effectively?",
+      "reply": "Cleaning routine started! 🧼 For crystal-clear shower glass without chemical fumes:\n\n**1. Citric Acid Miracle:**\n• Dissolve 2 tablespoons of food-grade **citric acid** in 500 ml lukewarm water inside a spray bottle.\n• Spray onto glass surfaces and let it sit for **15 minutes** (unlike vinegar, citric acid is completely odorless and gentle on chrome fittings).\n\n**2. Microfiber & Squeegee:**\n• Scrub with a non-scratch sponge, rinse with cold water, and immediately use a rubber squeegee.\n• Dry perimeter edges with a waffle-weave microfiber cloth.\n\n**Prevention tip:** Keep a squeegee inside the shower and wipe after every shower – you will never have to scrub limescale again!",
+      "spoken": "Cleaning advice: Dissolve two tablespoons of citric acid in half a liter of water, spray on the glass, let it sit for fifteen minutes, rinse, and finish with a squeegee."
+    },
+    "persona_stylist": {
+      "title": "Capsule Wardrobe & Color Harmonies",
+      "question": "How do I build a minimalist capsule wardrobe for all seasons?",
+      "reply": "Style consultation online! 👗 A timeless capsule wardrobe consists of high-quality basics that blend seamlessly:\n\n**The 30-Piece Blueprint:**\n• **Neutral base:** White, beige, navy, black, and charcoal.\n• **Tops:** 4 crisp white/grey t-shirts, 2 tailored button-down shirts, 2 merino wool sweaters, 1 classic blazer.\n• **Bottoms:** 2 well-fitting dark denim jeans, 1 tailored wool trouser, 1 versatile chinos.\n• **Outerwear:** 1 camel trench coat or wool coat, 1 weather-resistant jacket.\n\n**Rule of 3:** Every new garment you acquire must match with at least 3 existing pieces in your closet!",
+      "spoken": "Styling guide: A capsule wardrobe relies on neutral tones like white, navy, and charcoal. Invest in merino wool and clean denim, ensuring each piece pairs with three others."
+    },
+    "persona_makeup": {
+      "title": "Skincare & Night Out Makeup",
+      "question": "In what order should I apply serums, sunscreen, and moisturizer for optimal skin absorption?",
+      "reply": "Beauty routine ready! ✨ The golden rule of skincare layering is: **Thinnest to Thickest Consistency**:\n\n**The Morning Routine:**\n1. **Cleanser:** Gentle water-based cleanse.\n2. **Hydrating Toner / Essence:** Restores pH and preps hydration.\n3. **Active Serums:** Water-based serums first (Vitamin C, Niacinamide, Hyaluronic Acid).\n4. **Moisturizer:** Locks moisture into the epidermal barrier.\n5. **Sunscreen (SPF 50+):** Always the final step in daytime skincare! Never mix SPF with moisturizer, as this dilutes UV protection.",
+      "spoken": "Skincare guide: Apply products from thinnest to thickest consistency. Cleanser first, followed by water serums, moisturizer, and always finish with broad-spectrum SPF 50."
+    },
+    "persona_racing": {
+      "title": "Nürburgring & Racing Lines",
+      "question": "What is the secret to fast lap times on the Nürburgring Nordschleife?",
+      "reply": "Helmet strapped on! 🏁 The 'Green Hell' rewards discipline and rhythm over pure aggression:\n\n**1. Trail Braking & Weight Transfer:**\n• Brake hard in a straight line, then gradually bleed off brake pressure as you steer into the corner. This keeps weight on the front axle for pinpoint grip.\n\n**2. Late Apex (Safety & Speed):**\n• On blind crests like *Flugplatz* or *Schwedenkreuz*, turn in later than you think. A late apex gives you maximum straight track on exit.\n\n**3. Vision Technique:**\n• Look where you want the car to go – keep eyes fixed on the turn exit, never directly at the hood!",
+      "spoken": "Track tip: Brake early from the outside, use trail braking to keep weight on the front tires, aim for a late apex, and look far toward the corner exit."
+    },
+    "persona_network": {
+      "title": "Wi-Fi & Low Latency Networking",
+      "question": "How do I optimize home Wi-Fi and lower latency and jitter for competitive gaming?",
+      "reply": "Ping test started! 🌐 For a rock-solid gigabit home network:\n\n**1. Separate Frequency Bands:**\n• **5 GHz Band:** Blazing bandwidth and minimal latency (ideal for gaming & streaming).\n• **2.4 GHz Band:** Longer range through walls, reserved for smart home IoT devices.\n\n**2. Channel Selection:**\n• Check channel congestion in router settings. Select quiet DFS channels on 5 GHz.\n• Keep router clear of microwaves, reinforced concrete, and metal enclosures.\n\n**3. Ethernet Beats Wi-Fi:**\n• For zero-packet-loss gaming, a Cat 6a cable is unbeatable – it brings ping jitter down below 1 ms!",
+      "spoken": "Network check: Use the 5 gigahertz Wi-Fi band or direct Ethernet cabling, avoid congested channels, and place your router in an elevated, open spot."
+    },
+    "persona_dj": {
+      "title": "DJ Mixing & Beatmatching",
+      "question": "How do I achieve seamless, harmonic song transitions when DJing?",
+      "reply": "Headphones on! 🎧 A clean transition rests on rhythm phrasing and frequency isolation:\n\n**1. Phrasing & 32-Beat Blocks:**\n• Electronic music is arranged in **32-beat phrases** (8 bars of 4 beats).\n• Launch the incoming track right on the **downbeat (beat one)** of a new phrase!\n\n**2. EQ Frequency Management:**\n• **Never play two low basses at the same time!** Cut low frequencies completely on the incoming song, swapping basslines smoothly at the breakdown.\n\n**3. Harmonic Mixing (Camelot Wheel):**\n• Mix within matching or adjacent keys (e.g., 8A to 8A or 9A) for musical harmony.",
+      "spoken": "DJ advice: Start incoming tracks on the downbeat of a phrase, cut the bass on the new track first, and mix harmonically using adjacent Camelot keys."
+    },
+    "persona_electronics": {
+      "title": "Soldering & Circuit Diagnostics",
+      "question": "How do I solder SMD and through-hole components cleanly without cold solder joints?",
+      "reply": "Soldering station at 340 degrees! ⚡ Clean soldering is straightforward when understanding heat transfer:\n\n**1. The 3 Golden Rules:**\n• **Clean & Tin the Tip:** Clean on a brass sponge and tin with fresh solder before and after every joint.\n• **Heat Component AND Pad:** Touch both the pin and copper pad simultaneously with the iron for 1.5 seconds.\n• **Feed Solder to the Joint, Not the Iron:** Let the heated component melt the solder so it flows smoothly across the pad.\n\n**2. Identifying Cold Joints:**\n• Perfect solder joints are **shiny and concave/cone-shaped**.\n• A dull, grainy joint is cold – apply rosin flux and reheat briefly!",
+      "spoken": "Soldering guide: Heat both the pin and pad together, feed solder directly to the heated joint, and look for a shiny, smooth concave finish."
+    },
+    "persona_craftswoman": {
+      "title": "Woodworking & DIY Furniture",
+      "question": "Which wood joinery methods are the strongest and easiest for DIY furniture?",
+      "reply": "Workbench ready! 🪵 For sturdy, long-lasting furniture projects, you have three prime options:\n\n**1. Dowel Joints (Wooden Dowels):**\n• The best entry point for cabinets and shelving. Drilled with a dowel jig, an 8 mm beech dowel joint with wood glue is rock solid.\n\n**2. Pocket Hole Joinery:**\n• Using a pocket hole jig, screw diagonally from the inside. Fast, zero visible screw heads on the exterior, and immediately load-bearing!\n\n**3. Proper Wood Finishing:**\n• Sand progressively (Grit 80 → 120 → 180 → 240).\n• Finish with natural hard wax oil to highlight grain and protect against moisture.",
+      "spoken": "Woodworking tip: Wooden dowels with glue or pocket holes are easiest for DIY furniture. Sand up to 240 grit and protect the wood with hard wax oil."
+    },
+    "persona_tax": {
+      "title": "Tax Returns & Remote Work Deductions",
+      "question": "What expenses can I claim on my tax return as a remote worker?",
+      "reply": "Receipts organized! 📊 Here are prime deductions for remote professionals:\n\n**1. Home Office Flat Rate:**\n• Deduct **6 euros per remote working day** (up to a statutory annual maximum) without requiring a dedicated separate room.\n\n**2. Work Equipment & IT:**\n• Laptop, secondary monitor, ergonomic office chair, keyboard, and trade literature.\n\n**3. Commuter Allowance:**\n• Claim travel distance for days spent in the office regardless of transport mode (car, bicycle, or public transit).\n\nKeep receipts saved digitally in PDF format for effortless filing!",
+      "spoken": "Tax tips: Claim the home office daily flat rate, deduct work monitors and office equipment, and claim commuter allowances for in-person office days."
+    },
+    "persona_explorer": {
+      "title": "Backpacking & Lightweight Gear",
+      "question": "How do I pack a multi-day hiking backpack under 10 kg base weight?",
+      "reply": "Trail gear inspected! ⛺ Reaching an ultralight base weight requires auditing the 'Big Three':\n\n**1. The Big 3 (Shelter, Sleep, Pack):**\n• **Tent:** A lightweight 2-person trekking pole tent (under 1.2 kg).\n• **Sleeping Bag & Mat:** 800-fill down quilt and an insulated sleeping pad (under 1 kg total).\n• **Backpack:** Frameless or light alloy pack under 1 kg.\n\n**2. The 3-Layer Clothing Principle:**\n• Moisture-wicking base layer (merino wool), insulating fleece midlayer, and waterproof rain shell.\n\n**Weight rule:** Pack for conditions you will encounter, not fears you imagine!",
+      "spoken": "Hiking guide: Keep shelter, sleeping gear, and pack under three kilograms total. Use merino wool and down insulation, and pack only what is truly essential."
+    }
+  }
+}

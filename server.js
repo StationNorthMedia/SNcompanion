@@ -1,0 +1,688 @@
+// Standalone lightweight HTTP server for Gemini Visual Companion Demo
+const http = require('http');
+const https = require('https');
+const fs = require('fs');
+const path = require('path');
+const os = require('os');
+
+const PORT = 3000;
+const HTTPS_PORT = 3443;
+const PUBLIC_DIR = path.join(__dirname, 'public');
+
+const LOGS_DIR = path.join(__dirname, 'logs');
+if (!fs.existsSync(LOGS_DIR)) {
+  fs.mkdirSync(LOGS_DIR, { recursive: true });
+}
+const LOG_FILE_HUMAN = path.join(LOGS_DIR, 'companion.log');
+const LOG_FILE_JSONL = path.join(LOGS_DIR, 'events.jsonl');
+
+const CONFIG_FILE = path.join(__dirname, 'config.json');
+let serverConfig = { apiKey: '', model: 'gemini-3.5-flash' };
+try {
+  if (fs.existsSync(CONFIG_FILE)) {
+    serverConfig = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8'));
+  }
+} catch (e) {}
+
+function logEvent(category, event, data = {}) {
+  const ts = new Date().toISOString();
+  const jsonEntry = JSON.stringify({ timestamp: ts, category, event, ...data });
+  fs.appendFile(LOG_FILE_JSONL, jsonEntry + '\n', () => {});
+
+  let summary = `[${ts}] [${category.toUpperCase()}] ${event}`;
+  if (data.prompt) summary += ` | Prompt: "${data.prompt}"`;
+  if (data.scene) summary += ` | Scene: ${data.scene}`;
+  if (data.realAI !== undefined) summary += ` | RealAI: ${data.realAI}`;
+  if (data.model) summary += ` | Model: ${data.model}`;
+  if (data.error) summary += ` | Error: ${data.error}`;
+  if (data.valid !== undefined) summary += ` | Valid: ${data.valid}`;
+  if (data.action) summary += ` | Action: ${data.action}`;
+  if (data.text) summary += ` | Text: "${String(data.text).slice(0, 60)}"`;
+  fs.appendFile(LOG_FILE_HUMAN, summary + '\n', () => {});
+  console.log(summary);
+}
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+  '.mp4': 'video/mp4',
+  '.mp3': 'audio/mpeg'
+};
+
+const requestHandler = (req, res) => {
+  // TTS Audio Endpoint: Provides natural cloud voice on all browsers & Linux without speech-dispatcher
+  if (req.url.startsWith('/api/tts')) {
+    try {
+      const urlObj = new URL(req.url, `http://${req.headers.host}`);
+      const text = urlObj.searchParams.get('text');
+      if (!text) {
+        res.writeHead(400, { 'Content-Type': 'text/plain' });
+        res.end('Missing text query');
+        return;
+      }
+
+      // Truncate cleanly to prevent oversized queries
+      const cleanText = text.slice(0, 300);
+      const lang = urlObj.searchParams.get('lang') || 'de';
+      const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${encodeURIComponent(lang)}&client=tw-ob&q=${encodeURIComponent(cleanText)}`;
+
+      https.get(ttsUrl, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+        }
+      }, (ttsRes) => {
+        res.writeHead(ttsRes.statusCode, {
+          'Content-Type': 'audio/mpeg',
+          'Cache-Control': 'public, max-age=86400',
+          'Access-Control-Allow-Origin': '*'
+        });
+        ttsRes.pipe(res);
+      }).on('error', (err) => {
+        console.error('TTS Proxy Error:', err.message);
+        res.writeHead(502, { 'Content-Type': 'text/plain' });
+        res.end('TTS Proxy Error');
+      });
+      return;
+    } catch (e) {
+      res.writeHead(500, { 'Content-Type': 'text/plain' });
+      res.end('Internal Server Error');
+      return;
+    }
+  }
+
+function getLocalScenarioResponse(prompt) {
+  const q = (prompt || '').toLowerCase();
+  let reply = '';
+  let spoken = '';
+  let scene = 'persona_casual';
+
+  if (q.includes('koch') || q.includes('pfannkuchen') || q.includes('rezept') || q.includes('essen') || q.includes('backen')) {
+    scene = 'persona_chef';
+    reply = 'Küchen-Modus aktiviert: Für lockere Pfannkuchen verrührst du 200g Mehl, zwei frische Eier und 300ml Milch mit einer Prise Salz glatt. In der heißen Pfanne mit etwas Butter goldgelb ausbacken!';
+  } else if (q.includes('zündkerze') || q.includes('kerze') || q.includes('zündung') || q.includes('auto') || q.includes('motor') || q.includes('werkstatt') || q.includes('p0300') || q.includes('bremse') || q.includes('öl') || q.includes('getriebe') || q.includes('auspuff') || q.includes('zündspule') || q.includes('audi') || q.includes('fsi') || q.includes('bmw') || q.includes('vw') || q.includes('volkswagen') || q.includes('mercedes') || q.includes('motoröl')) {
+    scene = 'persona_mechanic';
+    if (q.includes('zündkerze') || q.includes('kerze') || q.includes('zündung')) {
+      reply = 'Eine Zündkerze ist das zentrale Bauteil für die Verbrennung im Benzinmotor: Sie erzeugt im exakten Zündzeitpunkt einen elektrischen Hochspannungsfunken (ca. 15.000 bis 30.000 Volt) zwischen ihren Elektroden und entzündet so das komprimierte Benzin-Luft-Gemisch im Zylinder. Verschleiß, falscher Elektrodenabstand oder Verrußung führen schnell zu Fehlzündungen (z. B. Fehlercode P0300) und unrundem Motorlauf!';
+      spoken = 'Eine Zündkerze erzeugt im Zylinder den elektrischen Hochspannungsfunken, der das Benzin-Luft-Gemisch entzündet. Bei Verschleiß oder Verrußung kommt es zu Zündaussetzern.';
+    } else {
+      reply = 'Werkstatt-Modus: Blaumann angezogen, Schraubenschlüssel und Multimeter liegen bereit! Zündkerzen und Spulen prüfen wir zuerst. Ich leite dich Schritt für Schritt an.';
+    }
+  } else if (q.includes('arzt') || q.includes('ärztin') || q.includes('schmerz') || q.includes('krank') || q.includes('fieber') || q.includes('symptom')) {
+    scene = 'persona_doctor';
+    reply = 'Medizinische Ersteinschätzung: Ich habe Stethoskop und Patientenakte bereit. Beschreibe mir genau, wo der Schmerz sitzt und seit wann er anhält. Bei akuter Atemnot oder Brustschmerz sofort den Notruf 112 wählen!';
+  } else if (q.includes('recht') || q.includes('gesetz') || q.includes('anwalt') || q.includes('richter') || q.includes('vertrag') || q.includes('aok') || q.includes('paragraph') || q.includes('kündigung')) {
+    scene = 'persona_lawyer';
+    reply = 'Juristische Prüfung: Ich habe das Gesetzbuch aufgeschlagen. Bei Vertragsklauseln und Kündigungsfristen zählt der genaue Wortlaut. Ich prüfe die Rechtslage für dich.';
+  } else if (q.includes('kaffee') || q.includes('espresso') || q.includes('cappuccino') || q.includes('barista') || q.includes('latte')) {
+    scene = 'persona_barista';
+    reply = 'Barista an Bord: Für den perfekten Espresso empfehle ich 18g Kaffeemehl bei 93 Grad Brühtemperatur und 25 Sekunden Durchlaufzeit für 36g feinsten Espresso!';
+  } else if (q.includes('code') || q.includes('python') || q.includes('javascript') || q.includes('programmieren') || q.includes('bug') || q.includes('software') || q.includes('ide') || q.includes('terminal')) {
+    scene = 'persona_developer';
+    reply = 'Dev-Modus online: Laptop aufgeklappt und Terminal läuft. Zeig mir deine Codezeilen oder den Stacktrace – wir debuggen das jetzt gemeinsam!';
+  } else if (q.includes('pflanze') || q.includes('garten') || q.includes('blume') || q.includes('gießen') || q.includes('botanik')) {
+    scene = 'persona_gardener';
+    reply = 'Grüner Daumen aktiv: Ich habe die Gartenschere und frische Erde dabei. Gelbe Blätter deuten meist auf Staunässe oder Lichtmangel hin. Wie oft gießt du die Pflanze?';
+  } else if (q.includes('game') || q.includes('spiel') || q.includes('zocken') || q.includes('arcade') || q.includes('nintendo') || q.includes('konsole')) {
+    scene = 'persona_gamer';
+    reply = 'Game On! 80s Arcade-Modus gestartet. Ob Retro-Klassiker wie Tetris und Zelda oder moderne Titel: Welches Abenteuer steht heute auf dem Programm?';
+  } else if (q.includes('hacker') || q.includes('cyber') || q.includes('security') || q.includes('passwort') || q.includes('wlan') || q.includes('firewall') || q.includes('2fa')) {
+    scene = 'persona_hacker';
+    reply = 'Cyber-Security Radar: Cyberdeck angeschlossen! Regel Nummer 1: Immer Zwei-Faktor-Authentifizierung nutzen und Passwörter nie doppelt verwenden. Wir härten jetzt dein System!';
+  } else if (q.includes('foto') || q.includes('kamera') || q.includes('objektiv') || q.includes('blende') || q.includes('belichtung') || q.includes('bokeh')) {
+    scene = 'persona_photographer';
+    reply = 'Fotografen-Modus: Kamera und Teleobjektiv sind scharfgestellt! Für weiche Bokeh-Portraits empfehle ich Blende f/1.8 oder f/2.8 und ISO 100.';
+  } else if (q.includes('schule') || q.includes('lehrer') || q.includes('mathe') || q.includes('geschichte') || q.includes('lernen') || q.includes('erklär')) {
+    scene = 'persona_teacher';
+    reply = 'Unterrichts-Modus: Bücher aufgeschlagen! Ich erkläre dir komplexe Zusammenhänge einfach und Schritt für Schritt. Womit fangen wir an?';
+  } else if (q.includes('paket') || q.includes('dhl') || q.includes('sendung') || q.includes('post') || q.includes('lieferung') || q.includes('tracking')) {
+    scene = 'persona_delivery';
+    reply = 'Express-Logistik: Handscanner aktiv! Deine Sendung ist im Zielpaketzentrum bearbeitet und wird heute im Zeitfenster zugestellt.';
+  } else if (q.includes('putzen') || q.includes('sauber') || q.includes('fleck') || q.includes('reinigung') || q.includes('haushalt')) {
+    scene = 'persona_cleaning';
+    reply = 'Haushalts-Tipp: Bei hartnäckigen Flecken hilft Natron und milder Essigreiniger wahre Wunder, ganz ohne aggressive Chemie!';
+  } else if (q.includes('mode') || q.includes('outfit') || q.includes('kleidung') || q.includes('anziehen') || q.includes('styling')) {
+    scene = 'persona_stylist';
+    reply = 'Styling-Beratung: Ich empfehle klare Farbakzente! Dunkelblau oder Smaragdgrün harmonieren wunderbar mit dezenten Gold- oder Silbertönen.';
+  } else if (q.includes('makeup') || q.includes('schminken') || q.includes('lippenstift') || q.includes('kosmetik') || q.includes('beauty')) {
+    scene = 'persona_makeup';
+    reply = 'Visagisten-Modus: Für ein natürliches Tages-Make-up reicht eine leichte Foundation, ein Hauch Mascara und warmer Nude-Lippenstift!';
+  } else if (q.includes('rennen') || q.includes('formel 1') || q.includes('motorsport') || q.includes('racing') || q.includes('speed')) {
+    scene = 'persona_racing';
+    reply = 'Boxengasse bereit: Helm auf, Reifen auf Betriebstemperatur! Auf der Ideallinie zählt jede Millisekunde beim Anbremsen.';
+  } else if (q.includes('netzwerk') || q.includes('lan') || q.includes('router') || q.includes('ethernet') || q.includes('ping')) {
+    scene = 'persona_network';
+    reply = 'Netzwerk-Check: Crimpzange und Kabeltester liegen bereit. Wenn der Ping schwankt, prüfen wir Paketverluste und die DNS-Auflösung.';
+  } else if (q.includes('musik') || q.includes('dj') || q.includes('beat') || q.includes('mix') || q.includes('track')) {
+    scene = 'persona_dj';
+    reply = 'Drop the Beat! Kopfhörer auf und Fader hochgezogen. Auf 128 BPM harmonieren Bassline und Hi-Hats perfekt im Club.';
+  } else if (q.includes('löten') || q.includes('elektronik') || q.includes('schaltung') || q.includes('platine') || q.includes('arduino')) {
+    scene = 'persona_electronics';
+    reply = 'Lötstation aufgeheizt: 350 Grad eingestellt. Achte auf eine saubere Lötspitze und vermeide kalte Lötstellen auf dem PCB.';
+  } else if (q.includes('holz') || q.includes('tischler') || q.includes('handwerk') || q.includes('bohren') || q.includes('sägen') || q.includes('schraube')) {
+    scene = 'persona_craftswoman';
+    reply = 'Handwerker-Modus: Zweimal messen, einmal sägen! Für stabile Holzverbindungen nutzen wir Holzdübel oder sauber vorgebohrte Senkkopfschrauben.';
+  } else if (q.includes('steuer') || q.includes('finanzamt') || q.includes('absetzen') || q.includes('werbungskosten')) {
+    scene = 'persona_tax';
+    reply = 'Steuer-Check: Taschenrechner und Belegmappe sind bereit. Arbeitsmittel, Pendlerpauschale und Homeoffice-Tage setzen wir optimal für dich an.';
+  } else if (q.includes('reise') || q.includes('urlaub') || q.includes('kompass') || q.includes('wandern') || q.includes('route')) {
+    scene = 'persona_explorer';
+    reply = 'Expedition gestartet: Kompass nach Norden ausgerichtet und Landkarte entfaltet! Lass uns die schönste Reiseroute abstecken.';
+  } else {
+    scene = 'persona_casual';
+    reply = `Hallo! Zu deiner Frage „${prompt}“: Ich begleite dich sehr gern. Frag mich nach Kochen, Recht, Werkstatt, Medizin, Coding, Steuern, Kaffee und mehr!`;
+  }
+
+  if (!spoken) spoken = reply;
+  return { reply, spoken, scene };
+}
+
+  // Verify API Key Endpoint (Quick Health-Check against Gemini API)
+  if (req.url === '/api/verify_key' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        const apiKey = (payload.apiKey || '').trim();
+        let model = payload.model || serverConfig.model || 'gemini-3.5-flash-lite';
+        if (model.includes('1.5') || model.includes('2.0') || model.includes('2.5')) {
+          model = 'gemini-3.5-flash-lite';
+        }
+
+        if (!apiKey) {
+          res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+          res.end(JSON.stringify({ valid: false, empty: true, message: 'Kein API-Key eingegeben. Lyra nutzt lokale Vorlagen.' }));
+          return;
+        }
+
+        const pingPayload = JSON.stringify({
+          contents: [{ parts: [{ text: 'ping' }] }],
+          generationConfig: { maxOutputTokens: 5 }
+        });
+
+        const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
+        const apiReq = https.request(geminiUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Content-Length': Buffer.byteLength(pingPayload)
+          }
+        }, (apiRes) => {
+          let apiData = '';
+          apiRes.on('data', d => { apiData += d; });
+          apiRes.on('end', () => {
+            try {
+              const json = JSON.parse(apiData);
+              if (json.error) {
+                let friendlyMessage = json.error.message || 'Unbekannter API-Fehler';
+                if (json.error.code === 402 || (json.error.message && json.error.message.includes('prepayment'))) {
+                  friendlyMessage = 'Google Fehler 402: Prepayment-Guthaben aufgebraucht. Bitte neuen Key mit "Create API key in new project" auf AI Studio erstellen.';
+                } else if (json.error.code === 400 || (json.error.message && json.error.message.includes('API key not valid'))) {
+                  friendlyMessage = 'Google Fehler 400: API-Key ungültig oder unvollständig kopiert.';
+                } else if (json.error.code === 403) {
+                  friendlyMessage = 'Google Fehler 403: Zugriff verweigert oder Quota erschöpft.';
+                } else if (json.error.code === 404) {
+                  friendlyMessage = `Google Fehler 404: Modell ${model} nicht verfügbar. Bitte Gemini 3.5 Flash wählen.`;
+                }
+                res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+                res.end(JSON.stringify({
+                  valid: false,
+                  code: json.error.code,
+                  error: json.error.message,
+                  message: friendlyMessage
+                }));
+                return;
+              }
+
+              logEvent('auth', 'verify_key_success', { model, valid: true });
+              serverConfig.apiKey = key;
+              serverConfig.model = model;
+              try { fs.writeFileSync(CONFIG_FILE, JSON.stringify(serverConfig, null, 2), 'utf8'); } catch (e) {}
+
+              res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+              res.end(JSON.stringify({
+                valid: true,
+                model: model,
+                message: `API-Key erfolgreich verifiziert! Verbindung zu Google Gemini (${model}) steht bereit.`
+              }));
+            } catch (err) {
+              logEvent('auth', 'verify_key_error', { model, valid: false, error: err.message });
+              res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+              res.end(JSON.stringify({ valid: false, message: 'Antwort von Google konnte nicht verarbeitet werden: ' + err.message }));
+            }
+          });
+        });
+
+        apiReq.on('error', (err) => {
+          logEvent('auth', 'verify_key_network_error', { model, valid: false, error: err.message });
+          res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+          res.end(JSON.stringify({ valid: false, message: 'Netzwerkfehler beim Kontaktieren von Google: ' + err.message }));
+        });
+
+        apiReq.write(pingPayload);
+        apiReq.end();
+      } catch (err) {
+        logEvent('auth', 'verify_key_exception', { valid: false, error: err.message });
+        res.writeHead(500, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+        res.end(JSON.stringify({ valid: false, message: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Endpoint: GET /api/config (Liefert die serverweit hinterlegten Grundeinstellungen)
+  if (req.url === '/api/config' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+    res.end(JSON.stringify({ apiKey: serverConfig.apiKey || '', model: serverConfig.model || 'gemini-3.5-flash' }));
+    return;
+  }
+
+  // Endpoint: POST /api/save_config (Speichert Einstellungen dauerhaft auf dem Server)
+  if (req.url === '/api/save_config' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        if (payload.apiKey !== undefined) serverConfig.apiKey = payload.apiKey.trim();
+        if (payload.model) serverConfig.model = payload.model;
+        fs.writeFileSync(CONFIG_FILE, JSON.stringify(serverConfig, null, 2), 'utf8');
+        logEvent('config', 'config_saved_to_disk', { model: serverConfig.model, hasKey: !!serverConfig.apiKey });
+        res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+        res.end(JSON.stringify({ status: 'ok', config: serverConfig }));
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Endpoint: GET /api/logs (Lese die letzten 100 System- und Interaktions-Ereignisse)
+  if (req.url === '/api/logs' && req.method === 'GET') {
+    fs.readFile(LOG_FILE_HUMAN, 'utf8', (err, data) => {
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+      if (err) {
+        res.end('Keine Logs vorhanden.');
+      } else {
+        const lines = data.trim().split('\n');
+        res.end(lines.slice(-100).join('\n'));
+      }
+    });
+    return;
+  }
+
+  // Endpoint: POST /api/log_event (Empfängt Telemetrie & Aktionen direkt aus dem Browser)
+  if (req.url === '/api/log_event' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        logEvent(payload.category || 'client', payload.event || 'interaction', payload.data || payload);
+        res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+        res.end(JSON.stringify({ status: 'ok' }));
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Real AI Chat Endpoint (Google Gemini API & Local Intelligence Engine)
+  if (req.url === '/api/chat' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        const prompt = payload.prompt || '';
+        const history = payload.history || [];
+        const apiKey = payload.apiKey || serverConfig.apiKey || process.env.GEMINI_API_KEY || '';
+        let model = payload.model || serverConfig.model || 'gemini-3.5-flash-lite';
+        if (model.includes('1.5') || model.includes('2.0') || model.includes('2.5')) {
+          model = 'gemini-3.5-flash-lite';
+        }
+
+        if (!prompt) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Prompt is required' }));
+          return;
+        }
+
+        logEvent('chat', 'user_prompt', { prompt, model, hasApiKey: !!apiKey });
+
+        // If API Key is present, call Google Gemini REST API directly
+        if (apiKey) {
+          const systemInstruction = `Du bist Lyra, eine warme, kompetente und charmante deutsche KI-Begleiterin (Voice-First Visual Companion). Antworte auf Deutsch in einem sympathischen, lebendigen Tonfall. Beantworte Fragen fundiert, vollständig und zu Ende, aber halte den Text für die Sprachausgabe flüssig und verständlich.
+
+WICHTIGE REGEL FÜR DAS SZENEN-TAG:
+Am Ende deiner Antwort MUSS zwingend in einer neuen Zeile genau EIN passendes Tag stehen.
+WICHTIGSTE VORGABE:
+- [SCENE:persona_casual] ist der STANDARD (Standard-Lyra im gestreiften Alltagspullover).
+- Wähle [SCENE:persona_casual] IMMER für:
+  * Begrüßungen ("Hallo", "Guten Morgen", "Wie geht es dir?", "Wer bist du?")
+  * Plaudern, Smalltalk, Alltagsgespräche, Witze
+  * Allgemeine Fragen, Wissensfragen, Lebensberatung, Philosophie, Meinungen, Wetter
+  * Alle Fragen, die nicht ganz eindeutig und ausschließlich in eines der folgenden Spezialgebiete fallen!
+- Wähle ein Spezial-Tag NUR DANN, wenn die Frage des Nutzers GANZ EINDEUTIG und SPEZIFISCH ein Fachgebiet behandelt:
+  * [SCENE:persona_chef] (Konkretes Kochen, Rezepte, Backen, Pfanne, Zutaten)
+  * [SCENE:persona_mechanic] (Kfz-Werkstatt, Motor, Reparatur, Audi, BMW, VW, Ölwechsel, Zündkerzen, Bremsen)
+  * [SCENE:persona_doctor] (Konkrete Krankheiten, Symptome, Schmerzen, medizinischer Rat)
+  * [SCENE:persona_lawyer] (Rechtsberatung, Gesetze, Verträge, Kündigung, Paragraphen, Versicherung)
+  * [SCENE:persona_developer] (Coding, Python, JavaScript, Software-Debugging, Terminal)
+  * [SCENE:persona_tax] (Steuererklärung, Finanzamt, Werbungskosten, Elster)
+  * [SCENE:persona_barista] (Kaffeezubereitung, Espresso, Siebträger, Kaffeebohnen)
+  * [SCENE:persona_gardener] (Pflanzenpflege, Gartenarbeit, Blumen, Umtopfen)
+  * [SCENE:persona_gamer] (Videospiele, Gaming, Konsolen, Retro Games)
+  * [SCENE:persona_hacker] (IT-Sicherheit, Cyber Security, Firewall, 2FA, Passwörter)
+  * [SCENE:persona_photographer] (Kameras, Objektive, Belichtung, Bildgestaltung)
+  * [SCENE:persona_racing] (Motorsport, Rennstrecken, Rennsport, Formel 1)
+  * [SCENE:persona_delivery] (Paketversand, Logistik, DHL, Sendungsverfolgung)
+  * [SCENE:persona_cleaning] (Hartnäckige Flecken, Putztipps, Haushaltsreinigung)
+  * [SCENE:persona_stylist] (Modeberatung, Kleidung, Outfitkombination)
+  * [SCENE:persona_makeup] (Schminktipps, Kosmetik, Make-up)
+  * [SCENE:persona_network] (Netzwerktechnik, Router, WLAN, Ethernet, LAN)
+  * [SCENE:persona_dj] (Musikproduktion, DJing, Beats, Audio-Tracks)
+  * [SCENE:persona_electronics] (Löten, Platinen, Schaltungen, Hardware)
+  * [SCENE:persona_craftswoman] (Holzverarbeitung, Tischlerei, Heimwerker-Handwerk)
+  * [SCENE:persona_teacher] (Schulunterricht, Mathe, Geschichte)
+  * [SCENE:persona_explorer] (Reisen, Expeditionsrouten, Wanderurlaub)
+
+MERKE: Wenn die Frage nicht ganz eindeutig zu einem Spezialgebiet gehört, wähle IMMER [SCENE:persona_casual].`;
+
+          const contents = [];
+          // Include recent history (up to last 6 messages)
+          history.slice(-6).forEach(msg => {
+            contents.push({
+              role: msg.role === 'user' ? 'user' : 'model',
+              parts: [{ text: msg.text }]
+            });
+          });
+          contents.push({
+            role: 'user',
+            parts: [{ text: prompt }]
+          });
+
+          let targetModel = model || 'gemini-3.5-flash-lite';
+          if (targetModel.includes('1.5') || targetModel.includes('2.0') || targetModel.includes('2.5')) {
+            targetModel = 'gemini-3.5-flash-lite';
+          }
+
+          const executeGeminiRequest = (activeModel, isRetry = false) => {
+            const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${activeModel}:generateContent?key=${apiKey}`;
+
+            const genConfig = {
+              temperature: 0.7,
+              maxOutputTokens: 2500
+            };
+            if (!activeModel.includes('lite')) {
+              genConfig.thinkingConfig = { thinkingBudget: 0 };
+            }
+
+            const currentPayload = JSON.stringify({
+              systemInstruction: {
+                parts: [{ text: systemInstruction }]
+              },
+              contents: contents,
+              generationConfig: genConfig
+            });
+
+            const apiReq = https.request(geminiUrl, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Content-Length': Buffer.byteLength(currentPayload)
+              }
+            }, (apiRes) => {
+              let apiData = '';
+              apiRes.on('data', d => { apiData += d; });
+              apiRes.on('end', () => {
+                try {
+                  const json = JSON.parse(apiData);
+                  if (json.error) {
+                    if (json.error.code === 429 && !isRetry && activeModel !== 'gemini-3.5-flash-lite') {
+                      console.log(`Quota limit hit on ${activeModel}, auto-retrying with gemini-3.5-flash-lite...`);
+                      return executeGeminiRequest('gemini-3.5-flash-lite', true);
+                    }
+
+                    console.error('Gemini API Error from Google:', json.error);
+                    const fallback = getLocalScenarioResponse(prompt);
+                    let friendlyError = '';
+
+                  if (json.error.code === 402 || (json.error.message && json.error.message.includes('prepayment'))) {
+                    friendlyError = `⚠️ **Gemini API-Hinweis (Google Error 402: Prepayment Credits Depleted)**\n\n` +
+                      `Dein eingetragener Google API-Key ist mit einem Google Cloud Projekt verknüpft, bei dem das Prepayment-Guthaben abgelaufen oder aufgebraucht ist.\n\n` +
+                      `💡 **So aktivierst du in 30 Sekunden den dauerhaften Free Tier (100% kostenlos)**:\n` +
+                      `1. Öffne **[aistudio.google.com/apikey](https://aistudio.google.com/apikey)**\n` +
+                      `2. Klicke auf den blauen Button **„Create API key in new project“** (Wichtig: *Neues Projekt* wählen, nicht dein altes Abrechnungsprojekt).\n` +
+                      `3. Bei neuen Projekten schenkt Google dauerhaft 15 freie Anfragen pro Minute komplett gratis ohne Kreditkarte!\n` +
+                      `4. Trage den neuen Key in Lyras Einstellungen (⚙️) ein.\n\n` +
+                      `---\n\n` +
+                      `🔧 **Antwort aus Lyras Werkstatt-Wissensdatenbank:**\n\n${fallback.reply}`;
+                  } else if (json.error.code === 400 || (json.error.message && json.error.message.includes('API key not valid'))) {
+                    friendlyError = `⚠️ **Gemini API-Hinweis (Ungültiger API-Key)**\n\n` +
+                      `Google hat diesen Schlüssel abgelehnt (${json.error.message}). Bitte prüfe deinen Key auf [aistudio.google.com/apikey](https://aistudio.google.com/apikey).\n\n` +
+                      `---\n\n` +
+                      `🔧 **Lokale Antwort von Lyra:**\n\n${fallback.reply}`;
+                  } else {
+                    friendlyError = `⚠️ **Gemini API-Hinweis (${json.error.message})**\n\n` +
+                      `---\n\n` +
+                      `🔧 **Lokale Antwort von Lyra:**\n\n${fallback.reply}`;
+                  }
+
+                  logEvent('chat', 'gemini_error_fallback', { prompt, model, error: json.error.message, scene: fallback.scene });
+                  res.writeHead(200, {
+                    'Content-Type': 'application/json',
+                    'Access-Control-Allow-Origin': '*'
+                  });
+                  res.end(JSON.stringify({
+                    reply: friendlyError,
+                    spoken: fallback.spoken,
+                    scene: fallback.scene,
+                    model: 'local-fallback',
+                    realAI: false,
+                    apiError: json.error
+                  }));
+                  return;
+                }
+
+                const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || 'Entschuldigung, ich konnte keine Antwort generieren.';
+                
+                // Extract Scene tag
+                let scene = 'persona_casual';
+                let reply = rawText;
+                const sceneMatch = rawText.match(/\[SCENE:(persona_[a-z]+|scene_[a-z]+)\]/i);
+                if (sceneMatch) {
+                  scene = sceneMatch[1].toLowerCase();
+                  if (scene === 'scene_cooking') scene = 'persona_chef';
+                  if (scene === 'scene_office') scene = 'persona_lawyer';
+                  if (scene === 'scene_auto') scene = 'persona_mechanic';
+                  if (scene === 'scene_cargo') scene = 'persona_delivery';
+                  if (scene === 'scene_ide') scene = 'persona_developer';
+                  if (scene === 'scene_desk') scene = 'persona_casual';
+                  reply = rawText.replace(sceneMatch[0], '').trim();
+                } else {
+                  // Fallback: If tag was completely omitted, check if there's a strong keyword, else default to casual
+                  const fallbackDetect = getLocalScenarioResponse(prompt);
+                  if (fallbackDetect && fallbackDetect.scene && fallbackDetect.scene !== 'persona_casual') {
+                    scene = fallbackDetect.scene;
+                  } else {
+                    scene = 'persona_casual';
+                  }
+                }
+
+                logEvent('chat', 'gemini_success', { prompt, model, scene, realAI: true, replyLength: reply.length });
+                res.writeHead(200, {
+                  'Content-Type': 'application/json',
+                  'Access-Control-Allow-Origin': '*'
+                });
+                res.end(JSON.stringify({ reply, spoken: reply, scene, model, realAI: true }));
+              } catch (parseErr) {
+                res.writeHead(500, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ error: 'Parse Error: ' + parseErr.message }));
+              }
+            });
+          });
+
+          apiReq.on('error', (reqErr) => {
+            console.error('Gemini API Network Error:', reqErr);
+            const fallback = getLocalScenarioResponse(prompt);
+            res.writeHead(200, {
+              'Content-Type': 'application/json',
+              'Access-Control-Allow-Origin': '*'
+            });
+            res.end(JSON.stringify({
+              reply: `⚠️ **Verbindung zu Google Gemini fehlgeschlagen** (${reqErr.message}).\n\n---\n\n${fallback.reply}`,
+              spoken: fallback.spoken,
+              scene: fallback.scene,
+              model: 'local-fallback',
+              realAI: false
+            }));
+          });
+
+            apiReq.write(currentPayload);
+            apiReq.end();
+          };
+
+          executeGeminiRequest(targetModel);
+          return;
+        }
+
+        // Fallback: Intelligent Local Scenario Engine (covers all 23 personas)
+        const fallback = getLocalScenarioResponse(prompt);
+        res.writeHead(200, {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*'
+        });
+        res.end(JSON.stringify({
+          reply: fallback.reply,
+          spoken: fallback.spoken,
+          scene: fallback.scene,
+          realAI: false,
+          isFallback: true
+        }));
+      } catch (err) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Debug/Verification Endpoint to save live canvas screenshot from browser
+  if (req.url === '/api/save_test_canvas' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      try {
+        const base64Data = body.replace(/^data:image\/png;base64,/, '');
+        const targetPath = '/home/plex/.gemini/antigravity/brain/abac157b-d75b-4191-9606-7bac872d2518/scratch/live_rendered_canvas.png';
+        fs.writeFileSync(targetPath, base64Data, 'base64');
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ status: 'ok', path: targetPath }));
+      } catch (err) {
+        res.writeHead(500, { 'Content-Type': 'text/plain' });
+        res.end(err.message);
+      }
+    });
+    return;
+  }
+
+  let reqPath = decodeURI(req.url.split('?')[0]);
+  if (reqPath === '/' || reqPath === '') reqPath = '/index.html';
+
+  const filePath = path.join(PUBLIC_DIR, reqPath);
+
+  // Security check
+  if (!filePath.startsWith(PUBLIC_DIR)) {
+    res.writeHead(403);
+    res.end('403 Forbidden');
+    return;
+  }
+
+  fs.stat(filePath, (err, stats) => {
+    if (err || !stats.isFile()) {
+      res.writeHead(404, { 'Content-Type': 'text/plain' });
+      res.end('404 Not Found');
+      return;
+    }
+
+    const ext = path.extname(filePath).toLowerCase();
+    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+
+    res.writeHead(200, {
+      'Content-Type': contentType,
+      'Cache-Control': 'no-cache',
+      'Access-Control-Allow-Origin': '*'
+    });
+
+    const stream = fs.createReadStream(filePath);
+    stream.pipe(res);
+  });
+};
+
+// Find Local LAN IPs for Android phone access
+function getLocalIPs() {
+  const interfaces = os.networkInterfaces();
+  const ips = [];
+  for (const name of Object.keys(interfaces)) {
+    for (const iface of interfaces[name]) {
+      if (iface.family === 'IPv4' && !iface.internal) {
+        ips.push(iface.address);
+      }
+    }
+  }
+  return ips;
+}
+
+const httpServer = http.createServer(requestHandler);
+httpServer.listen(PORT, '0.0.0.0', () => {
+  const localIps = getLocalIPs();
+  console.log('\n========================================================');
+  console.log(' ✨ GEMINI VISUAL COMPANION WORKSPACE (v4.0) IS LIVE ✨');
+  console.log('========================================================');
+  console.log(`\n💻 AUF DIESEM PC ÖFFNEN:`);
+  console.log(`   ➜  http://localhost:${PORT}`);
+  
+  if (localIps.length > 0) {
+    console.log(`\n📱 AUF DEINEM SMARTPHONE ÖFFNEN (Gleiches WLAN):`);
+    localIps.forEach(ip => {
+      console.log(`   ➜  http://${ip}:${PORT}`);
+    });
+  }
+});
+
+// Setup HTTPS Server for secure microphone & speech recognition on mobile
+const keyPath = path.join(__dirname, 'key.pem');
+const certPath = path.join(__dirname, 'cert.pem');
+
+if (fs.existsSync(keyPath) && fs.existsSync(certPath)) {
+  try {
+    const sslOptions = {
+      key: fs.readFileSync(keyPath),
+      cert: fs.readFileSync(certPath)
+    };
+    const httpsServer = https.createServer(sslOptions, requestHandler);
+    httpsServer.listen(HTTPS_PORT, '0.0.0.0', () => {
+      const localIps = getLocalIPs();
+      console.log(`\n🔒 HTTPS SERVER (Empfohlen für Spracheingabe / Mikrofon auf dem Handy):`);
+      console.log(`   ➜  https://localhost:${HTTPS_PORT}`);
+      localIps.forEach(ip => {
+        console.log(`   ➜  https://${ip}:${HTTPS_PORT} (Zertifikatswarnung im Browser 1x bestätigen)`);
+      });
+      console.log('========================================================\n');
+    });
+  } catch (err) {
+    console.error('Failed to start HTTPS server:', err.message);
+  }
+}

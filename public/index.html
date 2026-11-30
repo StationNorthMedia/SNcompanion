@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Lyra Companion AI (v4.0)</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/assets/icon-192.png">
+  <meta name="theme-color" content="#2E3440">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="/styles.css?v=4.3.0">
+  <link rel="preload" as="image" href="/assets/scene_desk.webp">
+  <link rel="preload" as="image" href="/assets/scene_cooking.webp">
+  <link rel="preload" as="image" href="/assets/scene_office.webp">
+</head>
+<body>
+  <div class="app-workspace" id="appWorkspace">
+    
+    <!-- ========================================================
+         1. GLOBALE HEADER-ZEILE (Immer oben)
+         ======================================================== -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="companion-brand" id="brandPackageToggle" title="Companion-Paket: Lyra North">
+          <img src="/sn_logo.png" alt="Station North Logo" class="brand-logo-img">
+          <div class="brand-text-group">
+            <div class="brand-headline">
+              <span class="brand-title">Lyra North</span>
+              <span class="status-indicator"><span class="status-dot online"></span> Online</span>
+            </div>
+            <span class="brand-subtitle">powered by Station North</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="header-center">
+        <h2 id="currentChatTitle">🍳 Fluffige Pfannkuchen</h2>
+      </div>
+
+      <div class="header-right">
+        <button id="speechControlBtn" class="icon-btn speech-ctrl-btn" title="Vorlesen steuern (Play / Pause / Repeat)">▶</button>
+        <button id="voiceMuteBtn" class="icon-btn" title="Ton stummschalten / aktivieren">🔊</button>
+        <button id="chatFullscreenBtn" class="icon-btn" title="Nur Chat anzeigen / Lyra ausblenden">📖</button>
+        <button id="appFullscreenBtn" class="icon-btn" title="Nur Lyra anzeigen / Chat ausblenden">⛶</button>
+      </div>
+    </header>
+
+    <!-- ========================================================
+         2. HAUPT-WORKSPACES (Seitenleiste, Chat, Lyra Bühne)
+         ======================================================== -->
+    <div class="app-body">
+      
+      <!-- LINKS: SIDEBAR (Aufgaben, Chats, Einstellungen) -->
+      <aside class="sidebar-pane" id="sidebarPane">
+        <div class="sidebar-header">
+          <div class="sidebar-title" data-i18n="menu_title">Menü & Navigation</div>
+          <button id="closeSidebarBtn" class="icon-btn mobile-only" title="Sidebar schließen">✕</button>
+        </div>
+
+        <!-- 1. COMPANION-AUFGABEN (Ganz oben) -->
+        <div class="sidebar-section">
+          <div class="section-title">
+            <span data-i18n="companion_tasks_header">⚡ COMPANION-AUFGABEN</span>
+            <span class="badge-count" id="taskSectionCount">0</span>
+          </div>
+          <button id="newTaskBtn" class="sidebar-action-btn primary" title="Neue Aufgabe für Lyra anlegen">
+            <span class="btn-icon">＋</span>
+            <span class="btn-text" data-i18n="btn_new_task">Neue Aufgabe</span>
+          </button>
+          <div class="task-list" id="taskList">
+            <!-- Dynamisch befüllt -->
+          </div>
+        </div>
+
+        <!-- 2. CHATS & THEMEN (Unterhaltungen) -->
+        <div class="sidebar-section">
+          <div class="section-title">
+            <span data-i18n="chats_topics_header">💬 CHATS & THEMEN</span>
+            <button id="clearHistoryBtn" class="mini-btn" title="Verlauf leeren">🗑️</button>
+          </div>
+          <button id="newChatBtn" class="sidebar-action-btn" title="Neue Unterhaltung starten">
+            <span class="btn-icon">＋</span>
+            <span class="btn-text" data-i18n="btn_new_chat">Neuer Chat</span>
+          </button>
+          <div class="session-list" id="sessionList">
+            <!-- Dynamisch befüllt -->
+          </div>
+        </div>
+
+        <!-- Sidebar Footer -->
+        <div class="sidebar-footer">
+          <button id="openSettingsBtn" class="sidebar-settings-btn" title="API-Key & Modell-Einstellungen">
+            <span class="btn-icon">⚙️</span>
+            <div class="btn-info">
+              <span class="btn-name" data-i18n="btn_settings">Einstellungen</span>
+              <span class="btn-sub" id="apiKeyStatusText">Gemini API Key hinterlegen</span>
+            </div>
+          </button>
+        </div>
+      </aside>
+
+      <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+      <!-- MITTE: CHAT-PROTOKOLL -->
+      <main class="chat-main" id="chatMain">
+        <div class="chat-feed" id="chatFeed">
+          <!-- Nachrichten dynamisch eingefügt -->
+        </div>
+      </main>
+
+      <!-- RECHTS: LYRA COMPANION BÜHNE -->
+      <aside class="companion-pane" id="companionPane">
+        <div class="companion-stage" id="companionStage">
+          <canvas id="companionCanvas" width="1376" height="768"></canvas>
+          <video id="companionVideo" src="/assets/lyra_live_video.mp4" playsinline preload="auto"></video>
+
+          <!-- PROAKTIVER TASK-ALERT BANNER (Unten am Bild von Lyra, nie über ihrem Gesicht!) -->
+          <div class="task-alert-banner" id="taskAlertBanner" style="display: none;">
+            <div class="alert-icon" id="taskAlertIcon">⚡</div>
+            <div class="alert-content">
+              <div class="alert-headline" id="taskAlertTitle">Erinnerung fällig!</div>
+              <div class="alert-subtitle" id="taskAlertSubtitle">Zeit für deine Aufgabe</div>
+            </div>
+            <div class="alert-actions">
+              <button id="taskAlertDoneBtn" class="alert-btn primary" title="Erledigt & Zurück zum vorherigen Chat">
+                <span class="btn-icon">✅</span>
+                <span class="btn-label" id="taskAlertDoneLabel" data-i18n="task_alert_done">Erledigt & Zurück</span>
+              </button>
+              <button id="taskAlertSnoozeBtn" class="alert-btn secondary" title="In 5 Minuten noch einmal erinnern">
+                <span>⏱️ +5 Min</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+
+    <!-- ========================================================
+         3. GLOBALE FOOTER-ZEILE (Immer unten)
+         ======================================================== -->
+    <footer class="app-footer">
+      <!-- IMMER UNTEN LINKS: Hamburger-Menü -->
+      <button id="toggleSidebarBtn" class="footer-menu-btn" title="Seitenleiste ein-/ausblenden" aria-label="Menü">
+        ☰
+      </button>
+
+      <!-- Eingabefeld mit Reinschnacken & Senden -->
+      <div class="input-card">
+        <textarea 
+          id="userInput" 
+          placeholder="Schreib oder sprich mit deinem Companion..." 
+          rows="1"
+          autocomplete="off"
+        ></textarea>
+        <button id="micBtn" class="input-btn mic-btn" title="Reinschnacken (Spracheingabe)" aria-label="Mikrofon">
+          🎙️
+        </button>
+        <button id="sendBtn" class="input-btn send-btn" title="Senden" aria-label="Senden">
+          ➤
+        </button>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Speech Status Toast -->
+  <div class="speech-status-toast" id="speechStatusToast">
+    <span class="toast-dot"></span>
+    <span id="speechStatusText">🎙️ Höre zu... sprich jetzt!</span>
+  </div>
+
+  <!-- Modal 1: Neue Companion-Aufgabe -->
+  <div class="modal-overlay" id="taskModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 data-i18n="modal_new_task_title">⏱️ Neue Companion-Aufgabe</h3>
+        <button id="closeTaskModalBtn" class="close-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="taskTitleInput" data-i18n="label_task_title">Woran soll Lyra dich erinnern?</label>
+          <input 
+            type="text" 
+            id="taskTitleInput" 
+            placeholder="z.B. Ofen ausstellen, Paket prüfen, Pause machen"
+            autocomplete="off"
+          >
+        </div>
+        <div class="form-group">
+          <label data-i18n="label_task_timer">Dauer / Countdown:</label>
+          <div class="task-preset-row">
+            <button class="preset-btn" data-min="5">5 Min</button>
+            <button class="preset-btn active" data-min="10">10 Min</button>
+            <button class="preset-btn" data-min="15">15 Min</button>
+            <button class="preset-btn" data-min="30">30 Min</button>
+            <button class="preset-btn" data-min="60">1 Std</button>
+          </div>
+          <input type="number" id="taskCustomMinutes" value="10" min="1" max="1440" style="margin-top:8px;" placeholder="Minuten">
+        </div>
+        <div class="form-group">
+          <label for="taskContextSelect" data-i18n="label_task_persona">Passendes Outfit für Lyra:</label>
+          <select id="taskContextSelect">
+            <option value="persona_chef">🍳 Küche & Kochen</option>
+            <option value="persona_mechanic">🔧 Kfz & Werkstatt</option>
+            <option value="persona_casual">🌅 Alltag & Schreibtisch</option>
+            <option value="persona_doctor">🩺 Gesundheit & Medizin</option>
+            <option value="persona_delivery">📦 Logistik & Pakete</option>
+            <option value="persona_developer">💻 Software & Coding</option>
+          </select>
+        </div>
+        <div class="form-actions">
+          <button id="saveTaskBtn" class="btn-primary" data-i18n="btn_start_task">Aufgabe starten ⏱️</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Einstellungen (API-Key, Model, Voice) -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 data-i18n="settings_title">⚙️ Einstellungen & KI-Modell</h3>
+        <button id="closeSettingsModalBtn" class="close-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="languageSelect" data-i18n="label_language">🌍 Sprache / Language (TTS, STT & Demo):</label>
+          <select id="languageSelect">
+            <option value="de" selected>🇩🇪 Deutsch (Standard)</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="es">🇪🇸 Español</option>
+            <option value="fr">🇫🇷 Français</option>
+          </select>
+        </div>
+
+        <div class="form-group-checkbox">
+          <label class="checkbox-label" for="showDemoChatsToggle">
+            <input type="checkbox" id="showDemoChatsToggle" checked>
+            <span data-i18n="label_demo_chats">💬 Demo-Themen in Seitenleiste anzeigen (23 Szenarien)</span>
+          </label>
+          <small class="field-hint">Haken abwählen für eine leere, saubere Chat-Oberfläche für eigene Unterhaltungen.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="apiKeyInput" data-i18n="label_api_key">Google Gemini API-Key (Optional für unbegrenzte freie KI-Antworten):</label>
+          <div class="api-key-input-row">
+            <div class="api-key-input-wrapper">
+              <input 
+                type="password" 
+                id="apiKeyInput" 
+                placeholder="AIzaSy... oder AQ.Ab..."
+                autocomplete="off"
+              >
+              <button type="button" id="toggleApiKeyVisibilityBtn" class="api-key-mini-btn" title="Key anzeigen / verbergen">👁️</button>
+            </div>
+            <button type="button" id="testApiKeyBtn" class="api-key-test-btn" data-i18n="btn_test_key">⚡ Key testen</button>
+          </div>
+          <div id="apiKeyTestResult" class="api-key-test-feedback"></div>
+          <small class="field-hint">Wird sicher in deinem lokalen Browser (localStorage) gespeichert.</small>
+        </div>
+
+        <div class="api-key-help-box">
+          <div class="help-title">💡 Wie bekomme ich den kostenlosen Gemini API Key?</div>
+          <p>Mit deinem normalen Google-Konto kannst du dir in 30 Sekunden einen kostenlosen Key auf Google AI Studio erstellen (Free Tier: 15 Anfragen/Minute, komplett gratis):</p>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="ai-studio-link-btn">
+            🔑 Kostenlosen Key auf aistudio.google.com erstellen ↗
+          </a>
+          <small class="field-hint" style="margin-top:6px; display:block;">Tipp: Auch ohne Key beantwortet Lyra offline alle Themen (Kochen, Kfz, Recht, Code etc.) mit voller Stimme und Garderobe!</small>
+        </div>
+        <div class="form-group">
+          <label for="modelSelect">KI-Modell:</label>
+          <select id="modelSelect">
+            <option value="gemini-3.5-flash" selected>Gemini 3.5 Flash (Empfohlen - Ultraschnell & Intelligent)</option>
+            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite (Blitzschnell)</option>
+            <option value="gemini-flash-latest">Gemini Flash Latest (Aktuellste Version)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="voiceSelect">Stimme (Google Cloud Voice):</label>
+          <select id="voiceSelect"></select>
+        </div>
+        <div class="form-actions">
+          <button id="saveSettingsBtn" class="btn-primary" data-i18n="btn_save_settings">Speichern & Übernehmen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/companion.js?v=4.3.0"></script>
+</body>
+</html>

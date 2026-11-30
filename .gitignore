@@ -1,0 +1,16 @@
+# Environment & secrets
+config.json
+.env
+
+# Logs
+logs/
+*.log
+*.jsonl
+
+# SSL keys (local dev only)
+cert.pem
+key.pem
+
+# OS / Editor artifacts
+.DS_Store
+Thumbs.db
