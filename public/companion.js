@@ -3288,35 +3288,64 @@ class CompanionEngine {
 
   setupSpeech() {
     this.useCloudVoice = true;
+    this.chosenCloudVoice = 'auto';
     const voiceSelect = document.getElementById('voiceSelect');
     if (!voiceSelect) return;
 
-    const cloudLabel = (this.i18nData && this.i18nData.opt_cloud_voice) || '🌟 Lyra (Google Cloud Voice - Natürlich)';
-    voiceSelect.innerHTML = `<option value="cloud_lyra">${cloudLabel}</option>`;
-    if (this.synth) {
-      const populate = () => {
-        const voices = this.synth.getVoices();
-        voiceSelect.innerHTML = `<option value="cloud_lyra">${cloudLabel}</option>`;
-        voices.forEach(v => {
-          const opt = document.createElement('option');
-          opt.value = v.name;
-          const isFemale = /(female|weiblich|anna|hedda|zira|samantha|monica|amelie|katja|victoria|helena|laura|karen|alice|susan|fiona|veena|tessa|yuna|mei|elena|clara)/i.test(v.name);
-          const isMale = /(male|männlich|david|stefan|george|yannick|daniel|markus|martin|alex|fred|thomas|jorge|juan|diego|reed|rishi|oliver)/i.test(v.name);
-          const genderBadge = isFemale ? '👩 Weiblich' : (isMale ? '👨 Männlich' : '🗣️ Stimme');
-          opt.textContent = `${genderBadge}: ${v.name} (${v.lang})`;
-          voiceSelect.appendChild(opt);
-        });
-      };
-      populate();
-      if (this.synth && this.synth.onvoiceschanged !== undefined) {
-        this.synth.onvoiceschanged = populate;
+    const renderVoiceOptions = () => {
+      const currentVal = voiceSelect.value || 'auto';
+      let autoText = '✨ Automatisch passend zum Companion (Empfohlen)';
+      if (this.currentCompanionId === 'the_boss') {
+        autoText = '✨ The Boss (Charon - Tief & Souverän)';
+      } else if (this.currentCompanionId === 'the_queen') {
+        autoText = '✨ The Queen (Kore - Soul & Warm)';
+      } else {
+        autoText = '✨ Lyra (Aoede - Natürlich & Warm)';
       }
+
+      let html = `
+        <optgroup label="🌟 Google Neural Stimmen (Studio-Qualität für Handy & Desktop)">
+          <option value="auto">${autoText}</option>
+          <option value="Charon">🕶️ The Boss: Charon (Tief, ruhig & souverän)</option>
+          <option value="Fenrir">🕶️ The Boss: Fenrir (Rau & markant)</option>
+          <option value="Aoede">🌟 Lyra: Aoede (Natürlich, warm & klar)</option>
+          <option value="Kore">👑 The Queen: Kore (Soul & ausdrucksstark)</option>
+          <option value="Puck">⚡ Puck (Dynamisch & frisch)</option>
+        </optgroup>
+      `;
+
+      if (this.synth) {
+        const voices = this.synth.getVoices();
+        if (voices && voices.length > 0) {
+          html += `<optgroup label="🌐 Lokale Browser-Stimmen (System)">`;
+          voices.forEach(v => {
+            const isFemale = /(female|weiblich|anna|hedda|zira|samantha|monica|amelie|katja|victoria|helena|laura|karen|alice|susan|fiona|veena|tessa|yuna|mei|elena|clara)/i.test(v.name);
+            const isMale = /(male|männlich|david|stefan|george|yannick|daniel|markus|martin|alex|fred|thomas|jorge|juan|diego|reed|rishi|oliver)/i.test(v.name);
+            const genderBadge = isFemale ? '👩 Weiblich' : (isMale ? '👨 Männlich' : '🗣️ Stimme');
+            html += `<option value="native:${v.name}">${genderBadge}: ${v.name} (${v.lang})</option>`;
+          });
+          html += `</optgroup>`;
+        }
+      }
+
+      voiceSelect.innerHTML = html;
+      voiceSelect.value = currentVal;
+    };
+
+    renderVoiceOptions();
+    if (this.synth && this.synth.onvoiceschanged !== undefined) {
+      this.synth.onvoiceschanged = renderVoiceOptions;
     }
 
     voiceSelect.addEventListener('change', (e) => {
-      this.useCloudVoice = (e.target.value === 'cloud_lyra');
-      if (!this.useCloudVoice && this.synth) {
-        this.voice = this.synth.getVoices().find(v => v.name === e.target.value) || null;
+      const val = e.target.value;
+      if (val.startsWith('native:')) {
+        this.useCloudVoice = false;
+        const vName = val.replace('native:', '');
+        this.voice = this.synth ? this.synth.getVoices().find(v => v.name === vName) || null : null;
+      } else {
+        this.useCloudVoice = true;
+        this.chosenCloudVoice = val;
       }
     });
   }
@@ -3479,7 +3508,10 @@ class CompanionEngine {
       if (this.audioCtx && this.audioCtx.state === 'suspended') {
         this.audioCtx.resume().catch(() => {});
       }
-      this.speechAudio.src = `/api/tts?text=${encodeURIComponent(sentence)}&lang=${encodeURIComponent(this.currentLanguage || 'de')}`;
+      const voiceParam = (this.chosenCloudVoice && this.chosenCloudVoice !== 'auto') ? this.chosenCloudVoice : '';
+      const compParam = this.currentCompanionId || 'lyra';
+      const keyParam = this.apiKey || '';
+      this.speechAudio.src = `/api/tts?text=${encodeURIComponent(sentence)}&lang=${encodeURIComponent(this.currentLanguage || 'de')}&companion=${encodeURIComponent(compParam)}&voice=${encodeURIComponent(voiceParam)}&apiKey=${encodeURIComponent(keyParam)}`;
       const playPromise = this.speechAudio.play();
       if (playPromise !== undefined) {
         playPromise.catch((err) => {
@@ -3764,14 +3796,14 @@ class CompanionEngine {
 
     const voiceSelect = document.getElementById('voiceSelect');
     if (voiceSelect) {
-      const firstOpt = voiceSelect.querySelector('option[value="cloud_lyra"]');
-      if (firstOpt) {
+      const autoOpt = voiceSelect.querySelector('option[value="auto"]');
+      if (autoOpt) {
         if (this.currentCompanionId === 'the_boss') {
-          firstOpt.textContent = '🕶️ The Boss (Google Cloud Voice - Direkt & Ruhig)';
+          autoOpt.textContent = '✨ Automatisch: The Boss (Charon - Tief & Souverän)';
         } else if (this.currentCompanionId === 'the_queen') {
-          firstOpt.textContent = '👑 The Queen (Google Cloud Voice - Warm & Soul)';
+          autoOpt.textContent = '✨ Automatisch: The Queen (Kore - Soul & Warm)';
         } else {
-          firstOpt.textContent = '🌟 Lyra (Google Cloud Voice - Natürlich)';
+          autoOpt.textContent = '✨ Automatisch: Lyra (Aoede - Natürlich & Warm)';
         }
       }
     }

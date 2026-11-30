@@ -181,6 +181,47 @@ const MIME_TYPES = {
   '.mp3': 'audio/mpeg'
 };
 
+function pcmToWav(pcmBuffer, sampleRate = 24000, channels = 1, bitsPerSample = 16) {
+  const byteRate = sampleRate * channels * (bitsPerSample / 8);
+  const blockAlign = channels * (bitsPerSample / 8);
+  const dataSize = pcmBuffer.length;
+  const header = Buffer.alloc(44);
+  header.write('RIFF', 0);
+  header.writeUInt32LE(36 + dataSize, 4);
+  header.write('WAVE', 8);
+  header.write('fmt ', 12);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(channels, 22);
+  header.writeUInt32LE(sampleRate, 24);
+  header.writeUInt32LE(byteRate, 28);
+  header.writeUInt16LE(blockAlign, 32);
+  header.writeUInt16LE(bitsPerSample, 34);
+  header.write('data', 36);
+  header.writeUInt32LE(dataSize, 40);
+  return Buffer.concat([header, pcmBuffer]);
+}
+
+function fallbackGoogleTranslate(text, lang, res) {
+  const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${encodeURIComponent(lang)}&client=tw-ob&q=${encodeURIComponent(text)}`;
+  https.get(ttsUrl, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+    }
+  }, (ttsRes) => {
+    res.writeHead(ttsRes.statusCode, {
+      'Content-Type': 'audio/mpeg',
+      'Cache-Control': 'public, max-age=86400',
+      'Access-Control-Allow-Origin': '*'
+    });
+    ttsRes.pipe(res);
+  }).on('error', (err) => {
+    console.error('TTS Proxy Error:', err.message);
+    res.writeHead(502, { 'Content-Type': 'text/plain' });
+    res.end('TTS Proxy Error');
+  });
+}
+
 const requestHandler = (req, res) => {
   // TTS Audio Endpoint: Provides natural cloud voice on all browsers & Linux without speech-dispatcher
   if (req.url.startsWith('/api/tts')) {
@@ -196,24 +237,81 @@ const requestHandler = (req, res) => {
       // Truncate cleanly to prevent oversized queries
       const cleanText = text.slice(0, 300);
       const lang = urlObj.searchParams.get('lang') || 'de';
-      const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${encodeURIComponent(lang)}&client=tw-ob&q=${encodeURIComponent(cleanText)}`;
+      const companion = urlObj.searchParams.get('companion') || 'lyra';
+      const requestedVoice = urlObj.searchParams.get('voice');
+      const clientApiKey = urlObj.searchParams.get('apiKey');
+      const apiKey = clientApiKey || serverConfig.apiKey || process.env.GEMINI_API_KEY;
 
-      https.get(ttsUrl, {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-        }
-      }, (ttsRes) => {
-        res.writeHead(ttsRes.statusCode, {
-          'Content-Type': 'audio/mpeg',
-          'Cache-Control': 'public, max-age=86400',
-          'Access-Control-Allow-Origin': '*'
+      // Select default voice for companion if not explicitly specified
+      let voiceName = requestedVoice;
+      if (!voiceName || voiceName === 'default' || voiceName === 'cloud_lyra') {
+        if (companion === 'the_boss') voiceName = 'Charon';
+        else if (companion === 'the_queen') voiceName = 'Kore';
+        else voiceName = 'Aoede';
+      }
+
+      // If API key is available, use Gemini Native Neural TTS (Studio Quality!)
+      if (apiKey) {
+        const postData = JSON.stringify({
+          contents: [{ parts: [{ text: cleanText }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: {
+                  voiceName: voiceName
+                }
+              }
+            }
+          }
         });
-        ttsRes.pipe(res);
-      }).on('error', (err) => {
-        console.error('TTS Proxy Error:', err.message);
-        res.writeHead(502, { 'Content-Type': 'text/plain' });
-        res.end('TTS Proxy Error');
-      });
+
+        const ttsReq = https.request(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent?key=${apiKey}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Content-Length': Buffer.byteLength(postData)
+          }
+        }, (ttsRes) => {
+          let body = '';
+          ttsRes.on('data', d => body += d);
+          ttsRes.on('end', () => {
+            if (ttsRes.statusCode === 200) {
+              try {
+                const data = JSON.parse(body);
+                const inline = data.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+                if (inline && inline.data) {
+                  const rawBuf = Buffer.from(inline.data, 'base64');
+                  const wav = (rawBuf.subarray(0, 4).toString() === 'RIFF') ? rawBuf : pcmToWav(rawBuf, 24000, 1, 16);
+                  res.writeHead(200, {
+                    'Content-Type': 'audio/wav',
+                    'Content-Length': wav.length,
+                    'Cache-Control': 'public, max-age=86400',
+                    'Access-Control-Allow-Origin': '*'
+                  });
+                  res.end(wav);
+                  return;
+                }
+              } catch (e) {
+                console.error('Error parsing Gemini TTS response:', e);
+              }
+            }
+            // Fallback if Gemini TTS payload failed
+            fallbackGoogleTranslate(cleanText, lang, res);
+          });
+        });
+
+        ttsReq.on('error', (err) => {
+          console.error('Gemini TTS Request Error:', err.message);
+          fallbackGoogleTranslate(cleanText, lang, res);
+        });
+        ttsReq.write(postData);
+        ttsReq.end();
+        return;
+      }
+
+      // Fallback to Google Translate TTS
+      fallbackGoogleTranslate(cleanText, lang, res);
       return;
     } catch (e) {
       res.writeHead(500, { 'Content-Type': 'text/plain' });
