@@ -730,8 +730,36 @@ html, body {
   box-shadow: 0 0 10px rgba(136, 192, 208, 0.4);
   transform: translateY(-1px);
 }
-.msg-persona-badge:active {
-  transform: translateY(0);
+.msg-companion-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+.msg-companion-tag.comp-lyra {
+  background: rgba(136, 192, 208, 0.15);
+  border: 1px solid rgba(136, 192, 208, 0.35);
+  color: #88c0d0;
+}
+.msg-companion-tag.comp-queen {
+  background: rgba(234, 179, 8, 0.15);
+  border: 1px solid rgba(234, 179, 8, 0.4);
+  color: #facc15;
+}
+.msg-companion-tag.comp-boss {
+  background: rgba(148, 163, 184, 0.18);
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  color: #cbd5e1;
+}
+.msg-companion-tag:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.2);
 }
 
 .user-msg-persona-tag {

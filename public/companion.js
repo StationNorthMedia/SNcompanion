@@ -1899,6 +1899,16 @@ class CompanionEngine {
     };
   }
 
+  getCompanionMeta(companionId) {
+    if (companionId === 'the_boss') {
+      return { id: 'the_boss', name: 'The Boss', icon: '🕶️', badgeClass: 'comp-boss' };
+    }
+    if (companionId === 'the_queen') {
+      return { id: 'the_queen', name: 'The Queen', icon: '👑', badgeClass: 'comp-queen' };
+    }
+    return { id: 'lyra', name: 'Lyra', icon: '👱‍♀️', badgeClass: 'comp-lyra' };
+  }
+
   initDefaultSessions() {
     this.sessions = [];
     const greeting = this.getCompanionGreeting();
@@ -1916,6 +1926,7 @@ class CompanionEngine {
           text: greeting.text,
           spoken: greeting.spoken,
           sceneKey: greeting.sceneKey,
+          companionId: this.currentCompanionId,
           time: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
         }
       ]
@@ -1931,6 +1942,7 @@ class CompanionEngine {
       this.sessions.push({
         id: 'session_' + k,
         sceneKey: k,
+        companionId: 'lyra',
         isDemo: true,
         title: `${icon} ${sc.title}`,
         createdAt: new Date().toISOString(),
@@ -1939,6 +1951,7 @@ class CompanionEngine {
             role: 'user',
             text: sc.question,
             sceneKey: k,
+            companionId: 'lyra',
             time: '10:00'
           },
           {
@@ -1946,6 +1959,7 @@ class CompanionEngine {
             text: sc.reply,
             spoken: sc.spoken,
             sceneKey: k,
+            companionId: 'lyra',
             time: '10:01'
           }
         ]
@@ -1977,6 +1991,7 @@ class CompanionEngine {
           text: greeting.text,
           spoken: greeting.spoken,
           sceneKey: greeting.sceneKey,
+          companionId: this.currentCompanionId,
           time: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
         }
       ]
@@ -2009,11 +2024,13 @@ class CompanionEngine {
           {
             role: 'user',
             text: scenario.question,
+            companionId: 'lyra',
             time: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
           },
           {
             role: 'model',
             text: scenario.reply,
+            companionId: 'lyra',
             time: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
           }
         ]
@@ -2193,7 +2210,7 @@ class CompanionEngine {
         sceneKey = (msg.role === 'model' && i === 0) ? 'persona_casual' : (this.detectSceneFromText(msg.text) || current.sceneKey || 'persona_casual');
       }
 
-      this.appendMessageToDOM(msg.role, msg.text, msg.time, sceneKey, replyToSpeak);
+      this.appendMessageToDOM(msg.role, msg.text, msg.time, sceneKey, replyToSpeak, msg.companionId);
     }
 
     chatFeed.scrollTop = chatFeed.scrollHeight;
@@ -2211,17 +2228,22 @@ class CompanionEngine {
     return `${icon} ${badgeText}`;
   }
 
-  appendMessageToDOM(role, text, timeStr, sceneKey, spokenText) {
+  appendMessageToDOM(role, text, timeStr, sceneKey, spokenText, companionId = this.currentCompanionId) {
     const chatFeed = document.getElementById('chatFeed');
     if (!chatFeed) return;
 
+    const compMeta = this.getCompanionMeta(companionId || this.currentCompanionId);
+    const compPkg = (this.packages && this.packages[compMeta.id]) ? this.packages[compMeta.id] : this.companionPackage;
+    const scenesPool = (compPkg && compPkg.scenes) ? compPkg.scenes : this.scenes;
+
     const isSpecialist = sceneKey && sceneKey !== 'persona_casual';
-    const sceneData = isSpecialist ? this.scenes[sceneKey] : null;
+    const sceneData = isSpecialist ? (scenesPool[sceneKey] || this.scenes[sceneKey]) : null;
 
     if (role === 'user') {
       const msg = document.createElement('div');
       msg.className = 'chat-message user-message clickable-replay';
       if (sceneKey) msg.dataset.sceneKey = sceneKey;
+      msg.dataset.companionId = compMeta.id;
       const userAuthor = this.t('author_user', 'ui') || 'Du';
       const personaPill = sceneData ? `<span class="user-msg-persona-tag" title="Zu dieser Persona (${sceneData.title}) wechseln">${this.getPersonaBadgeLabel(sceneData)}</span>` : '';
       msg.innerHTML = `
@@ -2233,6 +2255,10 @@ class CompanionEngine {
       msg.addEventListener('click', () => {
         const sel = window.getSelection();
         if (sel && sel.toString().length > 0) return;
+        const targetComp = msg.dataset.companionId;
+        if (targetComp && targetComp !== this.currentCompanionId && this.packages && this.packages[targetComp]) {
+          this.setCompanion(targetComp);
+        }
         const targetScene = msg.dataset.sceneKey || sceneKey || 'persona_casual';
         if (targetScene && this.scenes[targetScene]) {
           this.switchScene(targetScene, null);
@@ -2251,16 +2277,16 @@ class CompanionEngine {
       const msg = document.createElement('div');
       msg.className = 'chat-message ai-message clickable-replay';
       if (sceneKey) msg.dataset.sceneKey = sceneKey;
+      msg.dataset.companionId = compMeta.id;
       const aiTag = this.t('tag_ai', 'ui') || 'KI-Antwort';
       const speakAgainTitle = this.t('speak_again', 'ui') || 'Nochmal vorlesen';
       const personaBadgeHtml = sceneData ? `<span class="msg-persona-badge" title="Zu dieser Persona (${sceneData.title}) wechseln">${this.getPersonaBadgeLabel(sceneData)}</span>` : '';
-
-      const companionAuthor = (this.companionPackage && this.companionPackage.name) ? `${this.companionPackage.name} (Visual Companion)` : 'Lyra (Visual Companion)';
+      const compBadgeHtml = `<span class="msg-companion-tag ${compMeta.badgeClass}" title="Zu ${compMeta.name} wechseln & vorlesen">${compMeta.icon} ${compMeta.name}</span>`;
 
       msg.innerHTML = `
         <div class="msg-header">
           <div class="msg-author-group">
-            <span class="msg-author">${companionAuthor}</span>
+            ${compBadgeHtml}
             ${personaBadgeHtml}
             <span class="msg-tag">${aiTag}</span>
           </div>
@@ -2271,11 +2297,31 @@ class CompanionEngine {
         <div class="msg-body">${this.formatMarkdown(text)}</div>
       `;
 
-      // 1. Klick auf den Persona-Badge: Outfit und Szene sofort anziehen
+      // 1. Klick auf den Begleiter-Badge: Sofort zu diesem Begleiter wechseln
+      const compBadgeEl = msg.querySelector('.msg-companion-tag');
+      if (compBadgeEl) {
+        compBadgeEl.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const targetComp = msg.dataset.companionId || compMeta.id;
+          if (targetComp && targetComp !== this.currentCompanionId && this.packages && this.packages[targetComp]) {
+            this.setCompanion(targetComp);
+          }
+          const targetScene = msg.dataset.sceneKey || sceneKey;
+          if (targetScene && this.scenes[targetScene]) {
+            this.switchScene(targetScene, null);
+          }
+        });
+      }
+
+      // 2. Klick auf den Persona-Badge: Outfit und Szene sofort anziehen
       const badgeEl = msg.querySelector('.msg-persona-badge');
       if (badgeEl) {
         badgeEl.addEventListener('click', (e) => {
           e.stopPropagation();
+          const targetComp = msg.dataset.companionId || compMeta.id;
+          if (targetComp && targetComp !== this.currentCompanionId && this.packages && this.packages[targetComp]) {
+            this.setCompanion(targetComp);
+          }
           const targetScene = msg.dataset.sceneKey || sceneKey;
           if (targetScene && this.scenes[targetScene]) {
             this.switchScene(targetScene, null);
@@ -2285,9 +2331,12 @@ class CompanionEngine {
         });
       }
 
-      // 2. Klick auf Audio-Button 🔊: Zur Persona wechseln UND laut vorlesen!
-      msg.querySelector('.speak-again-btn').addEventListener('click', (e) => {
-        e.stopPropagation();
+      // 3. Replay-Aktion: Zu Begleiter & Persona wechseln UND laut vorlesen!
+      const replayAction = () => {
+        const targetComp = msg.dataset.companionId || compMeta.id;
+        if (targetComp && targetComp !== this.currentCompanionId && this.packages && this.packages[targetComp]) {
+          this.setCompanion(targetComp);
+        }
         const targetScene = msg.dataset.sceneKey || sceneKey;
         if (targetScene && this.scenes[targetScene]) {
           this.switchScene(targetScene, null);
@@ -2295,21 +2344,19 @@ class CompanionEngine {
           if (cur) cur.sceneKey = targetScene;
         }
         this.speak(spokenText || text);
+      };
+
+      msg.querySelector('.speak-again-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        replayAction();
       });
 
-      // 3. Klick auf Antwortkarte: Zur Persona wechseln & Antwort vorlesen
+      // 4. Klick auf Antwortkarte: Replay auslösen
       msg.addEventListener('click', (e) => {
         const sel = window.getSelection();
         if (sel && sel.toString().length > 0) return;
-        if (e.target.tagName === 'A' || e.target.tagName === 'BUTTON' || e.target.closest('button')) return;
-
-        const targetScene = msg.dataset.sceneKey || sceneKey;
-        if (targetScene && this.scenes[targetScene]) {
-          this.switchScene(targetScene, null);
-          const cur = this.sessions.find(s => s.id === this.currentSessionId);
-          if (cur) cur.sceneKey = targetScene;
-        }
-        this.speak(spokenText || text);
+        if (e.target.tagName === 'A' || e.target.tagName === 'BUTTON' || e.target.closest('button') || e.target.closest('.msg-companion-tag') || e.target.closest('.msg-persona-badge')) return;
+        replayAction();
       });
 
       chatFeed.appendChild(msg);
@@ -2514,8 +2561,10 @@ class CompanionEngine {
         if (taskModal) taskModal.classList.remove('open');
 
         // Bestätigung im Chat und per Audio
+        const compPkg = (this.packages && this.packages[this.currentCompanionId]) ? this.packages[this.currentCompanionId] : this.companionPackage;
+        const compName = (compPkg && compPkg.name) ? compPkg.name : 'Dein Begleiter';
         const confirmSpoken = `Alles klar! Ich stelle den Timer auf ${minutes} Minuten für ${title}. Ich gebe dir rechtzeitig Bescheid!`;
-        this.appendMessageToDOM('model', `⏱️ **Aufgabe gestartet:** "${this.escapeHtml(title)}" (${minutes} Min.)\nLyra gibt dir Bescheid, sobald die Zeit um ist!`);
+        this.appendMessageToDOM('model', `⏱️ **Aufgabe gestartet:** "${this.escapeHtml(title)}" (${minutes} Min.)\n${compName} gibt dir Bescheid, sobald die Zeit um ist!`, null, null, null, this.currentCompanionId);
         this.speak(confirmSpoken);
       });
     }
@@ -2544,13 +2593,14 @@ class CompanionEngine {
 
         const taskTitle = task ? task.title : 'Aufgabe';
         const doneNote = `✅ **Aufgabe erledigt:** "${taskTitle}". Wir sind zurück im Chat!`;
-        this.appendMessageToDOM('model', doneNote);
+        this.appendMessageToDOM('model', doneNote, null, null, null, this.currentCompanionId);
 
         const cur = this.sessions.find(s => s.id === this.currentSessionId);
         if (cur) {
           cur.messages.push({
             role: 'model',
             text: doneNote,
+            companionId: this.currentCompanionId,
             time: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
           });
           this.saveSessions();
@@ -2857,6 +2907,7 @@ class CompanionEngine {
       userMsgObj = {
         role: 'user',
         text: text,
+        companionId: this.currentCompanionId,
         time: timeStr
       };
       current.messages.push(userMsgObj);
@@ -2869,7 +2920,7 @@ class CompanionEngine {
       this.saveSessions();
     }
 
-    const userDomEl = this.appendMessageToDOM('user', text, timeStr);
+    const userDomEl = this.appendMessageToDOM('user', text, timeStr, null, null, this.currentCompanionId);
     this.logEvent('user', 'send_message', { text, sessionId: this.currentSessionId });
 
     // 1. Prüfen auf proaktiven Task-Befehl (z. B. "Erinnere mich in 10 Min an den Ofen")
@@ -2905,12 +2956,13 @@ class CompanionEngine {
           text: replyText,
           spoken: spokenText,
           sceneKey: taskInfo.sceneKey,
+          companionId: this.currentCompanionId,
           time: taskTime
         });
         this.saveSessions();
       }
 
-      this.appendMessageToDOM('model', replyText, taskTime, taskInfo.sceneKey, spokenText);
+      this.appendMessageToDOM('model', replyText, taskTime, taskInfo.sceneKey, spokenText, this.currentCompanionId);
       this.speak(spokenText);
       return;
     }
@@ -2961,6 +3013,7 @@ class CompanionEngine {
           text: reply,
           spoken: spokenText,
           sceneKey: targetScene,
+          companionId: this.currentCompanionId,
           time: replyTime
         });
 
@@ -2979,7 +3032,7 @@ class CompanionEngine {
         if (chatTitleEl) chatTitleEl.textContent = current.title;
       }
 
-      this.appendMessageToDOM('model', reply, replyTime, targetScene, spokenText);
+      this.appendMessageToDOM('model', reply, replyTime, targetScene, spokenText, this.currentCompanionId);
 
       // Passende Garderobe auswählen
       this.switchScene(targetScene, null);
@@ -2991,7 +3044,7 @@ class CompanionEngine {
       console.error('Chat API Error:', err);
       const fallbackReply = 'Entschuldigung, es gab ein Verbindungsproblem zum Server.';
       const errTime = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-      this.appendMessageToDOM('model', fallbackReply, errTime, 'persona_casual', fallbackReply);
+      this.appendMessageToDOM('model', fallbackReply, errTime, 'persona_casual', fallbackReply, this.currentCompanionId);
       this.speak(fallbackReply);
     }
   }
@@ -3634,6 +3687,7 @@ class CompanionEngine {
       current.messages[0].text = greeting.text;
       current.messages[0].spoken = greeting.spoken;
       current.messages[0].sceneKey = greeting.sceneKey;
+      current.messages[0].companionId = companionId;
       current.sceneKey = greeting.sceneKey;
       current.companionId = companionId;
       this.saveSessions();
