@@ -297,6 +297,10 @@ function getLocalScenarioResponse(prompt) {
           res.end(JSON.stringify({ valid: false, message: 'Netzwerkfehler beim Kontaktieren von Google: ' + err.message }));
         });
 
+        apiReq.setTimeout(8000, () => {
+          apiReq.destroy(new Error('Google API Timeout nach 8 Sekunden'));
+        });
+
         apiReq.write(pingPayload);
         apiReq.end();
       } catch (err) {

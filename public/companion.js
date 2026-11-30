@@ -2365,11 +2365,15 @@ class CompanionEngine {
       if (testApiKeyBtn) testApiKeyBtn.disabled = true;
 
       try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 9000);
         const res = await fetch('/api/verify_key', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ apiKey: key, model: chosenModel })
+          body: JSON.stringify({ apiKey: key, model: chosenModel }),
+          signal: controller.signal
         });
+        clearTimeout(timeoutId);
         const data = await res.json();
         if (data.valid) {
           this.apiKey = key;
