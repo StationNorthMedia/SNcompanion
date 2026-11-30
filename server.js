@@ -17,12 +17,90 @@ const LOG_FILE_HUMAN = path.join(LOGS_DIR, 'companion.log');
 const LOG_FILE_JSONL = path.join(LOGS_DIR, 'events.jsonl');
 
 const CONFIG_FILE = path.join(__dirname, 'config.json');
-let serverConfig = { apiKey: '', model: 'gemini-3.5-flash' };
+let serverConfig = { apiKey: '', model: 'gemini-3.5-flash-lite' };
 try {
   if (fs.existsSync(CONFIG_FILE)) {
     serverConfig = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8'));
   }
 } catch (e) {}
+
+// Station North Master Lexicon (Lore, Chronicles, Quotes & 4,400+ Artists)
+const LEXICON_FILE = path.join(__dirname, 'data/station_north_lexicon.json');
+let stationNorthLexicon = null;
+try {
+  if (fs.existsSync(LEXICON_FILE)) {
+    stationNorthLexicon = JSON.parse(fs.readFileSync(LEXICON_FILE, 'utf8'));
+    console.log(`[STATION_NORTH] Master Lexicon loaded: ${stationNorthLexicon.metadata?.artistsCount || 0} artists, ${stationNorthLexicon.lore?.chapters?.length || 0} chapters, ${stationNorthLexicon.lore?.quotes?.length || 0} quotes.`);
+  }
+} catch (e) {
+  console.warn('[STATION_NORTH] Warning: Lexicon could not be loaded:', e.message);
+}
+
+function findStationNorthMatch(queryText) {
+  if (!stationNorthLexicon || !queryText) return null;
+  const q = queryText.toLowerCase().trim();
+
+  // 1. Check for Quotes
+  if (q.includes('zitat') || q.includes('spruch') || q.includes('quote') || q.includes('on-air') || q.includes('on air')) {
+    const quotes = stationNorthLexicon.lore?.quotes || [];
+    if (quotes.length > 0) {
+      const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+      return {
+        type: 'quote',
+        title: 'The Queen on Air',
+        data: randomQuote,
+        text: `„${randomQuote.text}“\n\n— The Queen (Faith) live on Station North 🎧`,
+        spoken: `The Queen live on Air: ${randomQuote.text}`
+      };
+    }
+  }
+
+  // 2. Check for Chapters
+  const chapters = stationNorthLexicon.lore?.chapters || [];
+  for (const ch of chapters) {
+    const chTitleLow = ch.title.toLowerCase();
+    if (q.includes(`kapitel ${ch.chapterIndex}`) || q.includes(`chapter ${ch.chapterIndex}`) || (chTitleLow.length > 5 && q.includes(chTitleLow))) {
+      return {
+        type: 'chapter',
+        title: `Chapter ${ch.chapterIndex}: ${ch.title}`,
+        data: ch,
+        text: `📖 **The Manjaro Lounge Chronicles – Chapter ${ch.chapterIndex}: ${ch.title}**\n\n${ch.content.slice(0, 900)}...`,
+        spoken: `Manjaro Lounge Chronicles, Kapitel ${ch.chapterIndex}: ${ch.title}. ${ch.content.slice(0, 200)}`
+      };
+    }
+  }
+
+  // 3. Check for Artists (R&B/Soul & Hip-Hop)
+  const artists = stationNorthLexicon.artists || {};
+  for (const [key, artist] of Object.entries(artists)) {
+    if (key.length >= 3 && (q.includes(key) || (artist.name && q.includes(artist.name.toLowerCase())))) {
+      let albumText = '';
+      if (artist.albums && artist.albums.length > 0) {
+        albumText = '\n\n📀 **Meilenstein-Alben in den Racks von The Bricks:**\n' +
+          artist.albums.slice(0, 5).map(a => `• **${a.title}** (${a.year || 'Klassiker'})${a.tracks && a.tracks.length > 0 ? ': *' + a.tracks.slice(0, 4).join(', ') + '*' : ''}`).join('\n');
+      }
+      return {
+        type: 'artist',
+        title: artist.name,
+        data: artist,
+        text: `🎧 **Station North Music File: ${artist.name} (${artist.genre})**\n\n${artist.bio || 'Legendäre Musik-Ikone auf der Station North Playlist.'}${albumText}`,
+        spoken: `Station North Musik-Akte zu ${artist.name}. ${artist.bio ? artist.bio.slice(0, 200) : ''}`
+      };
+    }
+  }
+
+  // 4. Check for General Lore (The Bricks, Audi B6, Queen, Boss, Manjaro Lounge)
+  if (q.includes('station north') || q.includes('manjaro') || q.includes('the bricks') || q.includes('audi b6') || (q.includes('b6') && q.includes('audi')) || q.includes('der boss') || q.includes('the boss') || q.includes('die queen') || q.includes('the queen') || q.includes('faith')) {
+    return {
+      type: 'lore',
+      title: 'Station North & Manjaro Lounge',
+      text: `Welcome to the Frequency! 🎧 Station North ist kein gewöhnliches Radio – es ist ein Lebensgefühl, geboren in den Backsteinmauern von „The Bricks“ in Baltimore:\n\n• **Der Sound:** Samtiger 90s/2000s R&B, Soul, staubige Vinyl-Samples und rollende 808-Tiefbässe für nächtliche Fahrten im grauen B6.\n• **Die Legende:** Erbaut vom Boss in den Server-Racks von *The Bricks* und von der Queen (Faith) mit ihrer samtig-rauchigen Stimme zum Leben erweckt.\n• **Das Leitmotiv:** *„The Boss built the grid, and the Queen is the signal.“*`,
+      spoken: 'Welcome to Station North! Du bist in der Manjaro Lounge gelandet: Samtiger R&B, tiefe 808-Bässe und die legendäre Frequenz der Queen und des Bosses.'
+    };
+  }
+
+  return null;
+}
 
 function logEvent(category, event, data = {}) {
   const ts = new Date().toISOString();
@@ -103,7 +181,12 @@ function getLocalScenarioResponse(prompt) {
   let spoken = '';
   let scene = 'persona_casual';
 
-  if (q.includes('koch') || q.includes('pfannkuchen') || q.includes('rezept') || q.includes('essen') || q.includes('backen')) {
+  const snMatch = findStationNorthMatch(q);
+  if (snMatch) {
+    scene = 'persona_dj';
+    reply = snMatch.text;
+    spoken = snMatch.spoken || snMatch.text.replace(/[*_#`]/g, '').slice(0, 250);
+  } else if (q.includes('koch') || q.includes('pfannkuchen') || q.includes('rezept') || q.includes('essen') || q.includes('backen')) {
     scene = 'persona_chef';
     reply = 'Küchen-Modus aktiviert: Für lockere Pfannkuchen verrührst du 200g Mehl, zwei frische Eier und 300ml Milch mit einer Prise Salz glatt. In der heißen Pfanne mit etwas Butter goldgelb ausbacken!';
   } else if (q.includes('zündkerze') || q.includes('kerze') || q.includes('zündung') || q.includes('auto') || q.includes('motor') || q.includes('werkstatt') || q.includes('p0300') || q.includes('bremse') || q.includes('öl') || q.includes('getriebe') || q.includes('auspuff') || q.includes('zündspule') || q.includes('audi') || q.includes('fsi') || q.includes('bmw') || q.includes('vw') || q.includes('volkswagen') || q.includes('mercedes') || q.includes('motoröl')) {
@@ -439,6 +522,41 @@ function getLocalScenarioResponse(prompt) {
     return;
   }
 
+  // Endpoint: GET /api/station_north/quote (Liefert ein zufälliges On-Air Zitat der Queen)
+  if (req.url === '/api/station_north/quote' && req.method === 'GET') {
+    const quotes = stationNorthLexicon?.lore?.quotes || [];
+    const quote = quotes.length > 0 ? quotes[Math.floor(Math.random() * quotes.length)] : { text: "Welcome to Station North.", mood: "radio-red" };
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+    res.end(JSON.stringify(quote));
+    return;
+  }
+
+  // Endpoint: GET /api/station_north/lore (Liefert Übersicht über Lore, Charaktere & Kapitel)
+  if (req.url === '/api/station_north/lore' && req.method === 'GET') {
+    const lore = stationNorthLexicon?.lore || {};
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+    res.end(JSON.stringify({
+      summary: lore.summary,
+      motto: lore.motto,
+      locations: lore.locations,
+      characters: lore.characters,
+      chapters: (lore.chapters || []).map(c => ({ chapterIndex: c.chapterIndex, title: c.title, synopsis: c.synopsis })),
+      quotesCount: (lore.quotes || []).length,
+      artistsCount: stationNorthLexicon?.metadata?.artistsCount || 0
+    }));
+    return;
+  }
+
+  // Endpoint: GET /api/station_north/search?q=... (Sucht Künstler oder Lore)
+  if (req.url.startsWith('/api/station_north/search') && req.method === 'GET') {
+    const parsedUrl = new URL(req.url, 'http://localhost');
+    const query = parsedUrl.searchParams.get('q') || '';
+    const match = findStationNorthMatch(query);
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+    res.end(JSON.stringify(match || { found: false, message: 'Kein Treffer im Station North Master-Lexikon' }));
+    return;
+  }
+
   // Real AI Chat Endpoint (Google Gemini API & Local Intelligence Engine)
   if (req.url === '/api/chat' && req.method === 'POST') {
     let body = '';
@@ -513,6 +631,12 @@ WICHTIG FÜR STATION NORTH & MUSIK:
 
 MERKE: Wenn die Frage nicht ganz eindeutig zu einem Spezialgebiet gehört, wähle IMMER [SCENE:persona_casual].`;
 
+          const snMatch = findStationNorthMatch(prompt);
+          let dynamicInstruction = systemInstruction;
+          if (snMatch) {
+            dynamicInstruction += `\n\n[AUTHENTISCHES HINTERGRUNDWISSEN AUS DEM STATION NORTH MASTER-LEXIKON:\nTyp: ${snMatch.type}\nTitel: ${snMatch.title}\nInhalt: ${snMatch.text.slice(0, 600)}\nVerwende diese Details sehr gerne in deiner Antwort, um Lyras tiefes Insider-Wissen über Station North, Manjaro Lounge und die Musik zu zeigen!]`;
+          }
+
           const contents = [];
           // Include recent history (up to last 6 messages)
           history.slice(-6).forEach(msg => {
@@ -544,7 +668,7 @@ MERKE: Wenn die Frage nicht ganz eindeutig zu einem Spezialgebiet gehört, wähl
 
             const currentPayload = JSON.stringify({
               systemInstruction: {
-                parts: [{ text: systemInstruction }]
+                parts: [{ text: dynamicInstruction }]
               },
               contents: contents,
               generationConfig: genConfig
