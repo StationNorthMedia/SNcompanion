@@ -1021,7 +1021,7 @@ function createQueenPackage() {
     voice: { gender: 'female', pitch: 0.95, rate: 1.0 },
     features: {
       eyes: {
-        src: '/personas/persona_sn_queen/blink.png',
+        src: '/companions/the_queen/blink.png?v=2',
         key: 'blink_queen',
         x: 615,
         y: 155,
@@ -1029,16 +1029,16 @@ function createQueenPackage() {
         h: 45
       },
       mouth: {
-        x: 648,
-        y: 225,
+        x: 646,
+        y: 210,
         w: 80,
-        h: 40,
+        h: 45,
         visemes: [
           null,
-          { key: 'viseme_queen_1', src: '/personas/persona_sn_queen/viseme_1.png' },
-          { key: 'viseme_queen_2', src: '/personas/persona_sn_queen/viseme_2.png' },
-          { key: 'viseme_queen_3', src: '/personas/persona_sn_queen/viseme_3.png' },
-          { key: 'viseme_queen_4', src: '/personas/persona_sn_queen/viseme_4.png' }
+          { key: 'viseme_queen_1', src: '/companions/the_queen/viseme_1.png?v=2' },
+          { key: 'viseme_queen_2', src: '/companions/the_queen/viseme_2.png?v=2' },
+          { key: 'viseme_queen_3', src: '/companions/the_queen/viseme_3.png?v=2' },
+          { key: 'viseme_queen_4', src: '/companions/the_queen/viseme_4.png?v=2' }
         ]
       }
     },
