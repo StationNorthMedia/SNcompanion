@@ -1,5 +1,25 @@
 {
   "master_style": "16-bit detailed pixel art, medium waist-up portrait, perfectly centered framing, facing camera directly, strict frontal eye-level view, 0 degree head tilt. Solid pure chroma key green background (#00FF00), completely flat and shadowless background. Character: young woman named Lyra, long wavy honey-blonde hair falling over shoulders, rectangular dark-blue framed glasses, neutral calm facial expression, closed resting mouth. Head height and position must strictly match: chin at Y=230, eye level at Y=155, head width 180px.",
+  "companions": {
+    "lyra": {
+      "name": "Lyra North",
+      "role": "Allround-Begleiterin & Assistentin",
+      "master_reference": "/home/plex/Dokumente/GEMINI2027/Lyra/Gemini_Generated_Image.jpeg",
+      "master_style": "16-bit detailed pixel art, medium waist-up portrait, perfectly centered framing, facing camera directly, strict frontal eye-level view, 0 degree head tilt. Solid pure chroma key green background (#00FF00), completely flat and shadowless background. Character: young woman named Lyra, long wavy honey-blonde hair falling over shoulders, rectangular dark-blue framed glasses, neutral calm facial expression, closed resting mouth. Head height and position must strictly match: chin at Y=230, eye level at Y=155, head width 180px."
+    },
+    "the_queen": {
+      "name": "The Queen (Faith)",
+      "role": "Voice & Soul of Station North, Curator",
+      "master_reference": "/home/plex/.gemini/antigravity/brain/abac157b-d75b-4191-9606-7bac872d2518/queen_greenscreen_1376x768.png",
+      "master_style": "16-bit detailed pixel art, medium waist-up portrait, perfectly centered framing, facing camera directly, strict frontal eye-level view, 0 degree head tilt. Solid pure chroma key green background (#00FF00), completely flat and shadowless background. Character: Black woman named Faith (The Queen), dark brown skin, elegant high updo hair bun on top of head, expressive dark eyes, calm confident expression, holding a vocal microphone. Head height and position strictly match: top of bun at Y=44, eye level at Y=165."
+    },
+    "the_boss": {
+      "name": "The Boss",
+      "role": "Systems Architect & Founder of Station North",
+      "master_reference": "/home/plex/.gemini/antigravity/brain/abac157b-d75b-4191-9606-7bac872d2518/boss_34_stage.png",
+      "master_style": "16-bit detailed pixel art, medium waist-up portrait, perfectly centered framing, facing camera directly, strict frontal eye-level view, 0 degree head tilt. Solid pure chroma key green background (#00FF00), completely flat and shadowless background. Character: middle-aged man with sharp facial features, slicked dark hair, five o'clock shadow stubble, intense calm gaze, dark open coat/jacket. Head height and position strictly match: top of head at Y=44, eye level at Y=155."
+    }
+  },
   "personas": [
     {
       "id": "persona_chef",
