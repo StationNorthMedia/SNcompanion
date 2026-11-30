@@ -2372,7 +2372,7 @@ class CompanionEngine {
           const cur = this.sessions.find(s => s.id === this.currentSessionId);
           if (cur) cur.sceneKey = targetScene;
         }
-        this.showSignalWaveOverlay('synthesize');
+        this.showSignalWaveOverlay('synthesize', spokenText || text);
         this.speak(spokenText || text);
       };
 
@@ -3026,7 +3026,7 @@ class CompanionEngine {
       if (ph) ph.remove();
 
       this.appendMessageToDOM('model', replyText, taskTime, taskInfo.sceneKey, spokenText, this.currentCompanionId);
-      this.showSignalWaveOverlay('synthesize');
+      this.showSignalWaveOverlay('synthesize', spokenText);
       this.speak(spokenText);
       return;
     }
@@ -3105,7 +3105,7 @@ class CompanionEngine {
       this.switchScene(targetScene, null);
 
       // Stimmwellen-Generierung signalisieren
-      this.showSignalWaveOverlay('synthesize');
+      this.showSignalWaveOverlay('synthesize', spokenText);
 
       // Immer laut vorlesen! (Hands-free Voice-First)
       this.speak(spokenText);
@@ -3249,7 +3249,7 @@ class CompanionEngine {
   // =========================================================================
   // SIGNAL & WAVE HUD OVERLAY (Visualisiert Übertragung & Stimmwellen)
   // =========================================================================
-  showSignalWaveOverlay(stage = 'transmit') {
+  showSignalWaveOverlay(stage = 'transmit', textSnippet = '') {
     const overlay = document.getElementById('signalWaveOverlay');
     if (!overlay) return;
 
@@ -3260,6 +3260,7 @@ class CompanionEngine {
     const freqBadgeEl = document.getElementById('signalFreqBadge');
     const statusIconEl = document.getElementById('signalStatusIcon');
     const statusTextEl = document.getElementById('signalStatusText');
+    const previewQuoteEl = document.getElementById('signalPreviewQuote');
 
     let channelText = 'STATION NORTH // SIGNAL';
     let freqText = '98.4 MHz';
@@ -3312,10 +3313,22 @@ class CompanionEngine {
     if (statusIconEl) statusIconEl.textContent = icon;
     if (statusTextEl) statusTextEl.textContent = statusMsg;
 
+    if (previewQuoteEl) {
+      if (textSnippet && textSnippet.trim()) {
+        const cleanSnippet = textSnippet.replace(/[*_#`\[\]]/g, '').trim();
+        const short = cleanSnippet.length > 85 ? cleanSnippet.slice(0, 82).trim() + '...' : cleanSnippet;
+        previewQuoteEl.textContent = `„${short}“`;
+        previewQuoteEl.style.display = 'block';
+      } else {
+        previewQuoteEl.textContent = '';
+        previewQuoteEl.style.display = 'none';
+      }
+    }
+
     if (this.signalWaveTimeout) clearTimeout(this.signalWaveTimeout);
     this.signalWaveTimeout = setTimeout(() => {
       this.hideSignalWaveOverlay();
-    }, 15000);
+    }, 30000); // 30s safety timeout
   }
 
   hideSignalWaveOverlay() {
@@ -3341,12 +3354,17 @@ class CompanionEngine {
     this.speechAudio.crossOrigin = 'anonymous';
 
     this.speechAudio.addEventListener('play', () => {
-      this.hideSignalWaveOverlay();
+      // Audio-Abfrage gestartet, buffert aber noch über das Netzwerk!
       this.isSpeaking = true;
       this.isPaused = false;
       this.updateSpeechButtonState('playing');
       const dot = document.querySelector('.status-dot');
       if (dot) dot.classList.add('speaking');
+    });
+
+    this.speechAudio.addEventListener('playing', () => {
+      // ERST HIER: Ton kommt wirklich aus den Boxen! Jetzt Overlay sanft ausblenden!
+      this.hideSignalWaveOverlay();
     });
 
     this.speechAudio.addEventListener('error', () => {
@@ -3369,6 +3387,10 @@ class CompanionEngine {
     this.speechAudio.addEventListener('waiting', () => {
       this.visemeIndex = 0;
       this.smoothedVolume = 0;
+      // Falls Audio puffert: Signal Wave wieder anzeigen
+      if (this.speechMode === 'cloud' && this.isSpeaking) {
+        this.showSignalWaveOverlay('synthesize');
+      }
     });
 
     this.speechAudio.addEventListener('pause', () => {
@@ -3741,6 +3763,9 @@ class CompanionEngine {
         this.audioCtx.resume().catch(() => {});
       }
 
+      // Signal Wave Overlay aktiv halten während Cloud-TTS abruft/puffert
+      this.showSignalWaveOverlay('synthesize', chunk);
+
       const playAudioUrl = (url) => {
         if (this.speechGeneration !== myGen) return;
         this.speechAudio.pause();
@@ -3752,6 +3777,7 @@ class CompanionEngine {
             // Beabsichtigte Abbrüche (neuer Klick, Pause etc.) ignorieren
             if (this.speechGeneration !== myGen || err.name === 'AbortError') return;
             console.warn('Cloud TTS playback warning:', err);
+            this.hideSignalWaveOverlay();
           });
         }
         // Pipeline: Nächsten Absatz sofort im Hintergrund laden (0ms Latenz zwischen Absätzen!)
@@ -3848,17 +3874,27 @@ class CompanionEngine {
   }
 
   speak(text) {
-    if (!this.autoSpeak || this.isMuted || !text) return;
+    if (!this.autoSpeak || this.isMuted || !text) {
+      this.hideSignalWaveOverlay();
+      return;
+    }
     this.lastSpokenText = text;
 
-    this.stopSpeech();
+    // keepOverlay = true verhindert vorzeitiges Ausblenden des Overlays beim Vorbereiten der Sprache
+    this.stopSpeech(true);
 
     if (this.audioCtx && this.audioCtx.state === 'suspended') {
       this.audioCtx.resume().catch(() => {});
     }
 
     const cleaned = this.cleanTextForSpeech(text);
-    if (!cleaned) return;
+    if (!cleaned) {
+      this.hideSignalWaveOverlay();
+      return;
+    }
+
+    // Zeige das Overlay mit Voransichts-Zitat an, bis der Ton aus den Boxen schallt
+    this.showSignalWaveOverlay('synthesize', cleaned);
 
     this.speechQueue = this.prepareSpeechChunks(cleaned);
     this.speechQueueIndex = 0;
@@ -3866,11 +3902,15 @@ class CompanionEngine {
 
     if (this.speechQueue.length > 0) {
       this.playNextChunkInQueue();
+    } else {
+      this.hideSignalWaveOverlay();
     }
   }
 
-  stopSpeech() {
-    this.hideSignalWaveOverlay();
+  stopSpeech(keepOverlay = false) {
+    if (!keepOverlay) {
+      this.hideSignalWaveOverlay();
+    }
     this.speechGeneration = (this.speechGeneration || 0) + 1;
     this.isSpeaking = false;
     this.isPaused = false;

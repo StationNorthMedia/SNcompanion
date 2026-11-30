@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#2E3440">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="/styles.css?v=4.4.2">
+  <link rel="stylesheet" href="/styles.css?v=4.5.1">
   <link rel="preload" as="image" href="/assets/scene_desk.webp">
   <link rel="preload" as="image" href="/assets/scene_cooking.webp">
   <link rel="preload" as="image" href="/assets/scene_office.webp">
@@ -152,8 +152,11 @@
             </div>
 
             <div class="signal-hud-footer">
-              <span class="signal-status-icon" id="signalStatusIcon">⚡</span>
-              <span class="signal-status-text" id="signalStatusText">Empfange Signal...</span>
+              <div class="signal-status-row">
+                <span class="signal-status-icon" id="signalStatusIcon">⚡</span>
+                <span class="signal-status-text" id="signalStatusText">Empfange Signal...</span>
+              </div>
+              <div class="signal-preview-quote" id="signalPreviewQuote" style="display: none;"></div>
             </div>
           </div>
 
@@ -357,6 +360,6 @@
     </div>
   </div>
 
-  <script src="/companion.js?v=4.5.0"></script>
+  <script src="/companion.js?v=4.5.1"></script>
 </body>
 </html>
