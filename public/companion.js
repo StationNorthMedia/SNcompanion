@@ -936,7 +936,7 @@ function createBossPackage() {
     voice: { gender: 'male', pitch: 0.82, rate: 0.98 },
     features: {
       eyes: {
-        src: '/companions/the_boss/blink.png?v=2',
+        src: '/companions/the_boss/blink.png?v=3',
         key: 'blink_boss',
         x: 640,
         y: 138,
@@ -944,21 +944,21 @@ function createBossPackage() {
         h: 26
       },
       mouth: {
-        x: 640,
+        x: 615,
         y: 195,
-        w: 100,
+        w: 125,
         h: 45,
         visemes: [
           null,
-          { key: 'viseme_boss_1', src: '/companions/the_boss/viseme_1.png?v=2' },
-          { key: 'viseme_boss_2', src: '/companions/the_boss/viseme_2.png?v=2' },
-          { key: 'viseme_boss_3', src: '/companions/the_boss/viseme_3.png?v=2' },
-          { key: 'viseme_boss_4', src: '/companions/the_boss/viseme_4.png?v=2' }
+          { key: 'viseme_boss_1', src: '/companions/the_boss/viseme_1.png?v=3' },
+          { key: 'viseme_boss_2', src: '/companions/the_boss/viseme_2.png?v=3' },
+          { key: 'viseme_boss_3', src: '/companions/the_boss/viseme_3.png?v=3' },
+          { key: 'viseme_boss_4', src: '/companions/the_boss/viseme_4.png?v=3' }
         ]
       },
       cigarette: {
-        tipX: 641,
-        tipY: 224
+        tipX: 623,
+        tipY: 229
       }
     },
     scenes,
@@ -3914,8 +3914,8 @@ class CompanionEngine {
 
     // Drop tip slightly if mouth opens wide (visemes)
     const jawDrop = (this.visemeIndex === 3 ? 2 : (this.visemeIndex === 2 ? 1 : (this.visemeIndex === 4 ? 1 : 0)));
-    const tipX = cigMeta.tipX || 641;
-    const tipY = (cigMeta.tipY || 224) + breathOffset + jawDrop;
+    const tipX = cigMeta.tipX || 623;
+    const tipY = (cigMeta.tipY || 229) + breathOffset + jawDrop;
 
     // 1. Glow intensity based on speech volume (dynamisch beim Reden!)
     // Im Ruhezustand sanftes Glimmen (0.20 .. 0.30)
@@ -3926,9 +3926,9 @@ class CompanionEngine {
       glow = 0.52 + audioBoost * 0.48; // Bis zu 1.0 intensiv!
     }
 
-    // 2. Glut & Heißer Kern rendern (skaliert für die dickere Zigarette)
+    // 2. Glut & Heißer Kern rendern (skaliert für die anatomisch kalibrierte Zigarette)
     ctx.save();
-    const rad = 2.5 + glow * 5.0;
+    const rad = 3.2 + glow * 6.0;
     const grad = ctx.createRadialGradient(tipX, tipY, 0.5, tipX, tipY, rad);
     grad.addColorStop(0, `rgba(255, 240, 170, ${0.9 * glow})`);
     grad.addColorStop(0.35, `rgba(255, 110, 20, ${0.7 * glow})`);
@@ -3938,9 +3938,9 @@ class CompanionEngine {
     ctx.arc(tipX, tipY, rad, 0, Math.PI * 2);
     ctx.fill();
 
-    // Heißer Pixel-Kern (3x3 Block passend zur doppelten Zigarettendicke)
+    // Heißer Pixel-Kern (4x4 Block passend zur 6px Zigarettendicke)
     ctx.fillStyle = glow > 0.65 ? '#FFF8DC' : '#FF6600';
-    ctx.fillRect(Math.round(tipX - 1), Math.round(tipY - 1), 3, 3);
+    ctx.fillRect(Math.round(tipX - 2), Math.round(tipY - 2), 4, 4);
     ctx.restore();
 
     // 3. Aufsteigende Pixel-Rauchpartikel erzeugen
