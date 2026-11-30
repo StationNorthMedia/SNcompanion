@@ -1141,6 +1141,8 @@ class CompanionEngine {
     this.apiKey = localStorage.getItem('gemini_api_key') || '';
     this.speechQueue = [];
     this.speechQueueIndex = 0;
+    this.speechPrefetchMap = new Map();
+    this.speechGeneration = 0;
     this.isPaused = false;
     this.lastSpokenText = '';
 
@@ -3220,7 +3222,7 @@ class CompanionEngine {
       if (this.speechMode === 'cloud') {
         this.speechQueueIndex++;
         if (this.speechQueueIndex < this.speechQueue.length) {
-          this.playNextSentenceInQueue();
+          this.playNextChunkInQueue();
         } else {
           this.stopSpeech();
         }
@@ -3271,7 +3273,7 @@ class CompanionEngine {
         this.speechAudio.load();
         this.audioUnlocked = true;
       }
-      if (window.speechSynthesis && !this.synthUnlocked) {
+      if (!this.useCloudVoice && window.speechSynthesis && !this.synthUnlocked) {
         try {
           const dummy = new SpeechSynthesisUtterance(' ');
           dummy.volume = 0.01;
@@ -3383,7 +3385,62 @@ class CompanionEngine {
     return cleaned;
   }
 
-  // Teilt lange Antworten in gut portionierte Sätze (max ~180 Zeichen) für flüssiges Vorlesen
+  // Bereitet Sprachblöcke optimal vor:
+  // - Für Google Neural Cloud TTS: Zusammenhängende Absätze (bis ~1400 Zeichen) in einem Guss ohne Pausen!
+  // - Für Native Browser TTS: Kürzere Sätze (bis ~180 Zeichen), um Chrome-Abbrüche zu verhindern.
+  prepareSpeechChunks(text) {
+    if (!text) return [];
+
+    if (this.useCloudVoice) {
+      const trimmed = text.trim();
+      // Wenn der Text unter 1400 Zeichen ist (99% aller Antworten), als EIN einziger flüssiger Block!
+      if (trimmed.length <= 1400) {
+        return [trimmed];
+      }
+
+      // Bei sehr langen Texten: Nach Absätzen oder Satzenden trennen (~1000 Zeichen pro Block)
+      const rawParagraphs = trimmed.split(/\n{2,}|\n(?=[A-ZÄÖÜ])/);
+      const chunks = [];
+      let currentChunk = '';
+
+      for (let p of rawParagraphs) {
+        p = p.trim();
+        if (!p) continue;
+
+        if ((currentChunk.length + p.length + 1) <= 1200) {
+          currentChunk = currentChunk ? (currentChunk + '\n' + p) : p;
+        } else {
+          if (currentChunk) chunks.push(currentChunk);
+
+          if (p.length <= 1200) {
+            currentChunk = p;
+          } else {
+            // Absätze über 1200 Zeichen nach Sätzen trennen
+            const sents = p.split(/(?<=[.!?])\s+/);
+            let subChunk = '';
+            for (let s of sents) {
+              s = s.trim();
+              if (!s) continue;
+              if ((subChunk.length + s.length + 1) <= 1200) {
+                subChunk = subChunk ? (subChunk + ' ' + s) : s;
+              } else {
+                if (subChunk) chunks.push(subChunk);
+                subChunk = s;
+              }
+            }
+            if (subChunk) currentChunk = subChunk;
+            else currentChunk = '';
+          }
+        }
+      }
+      if (currentChunk) chunks.push(currentChunk);
+      return chunks.filter(c => c && c.trim().length > 0);
+    } else {
+      return this.splitIntoSentences(text);
+    }
+  }
+
+  // Teilt lange Antworten in gut portionierte Sätze (max ~180 Zeichen) für flüssiges Vorlesen (Fallback)
   splitIntoSentences(text) {
     if (!text) return [];
     const rawParts = text.split(/(?<=[.!?])\s+|\n+/);
@@ -3488,42 +3545,105 @@ class CompanionEngine {
     this.updateSpeechButtonState('playing');
   }
 
-  playNextSentenceInQueue() {
+  getCloudTTSUrl(text) {
+    const voiceParam = (this.chosenCloudVoice && this.chosenCloudVoice !== 'auto') ? this.chosenCloudVoice : '';
+    const compParam = this.currentCompanionId || 'lyra';
+    const keyParam = this.apiKey || '';
+    return `/api/tts?text=${encodeURIComponent(text)}&lang=${encodeURIComponent(this.currentLanguage || 'de')}&companion=${encodeURIComponent(compParam)}&voice=${encodeURIComponent(voiceParam)}&apiKey=${encodeURIComponent(keyParam)}`;
+  }
+
+  prefetchNextChunk(nextIndex, genId) {
+    if (!this.useCloudVoice || nextIndex >= this.speechQueue.length) return;
+    if (this.speechPrefetchMap.has(nextIndex)) return;
+
+    const nextChunk = this.speechQueue[nextIndex];
+    if (!nextChunk) return;
+
+    const url = this.getCloudTTSUrl(nextChunk);
+    const p = fetch(url)
+      .then(r => {
+        if (!r.ok) throw new Error('TTS fetch status ' + r.status);
+        return r.blob();
+      })
+      .then(blob => {
+        if (this.speechGeneration !== genId) return null;
+        return URL.createObjectURL(blob);
+      })
+      .catch(err => {
+        console.warn('TTS prefetch warning:', err.message);
+        return null;
+      });
+
+    this.speechPrefetchMap.set(nextIndex, p);
+  }
+
+  playNextChunkInQueue() {
     if (this.speechQueueIndex >= this.speechQueue.length) {
       this.stopSpeech();
       return;
     }
 
-    const sentence = this.speechQueue[this.speechQueueIndex];
-    if (!sentence) {
+    const chunk = this.speechQueue[this.speechQueueIndex];
+    if (!chunk) {
       this.speechQueueIndex++;
-      this.playNextSentenceInQueue();
+      this.playNextChunkInQueue();
       return;
     }
 
     if (this.useCloudVoice) {
       this.speechMode = 'cloud';
-      this.speechAudio.pause();
-      this.speechAudio.currentTime = 0;
+      // Verhindert verlässlich jede Überschneidung mit der alten Browser-Stimme!
+      if (window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+
+      const myGen = ++this.speechGeneration;
+
       if (this.audioCtx && this.audioCtx.state === 'suspended') {
         this.audioCtx.resume().catch(() => {});
       }
-      const voiceParam = (this.chosenCloudVoice && this.chosenCloudVoice !== 'auto') ? this.chosenCloudVoice : '';
-      const compParam = this.currentCompanionId || 'lyra';
-      const keyParam = this.apiKey || '';
-      this.speechAudio.src = `/api/tts?text=${encodeURIComponent(sentence)}&lang=${encodeURIComponent(this.currentLanguage || 'de')}&companion=${encodeURIComponent(compParam)}&voice=${encodeURIComponent(voiceParam)}&apiKey=${encodeURIComponent(keyParam)}`;
-      const playPromise = this.speechAudio.play();
-      if (playPromise !== undefined) {
-        playPromise.catch((err) => {
-          console.warn('Cloud TTS blocked/error, fallback to native synthesis:', err);
-          this.speechMode = 'native';
-          this.speakSentenceNative(sentence);
+
+      const playAudioUrl = (url) => {
+        if (this.speechGeneration !== myGen) return;
+        this.speechAudio.pause();
+        this.speechAudio.currentTime = 0;
+        this.speechAudio.src = url;
+        const playPromise = this.speechAudio.play();
+        if (playPromise !== undefined) {
+          playPromise.catch((err) => {
+            // Beabsichtigte Abbrüche (neuer Klick, Pause etc.) ignorieren
+            if (this.speechGeneration !== myGen || err.name === 'AbortError') return;
+            console.warn('Cloud TTS playback warning:', err);
+          });
+        }
+        // Pipeline: Nächsten Absatz sofort im Hintergrund laden (0ms Latenz zwischen Absätzen!)
+        this.prefetchNextChunk(this.speechQueueIndex + 1, myGen);
+      };
+
+      // Prüfen, ob der Block schon im Speicher bereitliegt
+      if (this.speechPrefetchMap && this.speechPrefetchMap.has(this.speechQueueIndex)) {
+        const prefetchedPromise = this.speechPrefetchMap.get(this.speechQueueIndex);
+        this.speechPrefetchMap.delete(this.speechQueueIndex);
+        prefetchedPromise.then((url) => {
+          if (url) {
+            playAudioUrl(url);
+          } else {
+            playAudioUrl(this.getCloudTTSUrl(chunk));
+          }
+        }).catch(() => {
+          playAudioUrl(this.getCloudTTSUrl(chunk));
         });
+      } else {
+        playAudioUrl(this.getCloudTTSUrl(chunk));
       }
     } else {
       this.speechMode = 'native';
-      this.speakSentenceNative(sentence);
+      this.speakSentenceNative(chunk);
     }
+  }
+
+  playNextSentenceInQueue() {
+    this.playNextChunkInQueue();
   }
 
   speakSentenceNative(sentence) {
@@ -3562,7 +3682,7 @@ class CompanionEngine {
         if (this.speechMode === 'native' && !this.isPaused) {
           this.speechQueueIndex++;
           if (this.speechQueueIndex < this.speechQueue.length) {
-            this.playNextSentenceInQueue();
+            this.playNextChunkInQueue();
           } else {
             this.stopSpeech();
           }
@@ -3574,7 +3694,7 @@ class CompanionEngine {
         if (this.speechMode === 'native' && !this.isPaused) {
           this.speechQueueIndex++;
           if (this.speechQueueIndex < this.speechQueue.length) {
-            this.playNextSentenceInQueue();
+            this.playNextChunkInQueue();
           } else {
             this.stopSpeech();
           }
@@ -3601,16 +3721,17 @@ class CompanionEngine {
     const cleaned = this.cleanTextForSpeech(text);
     if (!cleaned) return;
 
-    this.speechQueue = this.splitIntoSentences(cleaned);
+    this.speechQueue = this.prepareSpeechChunks(cleaned);
     this.speechQueueIndex = 0;
     this.isPaused = false;
 
     if (this.speechQueue.length > 0) {
-      this.playNextSentenceInQueue();
+      this.playNextChunkInQueue();
     }
   }
 
   stopSpeech() {
+    this.speechGeneration = (this.speechGeneration || 0) + 1;
     this.isSpeaking = false;
     this.isPaused = false;
     this.speechQueue = [];
@@ -3618,9 +3739,22 @@ class CompanionEngine {
     this.visemeIndex = 0;
     this.smoothedVolume = 0;
 
+    // Prefetch Blob-URLs freigeben gegen Speicherlecks
+    if (this.speechPrefetchMap) {
+      this.speechPrefetchMap.forEach(p => {
+        if (p && typeof p.then === 'function') {
+          p.then(url => {
+            if (url && url.startsWith('blob:')) URL.revokeObjectURL(url);
+          }).catch(() => {});
+        }
+      });
+      this.speechPrefetchMap.clear();
+    }
+
     if (this.speechAudio) {
       this.speechAudio.pause();
       this.speechAudio.currentTime = 0;
+      this.speechAudio.removeAttribute('src');
     }
     if (window.speechSynthesis) {
       window.speechSynthesis.cancel();

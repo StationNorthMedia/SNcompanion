@@ -203,7 +203,8 @@ function pcmToWav(pcmBuffer, sampleRate = 24000, channels = 1, bitsPerSample = 1
 }
 
 function fallbackGoogleTranslate(text, lang, res) {
-  const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${encodeURIComponent(lang)}&client=tw-ob&q=${encodeURIComponent(text)}`;
+  const shortText = (text || '').slice(0, 200);
+  const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${encodeURIComponent(lang)}&client=tw-ob&q=${encodeURIComponent(shortText)}`;
   https.get(ttsUrl, {
     headers: {
       'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
@@ -234,8 +235,8 @@ const requestHandler = (req, res) => {
         return;
       }
 
-      // Truncate cleanly to prevent oversized queries
-      const cleanText = text.slice(0, 300);
+      // Truncate cleanly for multi-sentence paragraphs (up to 3500 chars)
+      const cleanText = text.slice(0, 3500);
       const lang = urlObj.searchParams.get('lang') || 'de';
       const companion = urlObj.searchParams.get('companion') || 'lyra';
       const requestedVoice = urlObj.searchParams.get('voice');
