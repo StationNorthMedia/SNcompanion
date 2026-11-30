@@ -3188,6 +3188,8 @@ class CompanionEngine {
     });
 
     this.speechAudio.addEventListener('ended', () => {
+      this.visemeIndex = 0;
+      this.smoothedVolume = 0;
       if (this.speechMode === 'cloud') {
         this.speechQueueIndex++;
         if (this.speechQueueIndex < this.speechQueue.length) {
@@ -3198,7 +3200,14 @@ class CompanionEngine {
       }
     });
 
+    this.speechAudio.addEventListener('waiting', () => {
+      this.visemeIndex = 0;
+      this.smoothedVolume = 0;
+    });
+
     this.speechAudio.addEventListener('pause', () => {
+      this.visemeIndex = 0;
+      this.smoothedVolume = 0;
       if (this.isPaused) {
         this.isSpeaking = false;
         this.updateSpeechButtonState('paused');
@@ -3575,11 +3584,15 @@ class CompanionEngine {
 
     const now = Date.now();
 
-    // 1. Echte Audio-Frequenzanalyse über Web Audio Analyser
-    let hasRealAudioSignal = false;
-    let rawVolume = 0;
+    // 1. ECHTE CLOUD-STIMME MIT WEB AUDIO ANALYSER
+    if (this.speechMode === 'cloud' && this.analyser && this.dataArray) {
+      // Wenn der Audioplayer pausiert ist, puffert oder zwischen Sätzen lädt: Mund SOFORT zu!
+      if (!this.speechAudio || this.speechAudio.paused || this.speechAudio.ended || this.speechAudio.readyState < 2) {
+        this.visemeIndex = 0;
+        this.smoothedVolume = 0;
+        return;
+      }
 
-    if (this.analyser && this.dataArray) {
       this.analyser.getByteFrequencyData(this.dataArray);
       let sum = 0;
       let count = 0;
@@ -3588,29 +3601,32 @@ class CompanionEngine {
         sum += this.dataArray[i];
         count++;
       }
-      rawVolume = count > 0 ? (sum / count) : 0;
-      if (rawVolume > 3) {
-        hasRealAudioSignal = true;
+      const rawVolume = count > 0 ? (sum / count) : 0;
+
+      // Echte Sprechpause / Stille zwischen Wörtern (Pegel unter Rauschgrenze)
+      if (rawVolume < 5) {
+        this.smoothedVolume = this.smoothedVolume * 0.25;
+        // Sofort Mund schließen, ohne künstliche Verzögerung!
+        if (this.smoothedVolume < 6) {
+          this.visemeIndex = 0;
+          this.lastVisemeChangeTime = now;
+        }
+        return;
       }
-    }
 
-    // Wenn echtes Audiosignal anliegt (z. B. Cloud TTS AudioStream)
-    if (hasRealAudioSignal) {
-      // Snappy Glättung (60% raw, 40% smoothed) für sofortige Silbenreaktion
-      this.smoothedVolume = this.smoothedVolume * 0.4 + rawVolume * 0.6;
+      // Echte Sprachaktivität: Reaktive Glättung
+      this.smoothedVolume = this.smoothedVolume * 0.35 + rawVolume * 0.65;
 
-      if (now - this.lastVisemeChangeTime > 70) {
-        let targetIndex = 0;
-        if (this.smoothedVolume < 8) {
-          targetIndex = 0; // Ruhe / Pause zwischen Silben
-        } else if (this.smoothedVolume < 25) {
+      if (now - this.lastVisemeChangeTime > 65) {
+        let targetIndex = 1;
+        if (this.smoothedVolume < 16) {
           targetIndex = 1; // Konsonant / leichte Lippenöffnung
-        } else if (this.smoothedVolume < 55) {
+        } else if (this.smoothedVolume < 45) {
           targetIndex = 2; // Mittlere Vokalöffnung
-        } else if (this.smoothedVolume < 85) {
+        } else if (this.smoothedVolume < 75) {
           targetIndex = 4; // Gerundetes O/U
         } else {
-          targetIndex = 3; // Offener Vokal (A/E)
+          targetIndex = 3; // Weit geöffnetes A/E
         }
 
         if (targetIndex !== this.visemeIndex) {
@@ -3618,14 +3634,15 @@ class CompanionEngine {
           this.lastVisemeChangeTime = now;
         }
       }
-    } else {
-      // 2. Lebendige prozedurale Silbenkadenz als robuster Fallback (Mobile / Native Speech)
-      if (now - this.lastVisemeChangeTime > 90) {
-        const syllableCadence = [1, 2, 0, 3, 2, 1, 0, 4, 2, 0, 3, 1];
-        const step = Math.floor(now / 90) % syllableCadence.length;
-        this.visemeIndex = syllableCadence[step];
-        this.lastVisemeChangeTime = now;
-      }
+      return;
+    }
+
+    // 2. NATIVE SPRACHAUSGABE (SpeechSynthesis Fallback ohne rohen Web-Audio-Stream)
+    if (now - this.lastVisemeChangeTime > 90) {
+      const syllableCadence = [1, 2, 0, 3, 2, 1, 0, 4, 2, 0, 3, 1];
+      const step = Math.floor(now / 90) % syllableCadence.length;
+      this.visemeIndex = syllableCadence[step];
+      this.lastVisemeChangeTime = now;
     }
   }
 
