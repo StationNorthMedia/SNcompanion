@@ -2372,6 +2372,7 @@ class CompanionEngine {
           const cur = this.sessions.find(s => s.id === this.currentSessionId);
           if (cur) cur.sceneKey = targetScene;
         }
+        this.showSignalWaveOverlay('synthesize');
         this.speak(spokenText || text);
       };
 
@@ -2952,6 +2953,36 @@ class CompanionEngine {
     const userDomEl = this.appendMessageToDOM('user', text, timeStr, null, null, this.currentCompanionId);
     this.logEvent('user', 'send_message', { text, sessionId: this.currentSessionId });
 
+    // 0. SIGNAL & WAVE HUD OVERLAY AKTIVIEREN
+    this.showSignalWaveOverlay('transmit');
+
+    // Mini-Wave Placeholder im Chat anzeigen
+    const chatFeed = document.getElementById('chatFeed');
+    if (chatFeed && !document.getElementById('signalChatPlaceholder')) {
+      const ph = document.createElement('div');
+      ph.id = 'signalChatPlaceholder';
+      ph.className = 'chat-message ai-message signal-chat-placeholder';
+      const compMeta = this.getCompanionMeta(this.currentCompanionId);
+      ph.innerHTML = `
+        <div class="msg-header">
+          <div class="msg-author-group">
+            <span class="msg-companion-tag ${compMeta.badgeClass}">
+              ${compMeta.icon} ${compMeta.name}
+            </span>
+            <span class="msg-tag">Signal</span>
+          </div>
+        </div>
+        <div class="signal-chat-body">
+          <div class="signal-chat-mini-wave">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <span class="signal-chat-label">Signal wird empfangen...</span>
+        </div>
+      `;
+      chatFeed.appendChild(ph);
+      chatFeed.scrollTop = chatFeed.scrollHeight;
+    }
+
     // 1. Prüfen auf proaktiven Task-Befehl (z. B. "Erinnere mich in 10 Min an den Ofen")
     const taskInfo = this.parseTaskCommand(text);
     if (taskInfo) {
@@ -2991,7 +3022,11 @@ class CompanionEngine {
         this.saveSessions();
       }
 
+      const ph = document.getElementById('signalChatPlaceholder');
+      if (ph) ph.remove();
+
       this.appendMessageToDOM('model', replyText, taskTime, taskInfo.sceneKey, spokenText, this.currentCompanionId);
+      this.showSignalWaveOverlay('synthesize');
       this.speak(spokenText);
       return;
     }
@@ -3061,16 +3096,25 @@ class CompanionEngine {
         if (chatTitleEl) chatTitleEl.textContent = current.title;
       }
 
+      const ph = document.getElementById('signalChatPlaceholder');
+      if (ph) ph.remove();
+
       this.appendMessageToDOM('model', reply, replyTime, targetScene, spokenText, this.currentCompanionId);
 
       // Passende Garderobe auswählen
       this.switchScene(targetScene, null);
+
+      // Stimmwellen-Generierung signalisieren
+      this.showSignalWaveOverlay('synthesize');
 
       // Immer laut vorlesen! (Hands-free Voice-First)
       this.speak(spokenText);
 
     } catch (err) {
       console.error('Chat API Error:', err);
+      const ph = document.getElementById('signalChatPlaceholder');
+      if (ph) ph.remove();
+      this.hideSignalWaveOverlay();
       const fallbackReply = 'Entschuldigung, es gab ein Verbindungsproblem zum Server.';
       const errTime = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
       this.appendMessageToDOM('model', fallbackReply, errTime, 'persona_casual', fallbackReply, this.currentCompanionId);
@@ -3178,6 +3222,7 @@ class CompanionEngine {
       if (transcript) {
         userInput.value = transcript;
         showToast(`✓ Verstanden: "${transcript}"`, 2200);
+        this.showSignalWaveOverlay('voice');
         onSend();
       }
     };
@@ -3202,6 +3247,93 @@ class CompanionEngine {
   }
 
   // =========================================================================
+  // SIGNAL & WAVE HUD OVERLAY (Visualisiert Übertragung & Stimmwellen)
+  // =========================================================================
+  showSignalWaveOverlay(stage = 'transmit') {
+    const overlay = document.getElementById('signalWaveOverlay');
+    if (!overlay) return;
+
+    const compId = this.currentCompanionId || 'lyra';
+    overlay.className = `signal-wave-overlay active ${compId}`;
+
+    const channelNameEl = document.getElementById('signalChannelName');
+    const freqBadgeEl = document.getElementById('signalFreqBadge');
+    const statusIconEl = document.getElementById('signalStatusIcon');
+    const statusTextEl = document.getElementById('signalStatusText');
+
+    let channelText = 'STATION NORTH // SIGNAL';
+    let freqText = '98.4 MHz';
+    let statusMsg = 'Empfange Signal...';
+    let icon = '⚡';
+
+    if (compId === 'the_boss') {
+      channelText = 'THE BRICKS // 104.2 FM • THE BOSS';
+      freqText = '104.2 MHz';
+      if (stage === 'voice') {
+        icon = '🎙️';
+        statusMsg = 'Sprachsignal empfangen • Grid kalkuliert...';
+      } else if (stage === 'synthesize') {
+        icon = '🕶️';
+        statusMsg = 'The Boss schaltet auf Sendung...';
+      } else {
+        icon = '⚡';
+        statusMsg = 'Signal empfangen • Grid verarbeitet Antwort...';
+      }
+    } else if (compId === 'the_queen') {
+      channelText = 'STATION NORTH // 98.4 FM • THE QUEEN';
+      freqText = '98.4 MHz';
+      if (stage === 'voice') {
+        icon = '🎙️';
+        statusMsg = 'Stimme empfangen • Queen stimmt sich ein...';
+      } else if (stage === 'synthesize') {
+        icon = '👑';
+        statusMsg = 'The Queen übernimmt das Mikrofon...';
+      } else {
+        icon = '⚡';
+        statusMsg = 'Suche Radio-Frequenz • Signal vibriert...';
+      }
+    } else { // lyra
+      channelText = 'NEURAL FREQUENCY // LYRA';
+      freqText = '88.5 MHz';
+      if (stage === 'voice') {
+        icon = '🎙️';
+        statusMsg = 'Sprachimpuls erfasst • Neurale Synapsen aktiv...';
+      } else if (stage === 'synthesize') {
+        icon = '〰️';
+        statusMsg = 'Stimmwelle formt sich...';
+      } else {
+        icon = '⚡';
+        statusMsg = 'Empfange Neurale Welle...';
+      }
+    }
+
+    if (channelNameEl) channelNameEl.textContent = channelText;
+    if (freqBadgeEl) freqBadgeEl.textContent = freqText;
+    if (statusIconEl) statusIconEl.textContent = icon;
+    if (statusTextEl) statusTextEl.textContent = statusMsg;
+
+    if (this.signalWaveTimeout) clearTimeout(this.signalWaveTimeout);
+    this.signalWaveTimeout = setTimeout(() => {
+      this.hideSignalWaveOverlay();
+    }, 15000);
+  }
+
+  hideSignalWaveOverlay() {
+    const overlay = document.getElementById('signalWaveOverlay');
+    if (overlay) {
+      overlay.classList.remove('active');
+    }
+    if (this.signalWaveTimeout) {
+      clearTimeout(this.signalWaveTimeout);
+      this.signalWaveTimeout = null;
+    }
+    const ph = document.getElementById('signalChatPlaceholder');
+    if (ph) {
+      ph.remove();
+    }
+  }
+
+  // =========================================================================
   // AUDIO PIPELINE & SYNTHESIS
   // =========================================================================
   setupAudioPipeline() {
@@ -3209,11 +3341,16 @@ class CompanionEngine {
     this.speechAudio.crossOrigin = 'anonymous';
 
     this.speechAudio.addEventListener('play', () => {
+      this.hideSignalWaveOverlay();
       this.isSpeaking = true;
       this.isPaused = false;
       this.updateSpeechButtonState('playing');
       const dot = document.querySelector('.status-dot');
       if (dot) dot.classList.add('speaking');
+    });
+
+    this.speechAudio.addEventListener('error', () => {
+      this.hideSignalWaveOverlay();
     });
 
     this.speechAudio.addEventListener('ended', () => {
@@ -3507,6 +3644,7 @@ class CompanionEngine {
   }
 
   pauseSpeech() {
+    this.hideSignalWaveOverlay();
     this.isPaused = true;
     this.isSpeaking = false;
     this.visemeIndex = 0;
@@ -3671,6 +3809,7 @@ class CompanionEngine {
       utt.pitch = voiceConfig.pitch || 1.0;
 
       utt.onstart = () => {
+        this.hideSignalWaveOverlay();
         this.isSpeaking = true;
         this.isPaused = false;
         this.updateSpeechButtonState('playing');
@@ -3731,6 +3870,7 @@ class CompanionEngine {
   }
 
   stopSpeech() {
+    this.hideSignalWaveOverlay();
     this.speechGeneration = (this.speechGeneration || 0) + 1;
     this.isSpeaking = false;
     this.isPaused = false;

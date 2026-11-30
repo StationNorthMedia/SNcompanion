@@ -115,6 +115,48 @@
           <canvas id="companionCanvas" width="1376" height="768"></canvas>
           <video id="companionVideo" src="/assets/lyra_live_video.mp4" playsinline preload="auto"></video>
 
+          <!-- SIGNAL & WAVE HUD OVERLAY (Zwischen Absenden/Sprechen und Sprachstart) -->
+          <div class="signal-wave-overlay" id="signalWaveOverlay" aria-live="polite">
+            <div class="signal-scanline"></div>
+            <div class="signal-hud-header">
+              <div class="signal-channel-info">
+                <span class="signal-radar-dot"></span>
+                <span class="signal-channel-name" id="signalChannelName">STATION NORTH // SIGNAL</span>
+              </div>
+              <div class="signal-freq-badge" id="signalFreqBadge">98.4 MHz</div>
+            </div>
+
+            <div class="signal-wave-visualizer">
+              <div class="signal-eq-group">
+                <span class="eq-bar bar-1"></span>
+                <span class="eq-bar bar-2"></span>
+                <span class="eq-bar bar-3"></span>
+                <span class="eq-bar bar-4"></span>
+                <span class="eq-bar bar-5"></span>
+                <span class="eq-bar bar-6"></span>
+              </div>
+
+              <svg class="signal-wave-svg" viewBox="0 0 180 32" preserveAspectRatio="none">
+                <path class="signal-wave-path wave-path-glow" d="M0,16 C30,2 60,30 90,16 C120,2 150,30 180,16"></path>
+                <path class="signal-wave-path wave-path-core" d="M0,16 C30,30 60,2 90,16 C120,30 150,2 180,16"></path>
+              </svg>
+
+              <div class="signal-eq-group">
+                <span class="eq-bar bar-6"></span>
+                <span class="eq-bar bar-5"></span>
+                <span class="eq-bar bar-4"></span>
+                <span class="eq-bar bar-3"></span>
+                <span class="eq-bar bar-2"></span>
+                <span class="eq-bar bar-1"></span>
+              </div>
+            </div>
+
+            <div class="signal-hud-footer">
+              <span class="signal-status-icon" id="signalStatusIcon">⚡</span>
+              <span class="signal-status-text" id="signalStatusText">Empfange Signal...</span>
+            </div>
+          </div>
+
           <!-- PROAKTIVER TASK-ALERT BANNER (Unten am Bild von Lyra, nie über ihrem Gesicht!) -->
           <div class="task-alert-banner" id="taskAlertBanner" style="display: none;">
             <div class="alert-icon" id="taskAlertIcon">⚡</div>
@@ -315,6 +357,6 @@
     </div>
   </div>
 
-  <script src="/companion.js?v=4.4.9"></script>
+  <script src="/companion.js?v=4.5.0"></script>
 </body>
 </html>
