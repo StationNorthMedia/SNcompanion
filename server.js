@@ -14,6 +14,7 @@ const { handleTasksRoutes } = require('./src/routes/tasks');
 const { handleMediaRoutes, readUploadedMedia } = require('./src/routes/media');
 const { handleStationNorthStreamRoutes } = require('./src/plugins/station_north_stream');
 const { CacheManager } = require('./src/services/cache_manager');
+const { SessionKeyStore } = require('./src/services/session_keys');
 
 const PORT = Number(process.env.PORT) || 3000;
 const HTTPS_PORT = Number(process.env.HTTPS_PORT) || 3443;
@@ -21,6 +22,7 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 const STORAGE_DIR = path.join(__dirname, 'storage');
 const DATA_DIR = path.join(__dirname, 'data');
 const cacheManager = new CacheManager(STORAGE_DIR);
+const sessionKeys = new SessionKeyStore(STORAGE_DIR);
 
 const LOGS_DIR = path.join(__dirname, 'logs');
 if (!fs.existsSync(LOGS_DIR)) {
@@ -254,7 +256,7 @@ const requestHandler = async (req, res) => {
       const companion = urlObj.searchParams.get('companion') || 'lyra';
       const requestedVoice = urlObj.searchParams.get('voice');
       const clientApiKey = urlObj.searchParams.get('apiKey');
-      const apiKey = clientApiKey || serverConfig.apiKey || process.env.GEMINI_API_KEY;
+      const apiKey = clientApiKey || sessionKeys.resolveApiKey(req, serverConfig);
 
       // Select default voice for companion if not explicitly specified
       let voiceName = requestedVoice;
@@ -622,10 +624,10 @@ function getLocalScenarioResponse(prompt, companion = 'lyra') {
   }
 
   // Endpoint: GET /api/capabilities (Prüft API-Key-Rechte ohne Key-Leak)
-  if (handleCapabilitiesRoute(req, res, serverConfig)) return;
+  if (handleCapabilitiesRoute(req, res, serverConfig, sessionKeys)) return;
 
   // Phase 2 Routen: Setup-Wizard, Langzeit-Gedächtnis, persistente Tasks, Medien-Upload
-  if (handleSetupRoutes(req, res, { storageDir: STORAGE_DIR, dataDir: DATA_DIR, configFile: CONFIG_FILE, serverConfig })) return;
+  if (handleSetupRoutes(req, res, { storageDir: STORAGE_DIR, dataDir: DATA_DIR, configFile: CONFIG_FILE, serverConfig, sessionKeys })) return;
   if (handleMemoryRoutes(req, res, STORAGE_DIR)) return;
   if (handleTasksRoutes(req, res, STORAGE_DIR)) return;
   if (handleMediaRoutes(req, res, STORAGE_DIR)) return;
@@ -649,7 +651,7 @@ function getLocalScenarioResponse(prompt, companion = 'lyra') {
       if (aborted) return;
       try {
         const payload = JSON.parse(body || '{}');
-        const apiKey = serverConfig.apiKey || process.env.GEMINI_API_KEY || '';
+        const apiKey = sessionKeys.resolveApiKey(req, serverConfig);
         if (!apiKey) {
           res.writeHead(400, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ error: 'Kein Gemini API-Key auf dem Server konfiguriert' }));
@@ -738,35 +740,31 @@ function getLocalScenarioResponse(prompt, companion = 'lyra') {
     return;
   }
 
-  // Endpoint: GET /api/config (Liefert Status & Modell – NIEMALS den API-Key!)
+  // Endpoint: GET /api/config (Liefert Status & Modell der eigenen Session – NIEMALS den API-Key!)
   if (req.url === '/api/config' && req.method === 'GET') {
-    const hasKey = Boolean(serverConfig.apiKey || process.env.GEMINI_API_KEY);
+    const hasKey = Boolean(sessionKeys.resolveApiKey(req, serverConfig));
     res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
     res.end(JSON.stringify({
       configured: hasKey,
-      model: serverConfig.model || process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
+      model: sessionKeys.resolveModel(req, serverConfig)
     }));
     return;
   }
 
-  // Endpoint: POST /api/save_config (Speichert Einstellungen dauerhaft auf dem Server)
+  // Endpoint: POST /api/save_config (Speichert den Key pro Nutzer-Session im HttpOnly-Cookie-Tresor)
   if (req.url === '/api/save_config' && req.method === 'POST') {
     let body = '';
     req.on('data', chunk => { body += chunk; });
     req.on('end', () => {
       try {
         const payload = JSON.parse(body || '{}');
-        if (payload.apiKey !== undefined && payload.apiKey.trim() && !payload.apiKey.includes('••')) {
-          serverConfig.apiKey = payload.apiKey.trim();
-        }
-        if (payload.model) serverConfig.model = payload.model;
-        fs.writeFileSync(CONFIG_FILE, JSON.stringify(serverConfig, null, 2), 'utf8');
-        logEvent('config', 'config_saved_to_disk', { model: serverConfig.model, hasKey: !!serverConfig.apiKey });
+        sessionKeys.setSessionKey(req, res, payload.apiKey || '', payload.model || '');
+        logEvent('config', 'session_config_saved', { model: sessionKeys.resolveModel(req, serverConfig), hasKey: Boolean(sessionKeys.resolveApiKey(req, serverConfig)) });
         res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
         res.end(JSON.stringify({
           status: 'ok',
-          configured: Boolean(serverConfig.apiKey || process.env.GEMINI_API_KEY),
-          model: serverConfig.model
+          configured: Boolean(sessionKeys.resolveApiKey(req, serverConfig)),
+          model: sessionKeys.resolveModel(req, serverConfig)
         }));
       } catch (err) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
@@ -856,7 +854,7 @@ function getLocalScenarioResponse(prompt, companion = 'lyra') {
         const prompt = payload.prompt || '';
         const companion = payload.companion || 'lyra';
         const history = payload.history || [];
-        const apiKey = payload.apiKey || serverConfig.apiKey || process.env.GEMINI_API_KEY || '';
+        const apiKey = payload.apiKey || sessionKeys.resolveApiKey(req, serverConfig);
         let model = payload.model || serverConfig.model || 'gemini-3.5-flash-lite';
         if (model.includes('1.5') || model.includes('2.0') || model.includes('2.5')) {
           model = 'gemini-3.5-flash-lite';

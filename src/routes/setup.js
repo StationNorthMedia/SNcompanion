@@ -2,21 +2,18 @@ const fs = require('fs');
 const path = require('path');
 const { addFact } = require('./memory');
 
-function handleSetupRoutes(req, res, { storageDir, dataDir, configFile, serverConfig }) {
+function handleSetupRoutes(req, res, { storageDir, dataDir, serverConfig, sessionKeys }) {
   const urlObj = new URL(req.url, 'http://localhost');
 
   if (urlObj.pathname === '/api/setup/status' && req.method === 'GET') {
-    const profileFile = path.join(storageDir, 'config', 'profile.json');
-    let profile = null;
-    if (fs.existsSync(profileFile)) {
-      try { profile = JSON.parse(fs.readFileSync(profileFile, 'utf8')); } catch (e) {}
-    }
-    const hasKey = Boolean(serverConfig.apiKey || process.env.GEMINI_API_KEY);
+    const hasKey = Boolean(sessionKeys.resolveApiKey(req, serverConfig));
+    const sid = sessionKeys.getSessionId(req);
+    const sessionProfile = sid ? (sessionKeys.sessions[sid]?.profile || null) : null;
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
     res.end(JSON.stringify({
-      firstRun: !profile,
+      firstRun: !sessionKeys.isOnboarded(req),
       configured: hasKey,
-      profile
+      profile: sessionProfile
     }));
     return true;
   }
@@ -37,14 +34,6 @@ function handleSetupRoutes(req, res, { storageDir, dataDir, configFile, serverCo
     req.on('end', () => {
       try {
         const payload = JSON.parse(body || '{}');
-        const configDir = path.join(storageDir, 'config');
-        fs.mkdirSync(configDir, { recursive: true });
-
-        if (payload.apiKey && typeof payload.apiKey === 'string' && payload.apiKey.trim()) {
-          serverConfig.apiKey = payload.apiKey.trim();
-          fs.writeFileSync(configFile, JSON.stringify(serverConfig, null, 2), 'utf8');
-        }
-
         const profile = {
           language: payload.language || 'de',
           companion: payload.companion || 'lyra',
@@ -52,7 +41,11 @@ function handleSetupRoutes(req, res, { storageDir, dataDir, configFile, serverCo
           userBio: String(payload.userBio || '').trim(),
           completedAt: new Date().toISOString()
         };
-        fs.writeFileSync(path.join(configDir, 'profile.json'), JSON.stringify(profile, null, 2), 'utf8');
+
+        if (payload.apiKey && typeof payload.apiKey === 'string' && payload.apiKey.trim()) {
+          sessionKeys.setSessionKey(req, res, payload.apiKey.trim(), null);
+        }
+        sessionKeys.markOnboarded(req, res, profile);
 
         if (profile.userName) addFact(storageDir, `Der Nutzer heißt ${profile.userName}.`, 'profile');
         if (profile.userBio) addFact(storageDir, `Nutzer-Info: ${profile.userBio}`, 'profile');
@@ -66,7 +59,7 @@ function handleSetupRoutes(req, res, { storageDir, dataDir, configFile, serverCo
         res.end(JSON.stringify({
           status: 'ok',
           profile,
-          configured: Boolean(serverConfig.apiKey || process.env.GEMINI_API_KEY),
+          configured: Boolean(sessionKeys.resolveApiKey(req, serverConfig)),
           demoSeeds: seeds
         }));
       } catch (err) {
