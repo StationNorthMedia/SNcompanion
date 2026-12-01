@@ -379,69 +379,114 @@
           <label for="voiceSelect" data-i18n="label_voice">Stimme (Google Cloud Voice):</label>
           <select id="voiceSelect"></select>
         </div>
+        <hr class="settings-divider">
         <div class="form-group">
-          <label for="companionZipInput">Neues Companion-Paket (.zip) importieren:</label>
-          <div class="api-key-input-row">
-            <input type="file" id="companionZipInput" accept=".zip,application/zip" style="flex:1;">
+          <label for="companionZipInput">📦 Neues Companion-Paket (.zip) importieren:</label>
+          <small class="field-hint" style="display:block; margin-bottom:6px;">Lade eigene Charaktere als standardisiertes .zip-Paket hoch.</small>
+          <div class="int-btn-row">
+            <input type="file" id="companionZipInput" accept=".zip,application/zip" style="flex:1; min-width:0;">
             <button type="button" id="importCompanionBtn" class="api-key-test-btn">📦 Importieren</button>
           </div>
           <div id="importCompanionStatus" class="api-key-test-feedback"></div>
         </div>
-        <details class="form-group integrations-accordion" id="integrationsAccordion" style="border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:10px 12px;">
-          <summary style="cursor:pointer; font-weight:600;">🔌 Erweitert: Offene Integrationen (Wetter, iCal, HA, Navidrome, Jellyfin, Push)</summary>
-          <div style="margin-top:12px; display:flex; flex-direction:column; gap:10px;">
-            <div>
-              <label>☀️ Wetter-Stadt (Open-Meteo, kein Key):</label>
-              <div class="api-key-input-row">
-                <input type="text" id="intWeatherCity" placeholder="z.B. Berlin, Dortmund, London" style="flex:1;">
-                <button type="button" class="api-key-test-btn int-test-btn" data-int="weather">Test</button>
+
+        <hr class="settings-divider">
+        <details class="form-group integrations-accordion" id="integrationsAccordion">
+          <summary class="int-accordion-summary">🔌 Erweitert: Offene Integrationen (Wetter, Kalender, Smart Home &amp; Medien)</summary>
+          <p class="field-hint" style="margin:8px 0 12px;">Verbinde eigene Dienste über offene Standards. Alle Tokens bleiben ausschließlich auf dem Server in deiner Session.</p>
+          <div class="int-cards-list">
+
+            <div class="int-card">
+              <div class="int-card-head">
+                <strong>☀️ Wetter (Open-Meteo)</strong>
+                <details class="int-info-toggle"><summary>ℹ️ Info</summary><p>Kostenlos ohne API-Key. Trage deine Stadt ein – der Companion nutzt das Live-Wetter bei Wetter-Fragen und Morgen-Briefings.</p></details>
+              </div>
+              <input type="text" id="intWeatherCity" placeholder="Stadt, z. B. Dortmund, Berlin, London">
+              <div class="int-card-footer">
+                <button type="button" class="api-key-test-btn int-test-btn" data-int="weather">⚡ Testen</button>
+                <span class="int-card-status" id="intStatus_weather"></span>
               </div>
             </div>
-            <div>
-              <label>📅 iCal / .ics Kalender-URL (Google, Nextcloud, iCloud):</label>
-              <div class="api-key-input-row">
-                <input type="text" id="intIcalUrl" placeholder="https://.../basic.ics" style="flex:1;">
-                <button type="button" class="api-key-test-btn int-test-btn" data-int="ical">Test</button>
+
+            <div class="int-card">
+              <div class="int-card-head">
+                <strong>📅 Kalender (iCal / .ics-Feed)</strong>
+                <details class="int-info-toggle"><summary>ℹ️ Info</summary><p>Funktioniert mit Google Kalender, Nextcloud, Apple iCloud &amp; Outlook. Kopiere einfach die geheime .ics-Adresse aus deinen Kalender-Einstellungen.</p></details>
+              </div>
+              <input type="text" id="intIcalUrl" placeholder="https://.../basic.ics">
+              <div class="int-card-footer">
+                <button type="button" class="api-key-test-btn int-test-btn" data-int="ical">⚡ Testen</button>
+                <span class="int-card-status" id="intStatus_ical"></span>
               </div>
             </div>
-            <div>
-              <label>🏠 Home Assistant (URL &amp; Long-Lived Token):</label>
-              <div class="api-key-input-row">
-                <input type="text" id="intHaUrl" placeholder="http://homeassistant.local:8123" style="flex:1;">
-                <input type="password" id="intHaToken" placeholder="Token" style="flex:1;">
-                <button type="button" class="api-key-test-btn int-test-btn" data-int="homeAssistant">Test</button>
+
+            <div class="int-card">
+              <div class="int-card-head">
+                <strong>🏠 Home Assistant (REST API)</strong>
+                <details class="int-info-toggle"><summary>ℹ️ Info</summary><p>Erstelle in Home Assistant unter deinem Profil ganz unten ein „Langlebiges Zugriffstoken“ (Long-Lived Access Token).</p></details>
+              </div>
+              <div class="int-field-stack">
+                <input type="text" id="intHaUrl" placeholder="URL, z. B. http://192.168.1.50:8123">
+                <input type="password" id="intHaToken" placeholder="Long-Lived Access Token">
+              </div>
+              <div class="int-card-footer">
+                <button type="button" class="api-key-test-btn int-test-btn" data-int="homeAssistant">⚡ Testen</button>
+                <span class="int-card-status" id="intStatus_homeAssistant"></span>
               </div>
             </div>
-            <div>
-              <label>🎵 Navidrome / Subsonic (URL, User, Passwort):</label>
-              <div class="api-key-input-row">
-                <input type="text" id="intNavUrl" placeholder="https://music.example.com" style="flex:1;">
-                <input type="text" id="intNavUser" placeholder="User" style="width:90px;">
-                <input type="password" id="intNavPass" placeholder="Pass" style="width:90px;">
-                <button type="button" class="api-key-test-btn int-test-btn" data-int="navidrome">Test</button>
+
+            <div class="int-card">
+              <div class="int-card-head">
+                <strong>🎵 Navidrome / Subsonic Musikserver</strong>
+                <details class="int-info-toggle"><summary>ℹ️ Info</summary><p>Nutzt die offene Subsonic-API (Navidrome, Airsonic, Gonic). Musik wird sicher über den Server gestreamt.</p></details>
+              </div>
+              <div class="int-field-stack">
+                <input type="text" id="intNavUrl" placeholder="URL, z. B. https://music.example.com">
+                <div class="int-two-cols">
+                  <input type="text" id="intNavUser" placeholder="Benutzername">
+                  <input type="password" id="intNavPass" placeholder="Passwort">
+                </div>
+              </div>
+              <div class="int-card-footer">
+                <button type="button" class="api-key-test-btn int-test-btn" data-int="navidrome">⚡ Testen</button>
+                <span class="int-card-status" id="intStatus_navidrome"></span>
               </div>
             </div>
-            <div>
-              <label>🎬 Jellyfin (URL &amp; API-Key):</label>
-              <div class="api-key-input-row">
-                <input type="text" id="intJfUrl" placeholder="https://jellyfin.example.com" style="flex:1;">
-                <input type="password" id="intJfKey" placeholder="API-Key" style="flex:1;">
-                <button type="button" class="api-key-test-btn int-test-btn" data-int="jellyfin">Test</button>
+
+            <div class="int-card">
+              <div class="int-card-head">
+                <strong>🎬 Jellyfin Medienserver</strong>
+                <details class="int-info-toggle"><summary>ℹ️ Info</summary><p>Erzeuge in Jellyfin unter Dashboard → API-Schlüssel einen neuen Key und trage deine Server-URL (z. B. http://192.168.1.124:8096) ein.</p></details>
+              </div>
+              <div class="int-field-stack">
+                <input type="text" id="intJfUrl" placeholder="URL, z. B. http://192.168.1.124:8096">
+                <input type="password" id="intJfKey" placeholder="Jellyfin API-Key">
+              </div>
+              <div class="int-card-footer">
+                <button type="button" class="api-key-test-btn int-test-btn" data-int="jellyfin">⚡ Testen</button>
+                <span class="int-card-status" id="intStatus_jellyfin"></span>
               </div>
             </div>
-            <div>
-              <label>🔔 Handy-Push / Webhook (ntfy.sh, Discord, n8n):</label>
-              <div class="api-key-input-row">
-                <input type="text" id="intWebhookUrl" placeholder="https://ntfy.sh/mein-topic" style="flex:1;">
-                <button type="button" class="api-key-test-btn int-test-btn" data-int="webhook">Test</button>
+
+            <div class="int-card">
+              <div class="int-card-head">
+                <strong>🔔 Handy-Push / Webhook (ntfy.sh, Discord, n8n)</strong>
+                <details class="int-info-toggle"><summary>ℹ️ Info</summary><p>Sendet fällige Aufgaben-Erinnerungen per HTTP POST an deinen Push-Dienst (z. B. https://ntfy.sh/dein-geheimer-kanal).</p></details>
+              </div>
+              <input type="text" id="intWebhookUrl" placeholder="https://ntfy.sh/mein-topic">
+              <div class="int-card-footer">
+                <button type="button" class="api-key-test-btn int-test-btn" data-int="webhook">⚡ Testen</button>
+                <span class="int-card-status" id="intStatus_webhook"></span>
               </div>
             </div>
-            <div style="display:flex; align-items:center; gap:10px;">
-              <button type="button" id="saveIntegrationsBtn" class="btn-primary" style="padding:8px 14px;">💾 Integrationen speichern</button>
-              <span id="integrationsStatus" style="font-size:0.82rem;"></span>
+
+            <div class="int-save-row">
+              <button type="button" id="saveIntegrationsBtn" class="btn-primary" style="padding:9px 16px;">💾 Alle Integrationen speichern</button>
+              <span id="integrationsStatus" class="int-card-status"></span>
             </div>
           </div>
         </details>
+        <hr class="settings-divider">
         <div class="form-actions">
           <button id="saveSettingsBtn" class="btn-primary" data-i18n="btn_save_settings">Speichern & Übernehmen</button>
         </div>

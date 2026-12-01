@@ -98,7 +98,11 @@
     document.querySelectorAll('.int-test-btn').forEach(btn => {
       btn.addEventListener('click', async () => {
         const type = btn.getAttribute('data-int');
-        if (statusEl) statusEl.textContent = '⏳ Teste...';
+        const cardStatus = document.getElementById(`intStatus_${type}`) || statusEl;
+        if (cardStatus) {
+          cardStatus.className = 'int-card-status';
+          cardStatus.textContent = '⏳ Teste...';
+        }
         await saveIntegrations();
         try {
           const res = await fetch('/api/integrations/test', {
@@ -107,9 +111,15 @@
             body: JSON.stringify({ type })
           });
           const data = await res.json();
-          if (statusEl) statusEl.textContent = data.ok ? `✅ ${data.message}` : `❌ ${data.message}`;
+          if (cardStatus) {
+            cardStatus.className = `int-card-status ${data.ok ? 'ok' : 'err'}`;
+            cardStatus.textContent = data.ok ? `✅ ${data.message}` : `❌ ${data.message}`;
+          }
         } catch (err) {
-          if (statusEl) statusEl.textContent = `❌ ${err.message}`;
+          if (cardStatus) {
+            cardStatus.className = 'int-card-status err';
+            cardStatus.textContent = `❌ ${err.message}`;
+          }
         }
       });
     });
