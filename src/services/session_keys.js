@@ -37,6 +37,7 @@ class SessionKeyStore {
   }
 
   getSessionId(req) {
+    if (req._snSid) return req._snSid;
     const cookies = this.parseCookies(req);
     const sid = cookies.sn_sid || '';
     return /^[a-f0-9]{32}$/.test(sid) ? sid : null;
@@ -46,13 +47,9 @@ class SessionKeyStore {
     let sid = this.getSessionId(req);
     if (!sid) {
       sid = crypto.randomBytes(16).toString('hex');
-      const prev = res.getHeader('Set-Cookie');
+      req._snSid = sid;
       const cookie = `sn_sid=${sid}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`;
-      if (prev) {
-        res.setHeader('Set-Cookie', Array.isArray(prev) ? [...prev, cookie] : [prev, cookie]);
-      } else {
-        res.setHeader('Set-Cookie', cookie);
-      }
+      res.setHeader('Set-Cookie', cookie);
     }
     return sid;
   }
