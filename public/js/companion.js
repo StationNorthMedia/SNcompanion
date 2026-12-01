@@ -2317,29 +2317,13 @@ class CompanionEngine {
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-    if (!SpeechRecognition) {
-      btns.forEach(btn => {
-        btn.addEventListener('click', triggerFallbackInput);
-      });
-      return;
-    }
-
-    let recognition;
-    try {
-      recognition = new SpeechRecognition();
-      recognition.lang = this.getLocaleCode();
-      recognition.continuous = false;
-      recognition.interimResults = true;
-      this.recognition = recognition;
-    } catch (err) {
-      btns.forEach(btn => btn.addEventListener('click', triggerFallbackInput));
-      return;
-    }
-
     let isRecording = false;
     let latestTranscript = '';
     let sentThisSession = false;
     let hadErrorToast = false;
+    let mediaRecorder = null;
+    let mediaStream = null;
+    let mediaChunks = [];
 
     const setRecordingState = (rec) => {
       isRecording = rec;
@@ -2354,15 +2338,100 @@ class CompanionEngine {
       const clean = String(text || '').trim();
       if (!clean || sentThisSession) return;
       sentThisSession = true;
-      this.logEvent('speech', 'submit_transcript', { text: clean, lang: recognition.lang });
+      this.logEvent('speech', 'submit_transcript', { text: clean, lang: this.getLocaleCode() });
       userInput.value = clean;
       showToast(`✓ Verstanden: "${clean}"`, 2200);
       try { this.showSignalWaveOverlay('voice'); } catch (e) {}
       onSend();
     };
 
+    const stopMediaRecorder = () => {
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        try { mediaRecorder.stop(); } catch (e) {}
+      }
+      setRecordingState(false);
+    };
+
+    const startMediaRecorder = async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        triggerFallbackInput();
+        return;
+      }
+      try {
+        sentThisSession = false;
+        mediaChunks = [];
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : (MediaRecorder.isTypeSupported('audio/ogg') ? 'audio/ogg' : '');
+        mediaRecorder = mimeType ? new MediaRecorder(mediaStream, { mimeType }) : new MediaRecorder(mediaStream);
+
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) mediaChunks.push(ev.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          setRecordingState(false);
+          if (mediaStream) {
+            mediaStream.getTracks().forEach(t => t.stop());
+            mediaStream = null;
+          }
+          if (!mediaChunks.length) { hideToast(); return; }
+          const blob = new Blob(mediaChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+          showToast('⏳ Verarbeite Sprache...', 0);
+          const reader = new FileReader();
+          reader.onload = async () => {
+            try {
+              const res = await fetch('/api/stt', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  audioBase64: reader.result,
+                  mimeType: blob.type || 'audio/webm',
+                  lang: this.getLocaleCode()
+                })
+              });
+              const data = await res.json();
+              if (res.ok && data.text) {
+                submitTranscript(data.text);
+              } else {
+                showToast(data.error ? `⚠️ ${data.error}` : 'Kein Text erkannt', 3000);
+              }
+            } catch (err) {
+              showToast(`⚠️ Sprach-Upload: ${err.message}`, 3000);
+            }
+          };
+          reader.readAsDataURL(blob);
+        };
+
+        mediaRecorder.start();
+        setRecordingState(true);
+        showToast('🎙️ Aufnahme läuft... (zum Senden erneut klicken)', 0);
+      } catch (err) {
+        setRecordingState(false);
+        showToast('⚠️ Mikrofon-Zugriff blockiert oder nicht gefunden', 3500);
+      }
+    };
+
+    let recognition = null;
+    if (SpeechRecognition) {
+      try {
+        recognition = new SpeechRecognition();
+        recognition.lang = this.getLocaleCode();
+        recognition.continuous = false;
+        recognition.interimResults = true;
+        this.recognition = recognition;
+      } catch (err) {
+        recognition = null;
+      }
+    }
+
     btns.forEach(btn => {
       btn.addEventListener('click', () => {
+        const useServerStt = !recognition || localStorage.getItem('prefer_media_recorder') === '1';
+        if (useServerStt) {
+          if (!isRecording) startMediaRecorder();
+          else stopMediaRecorder();
+          return;
+        }
         if (!isRecording) {
           try {
             latestTranscript = '';
@@ -2375,9 +2444,8 @@ class CompanionEngine {
             showToast('🎙️ Ich höre dir zu... sprich jetzt!', 0);
           } catch (e) {
             this.logEvent('speech', 'recognition_start_failed', { error: e.message });
-            console.warn('SpeechRecognition start failed, fallback:', e);
             setRecordingState(false);
-            triggerFallbackInput();
+            startMediaRecorder();
           }
         } else {
           try { recognition.stop(); } catch (e) {}
@@ -2385,6 +2453,8 @@ class CompanionEngine {
         }
       });
     });
+
+    if (!recognition) return;
 
     recognition.onresult = (e) => {
       let combined = '';
@@ -2416,11 +2486,11 @@ class CompanionEngine {
       hadErrorToast = true;
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
         showToast('⚠️ Mikrofon-Zugriff im Browser blockiert (in Adressleiste freigeben)', 4000);
-        setTimeout(triggerFallbackInput, 1500);
       } else if (e.error === 'no-speech') {
         showToast('Kein Ton erkannt – bitte noch einmal versuchen', 2500);
       } else if (e.error === 'network') {
-        showToast('⚠️ Spracherkennung: Netzwerkfehler (Google Speech nicht erreichbar)', 3500);
+        localStorage.setItem('prefer_media_recorder', '1');
+        startMediaRecorder();
       } else {
         showToast(`⚠️ Mikrofon: ${e.error}`, 3000);
       }

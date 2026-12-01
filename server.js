@@ -629,6 +629,87 @@ function getLocalScenarioResponse(prompt, companion = 'lyra') {
   if (handleMediaRoutes(req, res, STORAGE_DIR)) return;
   if (await handleStationNorthStreamRoutes(req, res)) return;
 
+  // Endpoint: POST /api/stt (Universelle Spracherkennung via Gemini für Vivaldi, Firefox & alle Browser)
+  if (req.url === '/api/stt' && req.method === 'POST') {
+    let body = '';
+    let aborted = false;
+    req.on('data', chunk => {
+      if (body.length + chunk.length > 10 * 1024 * 1024) {
+        aborted = true;
+        res.writeHead(413, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Audio zu groß' }));
+        req.destroy();
+        return;
+      }
+      body += chunk;
+    });
+    req.on('end', () => {
+      if (aborted) return;
+      try {
+        const payload = JSON.parse(body || '{}');
+        const apiKey = serverConfig.apiKey || process.env.GEMINI_API_KEY || '';
+        if (!apiKey) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Kein Gemini API-Key auf dem Server konfiguriert' }));
+          return;
+        }
+        const mimeType = String(payload.mimeType || 'audio/webm').split(';')[0].trim();
+        const dataBase64 = String(payload.audioBase64 || '').replace(/^data:[^;]+;base64,/, '');
+        const lang = payload.lang || 'de-DE';
+        if (!dataBase64) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Leeres Audio' }));
+          return;
+        }
+
+        const postData = JSON.stringify({
+          contents: [{
+            role: 'user',
+            parts: [
+              { text: `Transkribiere exakt das gesprochene Wort aus dieser Audioaufnahme (${lang}). Gib ausschließlich den reinen gesprochenen Text ohne Anführungszeichen und ohne Erklärungen zurück. Falls nichts gesprochen wurde, gib einen leeren String zurück.` },
+              { inlineData: { mimeType, data: dataBase64 } }
+            ]
+          }],
+          generationConfig: { temperature: 0.0, maxOutputTokens: 250 }
+        });
+
+        const sttReq = https.request(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(postData) }
+          },
+          (sttRes) => {
+            let respBody = '';
+            sttRes.on('data', d => respBody += d);
+            sttRes.on('end', () => {
+              try {
+                const parsed = JSON.parse(respBody);
+                const text = (parsed.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+                logEvent('speech', 'server_stt_result', { len: text.length, status: sttRes.statusCode });
+                res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+                res.end(JSON.stringify({ text }));
+              } catch (e) {
+                res.writeHead(500, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ error: 'STT Parse Error' }));
+              }
+            });
+          }
+        );
+        sttReq.on('error', (err) => {
+          res.writeHead(502, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: err.message }));
+        });
+        sttReq.write(postData);
+        sttReq.end();
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: err.message }));
+      }
+    });
+    return;
+  }
+
   // Endpoint: GET /api/config (Liefert Status & Modell – NIEMALS den API-Key!)
   if (req.url === '/api/config' && req.method === 'GET') {
     const hasKey = Boolean(serverConfig.apiKey || process.env.GEMINI_API_KEY);
