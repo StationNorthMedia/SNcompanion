@@ -2022,10 +2022,10 @@ class CompanionEngine {
   async handleStationNorthMediaCommand(text, currentSession, timeStr) {
     if (!window.snPlayer) return false;
     const t = text.toLowerCase();
-    const isOff = /\b(aus|stopp|stop|beende|schalt.*aus|mach.*aus|leise)\b/i.test(t) && !/\b(an|ein|start)\b/i.test(t);
-    const isOn = /\b(an|ein|start|mach|schalte|spiel)\b/i.test(t);
-    const mentionsTv = /\b(fernseher|tv|glucke|station north tv)\b/i.test(t);
-    const mentionsRadio = /\b(musik|radio|manjaro|devran|mucke)\b/i.test(t);
+    const isOff = /(ausmachen|ausschalten|abstellen|abschalten|stoppen|beenden|\baus\b|\bstopp\b|\bstop\b)/i.test(t) && !/(anmachen|anschalten|einschalten|\ban\b|\bein\b|\bstart)/i.test(t);
+    const isOn = /(anmachen|anschalten|einschalten|anstellen|starten|hören|schauen|gucken|sehen|abspielen|\ban\b|\bein\b|\bstart|\bmach|\bschalt|\bspiel|\bmöchte|\bwill\b)/i.test(t);
+    const mentionsTv = /(fernseher|fernsehen|\btv\b|glucke|station north tv)/i.test(t);
+    const mentionsRadio = /(musik|radio|manjaro|devran|mucke|sender)/i.test(t);
 
     if (!mentionsTv && !mentionsRadio) return false;
     if (!isOff && !isOn) return false;
