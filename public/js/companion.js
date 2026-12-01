@@ -2265,6 +2265,25 @@ class CompanionEngine {
       const targetScene = data.scene || 'persona_casual';
       const replyTime = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 
+      if (data.playAction && window.snPlayer) {
+        const { type, query } = data.playAction;
+        if (type === 'jellyfin') {
+          fetch(`/api/integrations/jellyfin/search?q=${encodeURIComponent(query || '')}`)
+            .then(r => r.json())
+            .then(j => {
+              const item = j.items && j.items[0];
+              if (item) window.snPlayer.playChannel({ id: `jf_${item.id}`, name: `🎬 ${item.name}`, type: 'video', url: item.streamUrl });
+            }).catch(() => {});
+        } else if (type === 'navidrome') {
+          fetch(`/api/integrations/navidrome/search?q=${encodeURIComponent(query || '')}`)
+            .then(r => r.json())
+            .then(n => {
+              const song = n.songs && n.songs[0];
+              if (song) window.snPlayer.playChannel({ id: `nav_${song.id}`, name: `🎵 ${song.artist ? song.artist + ' – ' : ''}${song.title}`, type: 'radio', url: song.streamUrl });
+            }).catch(() => {});
+        }
+      }
+
       // Verknüpfe die Frage mit der erkannten Persona
       if (userMsgObj) {
         userMsgObj.sceneKey = targetScene;

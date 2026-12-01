@@ -949,7 +949,12 @@ WICHTIG FÜR STATION NORTH & DIE FIGUREN:
   • Interieur: Feinstes Vollleder.
   • Soundsystem: Originales Harman & Kardon-Soundsystem ab Werk – überragende Akustik und massiver Tiefbass für die Frequenz. Erfinde niemals andere Marken wie Bang & Olufsen oder Bastel-Racks im Kofferraum!
 
-MERKE: Wenn die Frage nicht ganz eindeutig zu einem Spezialgebiet gehört, wähle IMMER [SCENE:persona_casual].`;
+MERKE: Wenn die Frage nicht ganz eindeutig zu einem Spezialgebiet gehört, wähle IMMER [SCENE:persona_casual].
+
+MEDIA-PLAYER STEUERUNG (Optional bei konkretem Abspielwunsch im Gespräch):
+Wenn der Nutzer dich im Gespräch bittet, einen zuvor besprochenen oder genannten Film/Song direkt im Player zu starten (z. B. "Ja, mach den an", "Spiel den vorigen Film ab", "Sprich den Player an"), hänge zusätzlich genau EIN Action-Tag an:
+- [PLAY_JELLYFIN:<Exakter Filmtitel>]
+- [PLAY_NAVIDROME:<Songtitel oder Künstler>]`;
 
           const snMatch = findStationNorthMatch(prompt);
           const integrationCtx = await getIntegrationContextForChat(STORAGE_DIR, sessionKeys.getSessionId(req) || 'default', prompt);
@@ -1063,6 +1068,17 @@ MERKE: Wenn die Frage nicht ganz eindeutig zu einem Spezialgebiet gehört, wähl
 
                 const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || 'Entschuldigung, ich konnte keine Antwort generieren.';
                 
+                // Extract optional Media Play Action tag ([PLAY_JELLYFIN:...] / [PLAY_NAVIDROME:...])
+                let playAction = null;
+                const playMatch = rawText.match(/\[(PLAY_JELLYFIN|PLAY_NAVIDROME):([^\]]+)\]/i);
+                if (playMatch) {
+                  playAction = {
+                    type: playMatch[1].toUpperCase() === 'PLAY_NAVIDROME' ? 'navidrome' : 'jellyfin',
+                    query: playMatch[2].trim()
+                  };
+                  rawText = rawText.replace(playMatch[0], '').trim();
+                }
+
                 // Extract Scene tag
                 let scene = 'persona_casual';
                 let reply = rawText;
@@ -1086,12 +1102,12 @@ MERKE: Wenn die Frage nicht ganz eindeutig zu einem Spezialgebiet gehört, wähl
                   }
                 }
 
-                logEvent('chat', 'gemini_success', { prompt, model, scene, realAI: true, replyLength: reply.length });
+                logEvent('chat', 'gemini_success', { prompt, model, scene, realAI: true, replyLength: reply.length, playAction });
                 res.writeHead(200, {
                   'Content-Type': 'application/json',
                   'Access-Control-Allow-Origin': '*'
                 });
-                res.end(JSON.stringify({ reply, spoken: reply, scene, model, realAI: true }));
+                res.end(JSON.stringify({ reply, spoken: reply, scene, playAction, model, realAI: true }));
               } catch (parseErr) {
                 res.writeHead(500, { 'Content-Type': 'application/json' });
                 res.end(JSON.stringify({ error: 'Parse Error: ' + parseErr.message }));
