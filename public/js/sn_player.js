@@ -190,8 +190,9 @@
         radioVis.style.display = 'none';
         this.videoEl.style.display = 'block';
         this.applyVolume(true);
+        const streamUrl = ch.url + (ch.url.includes('?') ? '&' : '?') + '_t=' + Date.now();
         if (this.videoEl.canPlayType('application/vnd.apple.mpegurl')) {
-          this.videoEl.src = ch.url;
+          this.videoEl.src = streamUrl;
           this.videoEl.play().catch(() => {});
         } else {
           const ok = await this.loadHlsLibrary();
@@ -199,18 +200,18 @@
             this.hls = new window.Hls({
               enableWorker: true,
               lowLatencyMode: false,
-              liveSyncDurationCount: 4,
-              liveMaxLatencyDurationCount: 10,
+              liveSyncDurationCount: 5,
+              liveMaxLatencyDurationCount: 12,
               maxBufferLength: 35,
               maxMaxBufferLength: 70,
-              maxBufferHole: 2.5,
+              maxBufferHole: 3.0,
               nudgeOffset: 0.5,
-              nudgeMaxRetry: 10,
+              nudgeMaxRetry: 12,
               fragLoadingMaxRetry: 8,
               manifestLoadingMaxRetry: 8,
               levelLoadingMaxRetry: 8
             });
-            this.hls.loadSource(ch.url);
+            this.hls.loadSource(streamUrl);
             this.hls.attachMedia(this.videoEl);
             this.hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
               this.videoEl.play().catch(() => {});
@@ -226,11 +227,11 @@
                   if (this.isPlaying && this.currentChannel?.id === ch.id) {
                     this.playChannel(ch);
                   }
-                }, 1000);
+                }, 800);
               }
             });
           } else {
-            this.videoEl.src = ch.url;
+            this.videoEl.src = streamUrl;
             this.videoEl.play().catch(() => {});
           }
         }
@@ -248,12 +249,29 @@
 
     startTvWatchdog() {
       if (this._watchdogTimer) clearInterval(this._watchdogTimer);
+      let lastTime = -1;
+      let stallCount = 0;
       this._watchdogTimer = setInterval(() => {
         if (!this.isPlaying || this.currentChannel?.type !== 'tv' || !this.videoEl) return;
         if (this.videoEl.paused && !this.userPaused) {
           this.videoEl.play().catch(() => {});
+          return;
         }
-      }, 1500);
+        const cur = this.videoEl.currentTime || 0;
+        if (Math.abs(cur - lastTime) < 0.05) {
+          stallCount++;
+          if (stallCount === 2 && this.hls) {
+            try { this.hls.startLoad(); } catch (e) {}
+            this.videoEl.play().catch(() => {});
+          } else if (stallCount >= 3) {
+            stallCount = 0;
+            this.playChannel(this.currentChannel);
+          }
+        } else {
+          stallCount = 0;
+        }
+        lastTime = cur;
+      }, 2000);
     }
 
     stopMediaElements() {
