@@ -370,17 +370,48 @@ async function getIntegrationContextForChat(storageDir, sid, promptText) {
         : '[KALENDER-TERMINE HEUTE/MORGEN]: Keine Termine eingetragen.');
     } catch (e) {}
   }
-  if (cfg.jellyfinUrl && cfg.jellyfinApiKey && /(jellyfin|jelly\s*finn|jelly\s*film|videodatenbank|mediathek|film|filme|serie|serien|ordner|vorschlag|empfehl)/i.test(t)) {
+  if (cfg.jellyfinUrl && cfg.jellyfinApiKey && /(jellyfin|jelly\s*finn|jelly\s*film|videodatenbank|mediathek|film|filme|serie|serien|ordner|genre|vorschlag|empfehl|gucken|schauen|abend)/i.test(t)) {
     try {
       const authHeaders = { Authorization: `MediaBrowser Token="${cfg.jellyfinApiKey}"` };
-      const [fRes, iRes] = await Promise.all([
+      const [fRes, gRes] = await Promise.all([
         requestUrl(`${cfg.jellyfinUrl}/Library/MediaFolders`, { headers: authHeaders }),
-        requestUrl(`${cfg.jellyfinUrl}/Items?Recursive=true&IncludeItemTypes=Movie,Series&SortBy=DateCreated&SortOrder=Descending&Limit=12`, { headers: authHeaders })
+        requestUrl(`${cfg.jellyfinUrl}/Genres?Recursive=true&Limit=30`, { headers: authHeaders })
       ]);
       const folders = (JSON.parse(fRes.body || '{}').Items || []).map(f => f.Name).filter(Boolean);
-      const titles = (JSON.parse(iRes.body || '{}').Items || []).map(it => `${it.Name} (${it.Type})`).filter(Boolean);
-      if (folders.length || titles.length) {
-        parts.push(`[JELLYFIN BIBLIOTHEKEN/ORDNER]: ${folders.join(', ')}\n[NEUESTE TITEL AUF JELLYFIN]: ${titles.join(' | ')}\n(Wenn der Nutzer nach Vorschlägen oder Ordnern fragt, nutze diese echten Daten und sag ihm, welchen genauen Titel oder Ordner er starten kann.)`);
+      const genres = (JSON.parse(gRes.body || '{}').Items || []).map(g => g.Name).filter(Boolean);
+      const matchedGenre = genres.find(g => t.includes(g.toLowerCase()));
+
+      const itemsUrl = matchedGenre
+        ? `${cfg.jellyfinUrl}/Items?Recursive=true&IncludeItemTypes=Movie,Series&Genres=${encodeURIComponent(matchedGenre)}&Fields=Overview,ProductionYear,Genres&SortBy=Random&Limit=10`
+        : `${cfg.jellyfinUrl}/Items?Recursive=true&IncludeItemTypes=Movie,Series&Fields=Overview,ProductionYear,Genres&SortBy=DateCreated&SortOrder=Descending&Limit=10`;
+      const iRes = await requestUrl(itemsUrl, { headers: authHeaders });
+      const titles = (JSON.parse(iRes.body || '{}').Items || []).map(it => {
+        const yr = it.ProductionYear ? ` (${it.ProductionYear})` : '';
+        const ov = it.Overview ? ` – ${String(it.Overview).slice(0, 90).replace(/\s+/g, ' ')}...` : '';
+        return `• ${it.Name}${yr} [${it.Type}]${ov}`;
+      });
+      if (folders.length || genres.length || titles.length) {
+        parts.push(
+          `[JELLYFIN DATENBANK-ZUGRIFF LIVE]:\n` +
+          `Ordner: ${folders.join(', ')}\n` +
+          `Verfügbare Genres: ${genres.join(', ')}\n` +
+          `${matchedGenre ? `Treffer für Genre "${matchedGenre}"` : 'Aktuelle/Zufällige Titel'}:\n${titles.join('\n')}\n` +
+          `(Berate den Nutzer anhand dieser echten Server-Daten. Du kannst ihm sagen, dass er jeden Titel direkt per „Mach den Film <Titel> an“ starten kann.)`
+        );
+      }
+    } catch (e) {}
+  }
+  if (cfg.navidromeUrl && cfg.navidromeUser && /(navidrome|musik|album|alben|genre|song|playlist|hören)/i.test(t)) {
+    try {
+      const auth = buildSubsonicAuth(cfg.navidromeUser, cfg.navidromePassword || '');
+      const [gRes, aRes] = await Promise.all([
+        requestUrl(`${cfg.navidromeUrl}/rest/getGenres.view?${auth}`),
+        requestUrl(`${cfg.navidromeUrl}/rest/getAlbumList2.view?${auth}&type=random&size=10`)
+      ]);
+      const genres = (JSON.parse(gRes.body || '{}')['subsonic-response']?.genres?.genre || []).slice(0, 20).map(g => g.value);
+      const albums = (JSON.parse(aRes.body || '{}')['subsonic-response']?.albumList2?.album || []).map(a => `${a.artist || ''} – ${a.name}`).filter(Boolean);
+      if (genres.length || albums.length) {
+        parts.push(`[NAVIDROME DATENBANK-ZUGRIFF LIVE]:\nGenres: ${genres.join(', ')}\nBeispiel-Alben: ${albums.join(' | ')}`);
       }
     } catch (e) {}
   }
