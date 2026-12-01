@@ -2353,9 +2353,10 @@ class CompanionEngine {
       const clean = String(text || '').trim();
       if (!clean || sentThisSession) return;
       sentThisSession = true;
+      this.logEvent('speech', 'submit_transcript', { text: clean, lang: recognition.lang });
       userInput.value = clean;
       showToast(`✓ Verstanden: "${clean}"`, 2200);
-      this.showSignalWaveOverlay('voice');
+      try { this.showSignalWaveOverlay('voice'); } catch (e) {}
       onSend();
     };
 
@@ -2367,10 +2368,12 @@ class CompanionEngine {
             sentThisSession = false;
             hadErrorToast = false;
             recognition.lang = this.getLocaleCode();
+            this.logEvent('speech', 'recognition_start', { lang: recognition.lang });
             recognition.start();
             setRecordingState(true);
             showToast('🎙️ Ich höre dir zu... sprich jetzt!', 0);
           } catch (e) {
+            this.logEvent('speech', 'recognition_start_failed', { error: e.message });
             console.warn('SpeechRecognition start failed, fallback:', e);
             setRecordingState(false);
             triggerFallbackInput();
@@ -2390,6 +2393,7 @@ class CompanionEngine {
         if (e.results[i].isFinal) hasFinal = true;
       }
       latestTranscript = combined.trim();
+      this.logEvent('speech', 'recognition_result', { len: latestTranscript.length, hasFinal });
       if (latestTranscript) {
         userInput.value = latestTranscript;
       }
@@ -2399,7 +2403,13 @@ class CompanionEngine {
       }
     };
 
+    recognition.onnomatch = () => {
+      this.logEvent('speech', 'recognition_nomatch', {});
+      showToast('⚠️ Sprache nicht verstanden – bitte erneut versuchen', 2500);
+    };
+
     recognition.onerror = (e) => {
+      this.logEvent('speech', 'recognition_error', { error: e.error });
       console.warn('SpeechRecognition error:', e.error);
       setRecordingState(false);
       hadErrorToast = true;
@@ -2416,6 +2426,7 @@ class CompanionEngine {
     };
 
     recognition.onend = () => {
+      this.logEvent('speech', 'recognition_end', { sent: sentThisSession, len: latestTranscript.length });
       setRecordingState(false);
       if (!sentThisSession && latestTranscript) {
         submitTranscript(latestTranscript);
