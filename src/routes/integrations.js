@@ -203,8 +203,20 @@ async function handleIntegrationsRoutes(req, res, { storageDir, sessionKeys }) {
         }
         if (type === 'jellyfin') {
           if (!cfg.jellyfinUrl || !cfg.jellyfinApiKey) return sendJson(res, 400, { ok: false, message: 'Jellyfin URL oder API-Key fehlt' });
-          const r = await requestUrl(`${cfg.jellyfinUrl}/System/Info`, { headers: { 'X-Emby-Token': cfg.jellyfinApiKey } });
-          return sendJson(res, r.status === 200 ? 200 : 400, { ok: r.status === 200, message: r.status === 200 ? 'Jellyfin verbunden!' : `HTTP ${r.status}` });
+          const r = await requestUrl(`${cfg.jellyfinUrl}/System/Info`, {
+            headers: {
+              Authorization: `MediaBrowser Token="${cfg.jellyfinApiKey}"`,
+              'X-Emby-Token': cfg.jellyfinApiKey
+            }
+          });
+          let label = 'Jellyfin verbunden!';
+          if (r.status === 200) {
+            try {
+              const info = JSON.parse(r.body || '{}');
+              if (info.ServerName) label = `Jellyfin verbunden (${info.ServerName} v${info.Version || ''})!`;
+            } catch (e) {}
+          }
+          return sendJson(res, r.status === 200 ? 200 : 400, { ok: r.status === 200, message: r.status === 200 ? label : `HTTP ${r.status}` });
         }
         if (type === 'webhook') {
           if (!cfg.webhookUrl) return sendJson(res, 400, { ok: false, message: 'Webhook-URL fehlt' });
