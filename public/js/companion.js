@@ -562,20 +562,26 @@ class CompanionEngine {
   }
 
   loadTasks() {
+    let stored = null;
     try {
-      const stored = localStorage.getItem('lyra_companion_tasks');
+      stored = localStorage.getItem('lyra_companion_tasks');
       if (stored) {
         this.tasks = JSON.parse(stored);
+      } else {
+        this.tasks = [];
       }
     } catch (e) {
       this.tasks = [];
     }
 
-    // Wenn keine aktiven Aufgaben vorhanden sind (z. B. nach Ablauf der Timer), Standard-Demo-Aufgaben frisch generieren
-    const activeTasks = (this.tasks || []).filter(t => !t.completed);
-    if (!this.tasks || this.tasks.length === 0 || activeTasks.length === 0) {
+    // Standard-Demo-Aufgaben nur ein einziges Mal beim allerersten Besuch anlegen
+    const initialized = localStorage.getItem('lyra_tasks_initialized') === '1';
+    if (stored === null && !initialized) {
       this.tasks = this.getDefaultTasks();
       this.saveTasks();
+      try { localStorage.setItem('lyra_tasks_initialized', '1'); } catch (e) {}
+    } else if (!initialized) {
+      try { localStorage.setItem('lyra_tasks_initialized', '1'); } catch (e) {}
     }
 
     this.renderTaskList();
