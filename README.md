@@ -5,7 +5,7 @@
 <h1 align="center">Station North — Visual Voice-First AI Companion</h1>
 
 <p align="center">
-  <strong>An embodied, voice-first AI companion workspace with 31 dynamic outfits, live lip-sync, neural TTS, multimodal uploads, integrated live Radio/TV with audio ducking, and 1-click <code>.zip</code> companion imports.</strong>
+  <strong>An embodied, voice-first AI companion workspace with 31 dynamic outfits, live lip-sync, neural cloud TTS, multimodal file uploads, integrated live Radio &amp; TV with automatic audio ducking, and 1-click <code>.zip</code> companion imports.</strong>
 </p>
 
 <p align="center">
@@ -17,37 +17,66 @@
 
 ---
 
+## 📸 Interface Showcase (Desktop 16:9 & Mobile 9:16)
+
+### Desktop 16:9 — Sidebar Open & Welcome Tour
+The left sidebar gives you instant access to proactive **Companion Tasks / Timers**, **Demo Topics**, and **Settings** (bottom of the sidebar). On first launch, your companion greets you with an interactive quick tour.
+
+![Desktop 16:9 with Sidebar Open](docs/screenshots/desktop_16x9_sidebar_open.png)
+
+### Desktop 16:9 — Collapsed Sidebar, Live Radio Pop-up & Audio Ducking
+Collapse the sidebar for maximum chat and stage space. Saying *"Turn on the music"* or *"Turn on TV"* opens the **draggable, minimizable Station North Media Pop-up** (`HLS` Live TV + `MP3` Radio). Whenever you speak or your companion replies, stream volume automatically ducks to 12% (`Ducking` badge).
+
+![Desktop 16:9 with Collapsed Sidebar and Radio Popup](docs/screenshots/desktop_16x9_popup_collapsed.png)
+
+### Desktop 16:9 — Settings, Companion Switcher & `.zip` Import
+Switch between built-in companions, change voice/language, test your personal Gemini API key, or import custom `.zip` companion packages.
+
+![Desktop 16:9 Settings Modal](docs/screenshots/desktop_16x9_settings.png)
+
+### Mobile 9:16 — Portrait Stage & Slide-Out Navigation Drawer
+Fully responsive on phones and tablets with a clean vertical layout and slide-out menu drawer.
+
+| Mobile Portrait (Main View) | Mobile Portrait (Sidebar Open) |
+| :---: | :---: |
+| <img src="docs/screenshots/mobile_9x16_main.png" width="320" alt="Mobile 9:16 Main View"> | <img src="docs/screenshots/mobile_9x16_sidebar.png" width="320" alt="Mobile 9:16 Sidebar Open"> |
+
+---
+
 ## 👥 Meet the Built-in Companions
 
-Each companion has a unique voice, personality (`persona.md`), custom facial anchors (eyes, mouth visemes, signature effects like The Boss's glowing cigarette & pixel smoke), and **31 thematic outfits** that switch automatically based on what you talk about.
+Each companion has its own voice profile, system prompt (`persona.md`), calibrated facial anchors (eyes, mouth visemes, and signature effects like The Boss's glowing cigarette ember & animated pixel smoke), and **31 thematic outfits** that switch automatically to match the conversation topic.
 
 | **Lyra** | **The Boss** | **The Queen (Faith)** |
 | :---: | :---: | :---: |
 | <img src="public/companions/lyra/preview.png" width="220" alt="Lyra"> | <img src="public/companions/the_boss/preview.png" width="220" alt="The Boss"> | <img src="public/companions/the_queen/preview.png" width="220" alt="The Queen"> |
-| *Warm, versatile AI companion* | *Ruhrpott Patron & Grid Architect* | *Voice & Soul of Station North* |
+| *Warm, versatile AI companion* | *Industrial Patron & Grid Architect* | *Voice & Soul of Station North* |
 | <img src="public/companions/lyra/wardrobe/persona_chef.png" width="220" alt="Lyra Chef"> | <img src="public/companions/the_boss/wardrobe/persona_mechanic.png" width="220" alt="Boss Mechanic"> | <img src="public/companions/the_queen/wardrobe/persona_gamer.png" width="220" alt="Queen Gamer"> |
 
 ---
 
-## ✨ What This App Can Do
+## ✨ Key Features
 
-- **🎭 31 Dynamic Roles & Wardrobes:** Ask about cooking, car repairs, contracts, coding, medicine, or music — your companion automatically changes clothes and background to match.
-- **🎙️ Universal Voice Input (Works in Chrome, Vivaldi, Firefox & Mobile):**
+- **🎭 31 Dynamic Roles & Wardrobes:** Talk about cooking, car diagnostics, legal contracts, coding, medicine, or music — your companion automatically switches into the matching outfit and background.
+- **🎙️ Universal Voice Input (Chrome, Vivaldi, Firefox & Mobile):**
   - Uses native browser `SpeechRecognition` where available (e.g., Android Chrome).
-  - Automatically falls back to direct microphone recording (`MediaRecorder` → `ffmpeg` 16 kHz WAV → Gemini STT) on browsers without Google Speech (such as Vivaldi or Firefox on Linux).
-- **🔊 Neural Cloud TTS + SHA-256 Cache:** Sentence-by-sentence voice output with real-time mouth visemes, blinking, breathing, and server-side audio caching (`storage/cache/tts/`) to save API credits.
-- **📻 Station North Live Radio & TV Pop-up:** Say or type *"Mach Musik an"*, *"Mach Fernseher an"*, or *"Mach Musik aus"* to open a draggable, minimizable live Radio/TV player (`play.m3u` HLS + MP3) with **automatic audio ducking** whenever you speak or the companion replies.
-- **➕ Multimodal Uploads:** Attach images (`PNG`, `JPG`, `WEBP`) or audio files (`MP3`, `WAV`, `OGG`) directly in the chat bar.
-- **🧠 Long-Term Memory & Proactive Tasks:** Remembers user facts (`storage/memory/`) and triggers scheduled reminders with voice alerts.
-- **📦 1-Click Companion `.zip` Import:** Upload new custom companions directly in **Settings** (bottom of the left sidebar `☰`).
+  - Automatically falls back to direct microphone recording (`MediaRecorder` → server-side `ffmpeg` 16 kHz WAV conversion → Gemini transcription) on browsers without built-in Google Speech (such as Vivaldi or Firefox on Linux).
+- **🔊 Neural Cloud TTS + SHA-256 Cache:** Sentence-by-sentence voice output synced with mouth visemes, natural blinking, breathing, and server-side audio caching (`storage/cache/tts/`) to eliminate duplicate API calls.
+- **📻 Integrated Live Radio & TV Pop-up:** Say or type *"Turn on the music"*, *"Turn on TV"*, or *"Turn off the music"* to launch the floating player (`play.m3u` HLS + MP3) with automatic voice ducking.
+- **➕ Multimodal Uploads:** Click the **`+`** button next to the input box to attach images (`PNG`, `JPG`, `WEBP`) or audio files (`MP3`, `WAV`, `OGG`) for AI analysis.
+- **🧠 Long-Term Memory & Proactive Tasks:** Remembers user facts (`storage/memory/`) and triggers scheduled reminders with chime and voice alerts.
+- **📦 1-Click Companion `.zip` Import:** Upload new custom companions directly in **Settings** (at the bottom of the left sidebar `☰`).
 
 ---
 
-## 🐳 Quick Start with Docker (Recommended)
+## 🐳 Step-by-Step Docker Guide (Beginner Friendly)
 
-You don't need Node.js, FFmpeg, or Python installed on your host — the Docker image bundles everything automatically.
+You **do not** need Node.js, FFmpeg, or Python installed on your host machine. The Docker image includes everything out of the box.
 
-### Option A: Docker Compose (CLI)
+### Option 1: Docker Compose (Terminal)
+
+1. Make sure **Docker** and **Docker Compose** are installed on your server or PC.
+2. Clone this repository and start the container:
 
 ```bash
 git clone https://github.com/StationNorthMedia/SNcompanion.git
@@ -55,12 +84,25 @@ cd SNcompanion
 docker compose up -d --build
 ```
 
-Then open **`http://localhost:8443`** (or `http://<your-server-ip>:8443`).
+3. Open **`http://localhost:8443`** (or `http://<your-server-ip>:8443`) in your browser.
 
-### Option B: Portainer Stack (Copy & Paste)
+> Want a different port? Set `HOST_PORT=9000 docker compose up -d --build`.
 
-1. In Portainer, go to **Stacks → Add stack** and choose **Web editor** (or **Repository** pointing to `https://github.com/StationNorthMedia/SNcompanion.git`).
-2. Paste this stack:
+---
+
+### Option 2: Portainer Stack (Web UI, Copy & Paste)
+
+If you manage your server with **Portainer**:
+
+1. Open Portainer and go to **Stacks → Add stack**.
+2. Give the stack a name (e.g. `sncompanion`) and select **Web editor**.
+3. Create two empty folders on your server for persistent data (or adjust the paths below to match your server):
+
+```bash
+mkdir -p /path/to/docker/sncompanion/storage /path/to/docker/sncompanion/logs
+```
+
+4. Paste this configuration into the Portainer **Web editor** (replace `/path/to/docker/sncompanion` with your actual server folder path, or use `./sncompanion/...`):
 
 ```yaml
 services:
@@ -75,8 +117,8 @@ services:
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       - GEMINI_MODEL=${GEMINI_MODEL:-gemini-3.5-flash-lite}
     volumes:
-      - /home/plex/Docker/sncompanion/storage:/app/storage
-      - /home/plex/Docker/sncompanion/logs:/app/logs
+      - /path/to/docker/sncompanion/storage:/app/storage
+      - /path/to/docker/sncompanion/logs:/app/logs
       - companions_data:/app/public/companions
     restart: unless-stopped
 
@@ -84,29 +126,39 @@ volumes:
   companions_data:
 ```
 
-3. Click **Deploy the stack**.
+> **Why is `companions_data` a named volume?**
+> Mapping an empty host folder directly onto `/app/public/companions` would hide the built-in companions (Lyra, The Boss, The Queen) on first boot. A named volume automatically copies the built-in companions from the image on first start while keeping any `.zip` companions you import later across updates.
 
-> [!IMPORTANT]
-> **Microphone requires HTTPS (unless on `localhost`)**:
-> Browsers block microphone access over plain `http://` on LAN/Internet IPs. Put this container behind **Cloudflare Tunnel**, **Nginx Proxy Manager**, **Caddy**, or **Tailscale Serve** (`tailscale serve --bg 8443`) so users access it via `https://`.
-> Also, use a **subdomain** (e.g., `https://ai.yourdomain.com`), not a subfolder (`/companion/`).
+5. Click **Deploy the stack**. Portainer will download the repository, build the image, and start the container on port `8443`.
+
+---
+
+### 🌐 Important: HTTPS for Microphone & Mobile Access
+
+Modern browsers **block the microphone** on plain `http://` URLs (except `localhost`). To use voice input from phones, tablets, or remote browsers:
+
+- **Use a Reverse Proxy or Tunnel with HTTPS** pointing to port `8443` of your server:
+  - **Cloudflare Tunnel:** Add a Public Hostname (e.g., `ai.yourdomain.com`) → Service `HTTP` → `http://<server-ip>:8443`.
+  - **Nginx Proxy Manager / Caddy / Traefik:** Proxy a subdomain to port `8443` with Let's Encrypt SSL enabled.
+  - **Tailscale Serve (Private Network):** Run `tailscale serve --bg 8443` on the host for instant zero-config HTTPS inside your tailnet.
+- **Always use a dedicated subdomain** (e.g. `https://ai.yourdomain.com`), **not** a subfolder path (`/companion/`), because the app and PWA Service Worker use root-relative API paths (`/api/...`).
 
 ---
 
 ## 🔑 Privacy & "Bring Your Own Key" (BYOK)
 
-If you host this app publicly for friends or users, **leave `GEMINI_API_KEY` empty** in your Docker configuration:
+If you host this app for friends or public users, **leave `GEMINI_API_KEY` empty** in your Docker configuration:
 
-1. Every new visitor gets a **4-step Onboarding Wizard** on first visit.
-2. Users enter **their own free Gemini API key** (created in 30 seconds at [aistudio.google.com/apikey](https://aistudio.google.com/apikey)).
-3. The key is stored **strictly server-side per browser session** via an `HttpOnly` cookie (`sn_sid`) — it is never exposed in `localStorage`, URLs, or shared between users.
-4. Even without an API key, visitors can test all 31 companion roles and Station North Radio & TV.
+1. Every first-time visitor is greeted by a **4-step Onboarding Wizard**.
+2. Users enter **their own free Google Gemini API key** (created in 30 seconds at [aistudio.google.com/apikey](https://aistudio.google.com/apikey)).
+3. The key is stored **exclusively on the server per browser session** using an `HttpOnly` cookie (`sn_sid`) — it is never written to `localStorage`, URLs, or shared with other visitors.
+4. Even without an API key, visitors can still explore all 31 companion roles and stream Station North Radio & TV.
 
 ---
 
 ## 💻 Running Without Docker (Bare Metal)
 
-Requires **Node.js 18+** (optional: `ffmpeg` for Vivaldi/Firefox STT and `python3` for `.zip` companion imports):
+Requires **Node.js 18+** (optional: `ffmpeg` for Vivaldi/Firefox audio transcription and `python3` for `.zip` companion imports):
 
 ```bash
 git clone https://github.com/StationNorthMedia/SNcompanion.git
@@ -114,13 +166,13 @@ cd SNcompanion
 node server.js
 ```
 
-Open `http://localhost:3000` (or `https://localhost:3443` if local `cert.pem`/`key.pem` are present).
+Open `http://localhost:3000` (or `https://localhost:3443` if local `cert.pem` and `key.pem` exist).
 
 ---
 
 ## 📦 Modular Companion `.zip` Format
 
-Every companion in `public/companions/<id>/` follows the exact same portable structure (ready to zip and import via **Settings → Import Companion `.zip`**):
+Every companion in `public/companions/<id>/` uses the exact same self-contained layout. You can create your own character, zip the folder, and import it directly in **Settings**:
 
 ```text
 <id>/
@@ -140,7 +192,7 @@ Every companion in `public/companions/<id>/` follows the exact same portable str
     └── persona_<role>.png  # Per-role outfits (falls back to base/avatar.png)
 ```
 
-Validate all installed companion packages anytime with:
+Validate all companion packages anytime with:
 ```bash
 node tools/validate_companion.js
 ```
@@ -160,6 +212,7 @@ node tools/validate_companion.js
 │   ├── station_north_lexicon.json
 │   └── demo_seeds/         # Localized starter chats (de.json, en.json)
 ├── tools/                  # validate_companion.js, import_companion_zip.py, wardrobe_process.py
+├── docs/screenshots/       # Desktop 16:9 & Mobile 9:16 documentation screenshots
 └── public/
     ├── index.html · sw.js · manifest.json
     ├── css/ · js/ · locales/ · ui/ · roles/

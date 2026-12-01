@@ -2027,33 +2027,38 @@ class CompanionEngine {
   async handleStationNorthMediaCommand(text, currentSession, timeStr) {
     if (!window.snPlayer) return false;
     const t = text.toLowerCase();
-    const isOff = /(ausmachen|ausschalten|abstellen|abschalten|stoppen|beenden|\baus\b|\bstopp\b|\bstop\b)/i.test(t) && !/(anmachen|anschalten|einschalten|\ban\b|\bein\b|\bstart)/i.test(t);
-    const isOn = /(anmachen|anschalten|einschalten|anstellen|starten|hören|schauen|gucken|sehen|abspielen|\ban\b|\bein\b|\bstart|\bmach|\bschalt|\bspiel|\bmöchte|\bwill\b)/i.test(t);
-    const mentionsTv = /(fernseher|fernsehen|\btv\b|glucke|station north tv)/i.test(t);
-    const mentionsRadio = /(musik|radio|manjaro|devran|mucke|sender)/i.test(t);
+    const isOff = /(ausmachen|ausschalten|abstellen|abschalten|stoppen|beenden|turn\s*off|switch\s*off|stop\s+(the\s+)?(music|radio|tv|television)|\baus\b|\bstopp\b|\bstop\b)/i.test(t) && !/(anmachen|anschalten|einschalten|turn\s*on|\ban\b|\bein\b|\bstart)/i.test(t);
+    const isOn = /(anmachen|anschalten|einschalten|anstellen|starten|hören|schauen|gucken|sehen|abspielen|turn\s*on|switch\s*on|play\s+(some\s+|the\s+)?(music|radio|tv)|listen\s+to|\ban\b|\bein\b|\bstart|\bmach|\bschalt|\bspiel|\bmöchte|\bwill\b)/i.test(t);
+    const mentionsTv = /(fernseher|fernsehen|television|\btv\b|glucke|station north tv)/i.test(t);
+    const mentionsRadio = /(musik|music|radio|manjaro|devran|mucke|sender)/i.test(t);
 
     if (!mentionsTv && !mentionsRadio) return false;
     if (!isOff && !isOn) return false;
 
+    const isEn = this.currentLanguage === 'en';
     let reply = '';
     if (isOff) {
       if (mentionsTv) {
         window.snPlayer.stop('tv');
-        reply = 'Alles klar, ich habe Station North TV ausgeschaltet.';
+        reply = isEn ? 'Got it, I turned off Station North TV.' : 'Alles klar, ich habe Station North TV ausgeschaltet.';
       } else {
         window.snPlayer.stop('radio');
-        reply = 'Alles klar, die Musik ist aus.';
+        reply = isEn ? 'Got it, the music is off.' : 'Alles klar, die Musik ist aus.';
       }
     } else if (mentionsTv) {
       const ch = await window.snPlayer.playType('tv', 'sn-tv');
-      reply = `Station North TV läuft jetzt im Pop-up (${ch?.name || 'Live'}).`;
+      reply = isEn
+        ? `Station North TV is now live in the popup (${ch?.name || 'Live'}).`
+        : `Station North TV läuft jetzt im Pop-up (${ch?.name || 'Live'}).`;
     } else {
       const pref = t.includes('devran') ? 'devran' : 'manjaro-lounge';
       const ch = await window.snPlayer.playType('radio', pref);
       if (this.scenes && this.scenes['persona_dj']) {
         this.switchScene('persona_dj', false);
       }
-      reply = `Alles klar, ich starte ${ch?.name || 'Station North Radio'}. Wenn du sprichst, regele ich die Musik automatisch leiser.`;
+      reply = isEn
+        ? `Starting ${ch?.name || 'Station North Radio'}. Volume will duck automatically whenever we talk.`
+        : `Alles klar, ich starte ${ch?.name || 'Station North Radio'}. Wenn du sprichst, regele ich die Musik automatisch leiser.`;
     }
 
     const replyTime = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
