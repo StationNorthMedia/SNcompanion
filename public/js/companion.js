@@ -280,6 +280,15 @@ class CompanionEngine {
     // 5. Alle Demo-Sessions in die Zielsprache übersetzen
     if (this.sessions && this.i18nData.scenarios) {
       this.sessions.forEach(session => {
+        if (!session.isDemo) {
+          if (session.messages && session.messages.length === 1 && session.messages[0].role === 'model') {
+            const g = this.getCompanionGreeting(session.companionId || this.currentCompanionId);
+            session.title = this.currentLanguage === 'en' ? '✨ New Chat' : '✨ Neuer Chat';
+            session.messages[0].text = g.text;
+            session.messages[0].spoken = g.spoken;
+          }
+          return;
+        }
         if (session.sceneKey && this.i18nData.scenarios[session.sceneKey]) {
           const sc = this.i18nData.scenarios[session.sceneKey];
           const scene = this.scenes[session.sceneKey] || {};
@@ -937,7 +946,7 @@ class CompanionEngine {
     // 1. Initialer Standard-Chat für den aktiven Begleiter ganz oben als aktiver Chat
     const initialSession = {
       id: 'session_' + Date.now(),
-      title: 'Neuer Chat',
+      title: this.currentLanguage === 'en' ? '✨ New Chat' : '✨ Neuer Chat',
       sceneKey: greeting.sceneKey,
       companionId: this.currentCompanionId,
       isDemo: false,
