@@ -2038,12 +2038,14 @@ class CompanionEngine {
     const t = text.toLowerCase();
     const isOff = /(ausmachen|ausschalten|abstellen|abschalten|stoppen|beenden|turn\s*off|switch\s*off|stop\s+(the\s+)?(music|radio|tv|television|film|video)|\baus\b|\bstopp\b|\bstop\b)/i.test(t) && !/(anmachen|anschalten|einschalten|turn\s*on|\ban\b|\bein\b|\bstart)/i.test(t);
     const isOn = /(anmachen|anschalten|einschalten|anstellen|starten|hören|schauen|gucken|sehen|abspielen|turn\s*on|switch\s*on|play\s+(some\s+|the\s+)?(music|radio|tv|movie|film)|listen\s+to|\ban\b|\bein\b|\bstart|\bmach|\bschalt|\bspiel|\bmöchte|\bwill\b)/i.test(t);
-    const mentionsJellyfin = /(jellyfin|jelly\s*film|\bfilme?\b|\bmovie\b|\bclip\b|\bvideo\b)/i.test(t);
+    const isQuestionOrBrowse = /(\?|welche|was\s+gibts|was\s+gibt|was\s+liegt|was\s+habe|ordnerstruktur|vorschlag|empfehl|zeig\s+mir\s+alle)/i.test(t);
+    const mentionsJellyfin = /(jellyfin|jelly\s*finn|jelly\s*film|videodatenbank|\bfilme?\b|\bmovie\b|\bclip\b|\bvideo\b)/i.test(t);
     const mentionsNavidrome = /(navidrome|subsonic|musikbibliothek)/i.test(t);
     const mentionsTv = /(fernseher|fernsehen|television|\btv\b|glucke|station north tv)/i.test(t);
     const mentionsRadio = /(musik|music|radio|manjaro|devran|mucke|sender)/i.test(t);
 
     if (!mentionsTv && !mentionsRadio && !mentionsJellyfin && !mentionsNavidrome) return false;
+    if (isQuestionOrBrowse && !isOff) return false;
     if (!isOff && !isOn) return false;
 
     const isEn = this.currentLanguage === 'en';
@@ -2058,16 +2060,26 @@ class CompanionEngine {
       }
     } else if (mentionsJellyfin) {
       try {
-        const libMatch = text.match(/(?:ordner|bereich|bibliothek|folder|library)\s+([a-z0-9äöüß _-]+?)(?:\s+(?:an|ab|auf|start|bitte)|$)/i);
-        const libParam = libMatch ? `?library=${encodeURIComponent(libMatch[1].trim())}` : '';
-        const res = await fetch(`/api/integrations/jellyfin/search${libParam}`);
-        const data = await res.json();
-        const item = data.items && data.items[0];
-        if (!item) {
-          reply = isEn ? 'No movies found in Jellyfin (or Jellyfin not configured yet in Settings).' : 'Ich habe keinen Film in deinem Jellyfin gefunden (oder Jellyfin ist noch nicht in den Einstellungen gespeichert).';
+        const trailingEmptyFolder = /\b(ordner|bereich|bibliothek)\s*$/i.test(t);
+        if (trailingEmptyFolder) {
+          const fRes = await fetch('/api/integrations/jellyfin/folders');
+          const fData = await fRes.json();
+          const names = (fData.folders || []).map(f => f.name).filter(Boolean);
+          reply = names.length
+            ? `Welchen Ordner auf Jellyfin soll ich starten? Ich sehe dort: **${names.join(', ')}**.`
+            : 'Welchen Ordner auf Jellyfin meinst du?';
         } else {
-          await window.snPlayer.playChannel({ id: `jf_${item.id}`, name: `🎬 ${item.name}`, type: 'video', url: item.streamUrl });
-          reply = isEn ? `Starting "${item.name}" from your Jellyfin server!` : `Alles klar, ich starte „${item.name}“ direkt aus deinem Jellyfin!`;
+          const libMatch = text.match(/(?:ordner|bereich|bibliothek|folder|library)\s+([a-z0-9äöüß _-]+?)(?:\s+(?:an|ab|auf|start|bitte)|$)/i);
+          const libParam = libMatch ? `?library=${encodeURIComponent(libMatch[1].trim())}` : '';
+          const res = await fetch(`/api/integrations/jellyfin/search${libParam}`);
+          const data = await res.json();
+          const item = data.items && data.items[0];
+          if (!item) {
+            reply = isEn ? 'No movies found in Jellyfin (or Jellyfin not configured yet in Settings).' : 'Ich habe keinen Film in deinem Jellyfin gefunden (oder Jellyfin ist noch nicht in den Einstellungen gespeichert).';
+          } else {
+            await window.snPlayer.playChannel({ id: `jf_${item.id}`, name: `🎬 ${item.name}`, type: 'video', url: item.streamUrl });
+            reply = isEn ? `Starting "${item.name}" from your Jellyfin server!` : `Alles klar, ich starte „${item.name}“ direkt aus deinem Jellyfin!`;
+          }
         }
       } catch (e) {
         reply = isEn ? 'Could not reach Jellyfin.' : 'Ich konnte deinen Jellyfin-Server gerade nicht erreichen.';

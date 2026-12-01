@@ -272,6 +272,22 @@ async function handleIntegrationsRoutes(req, res, { storageDir, sessionKeys }) {
     return true;
   }
 
+  // Jellyfin Ordner/Bibliotheken auflisten
+  if (urlObj.pathname === '/api/integrations/jellyfin/folders' && req.method === 'GET') {
+    const sid = sessionKeys.getSessionId(req) || 'default';
+    const cfg = getUserIntegrations(storageDir, sid);
+    if (!cfg.jellyfinUrl || !cfg.jellyfinApiKey) return sendJson(res, 400, { error: 'Jellyfin nicht konfiguriert' }), true;
+    try {
+      const r = await requestUrl(`${cfg.jellyfinUrl}/Library/MediaFolders`, {
+        headers: { Authorization: `MediaBrowser Token="${cfg.jellyfinApiKey}"` }
+      });
+      const folders = (JSON.parse(r.body || '{}').Items || []).map(f => ({ id: f.Id, name: f.Name }));
+      return sendJson(res, 200, { folders }), true;
+    } catch (e) {
+      return sendJson(res, 500, { error: e.message }), true;
+    }
+  }
+
   // Jellyfin Suche & Stream-Proxy (inkl. Bibliotheks-/Ordner-Filter & Range-Forwarding)
   if (urlObj.pathname === '/api/integrations/jellyfin/search' && req.method === 'GET') {
     const sid = sessionKeys.getSessionId(req) || 'default';
@@ -352,6 +368,20 @@ async function getIntegrationContextForChat(storageDir, sid, promptText) {
       parts.push(evs.length
         ? `[KALENDER-TERMINE HEUTE/MORGEN]:\n${evs.map(e => '- ' + e).join('\n')}`
         : '[KALENDER-TERMINE HEUTE/MORGEN]: Keine Termine eingetragen.');
+    } catch (e) {}
+  }
+  if (cfg.jellyfinUrl && cfg.jellyfinApiKey && /(jellyfin|jelly\s*finn|jelly\s*film|videodatenbank|mediathek|film|filme|serie|serien|ordner|vorschlag|empfehl)/i.test(t)) {
+    try {
+      const authHeaders = { Authorization: `MediaBrowser Token="${cfg.jellyfinApiKey}"` };
+      const [fRes, iRes] = await Promise.all([
+        requestUrl(`${cfg.jellyfinUrl}/Library/MediaFolders`, { headers: authHeaders }),
+        requestUrl(`${cfg.jellyfinUrl}/Items?Recursive=true&IncludeItemTypes=Movie,Series&SortBy=DateCreated&SortOrder=Descending&Limit=12`, { headers: authHeaders })
+      ]);
+      const folders = (JSON.parse(fRes.body || '{}').Items || []).map(f => f.Name).filter(Boolean);
+      const titles = (JSON.parse(iRes.body || '{}').Items || []).map(it => `${it.Name} (${it.Type})`).filter(Boolean);
+      if (folders.length || titles.length) {
+        parts.push(`[JELLYFIN BIBLIOTHEKEN/ORDNER]: ${folders.join(', ')}\n[NEUESTE TITEL AUF JELLYFIN]: ${titles.join(' | ')}\n(Wenn der Nutzer nach Vorschlägen oder Ordnern fragt, nutze diese echten Daten und sag ihm, welchen genauen Titel oder Ordner er starten kann.)`);
+      }
     } catch (e) {}
   }
   return parts.length ? `\n\n${parts.join('\n')}` : '';
