@@ -2328,7 +2328,7 @@ class CompanionEngine {
       recognition = new SpeechRecognition();
       recognition.lang = this.getLocaleCode();
       recognition.continuous = false;
-      recognition.interimResults = false;
+      recognition.interimResults = true;
       this.recognition = recognition;
     } catch (err) {
       btns.forEach(btn => btn.addEventListener('click', triggerFallbackInput));
@@ -2336,6 +2336,9 @@ class CompanionEngine {
     }
 
     let isRecording = false;
+    let latestTranscript = '';
+    let sentThisSession = false;
+    let hadErrorToast = false;
 
     const setRecordingState = (rec) => {
       isRecording = rec;
@@ -2346,10 +2349,24 @@ class CompanionEngine {
       });
     };
 
+    const submitTranscript = (text) => {
+      const clean = String(text || '').trim();
+      if (!clean || sentThisSession) return;
+      sentThisSession = true;
+      userInput.value = clean;
+      showToast(`✓ Verstanden: "${clean}"`, 2200);
+      this.showSignalWaveOverlay('voice');
+      onSend();
+    };
+
     btns.forEach(btn => {
       btn.addEventListener('click', () => {
         if (!isRecording) {
           try {
+            latestTranscript = '';
+            sentThisSession = false;
+            hadErrorToast = false;
+            recognition.lang = this.getLocaleCode();
             recognition.start();
             setRecordingState(true);
             showToast('🎙️ Ich höre dir zu... sprich jetzt!', 0);
@@ -2361,38 +2378,50 @@ class CompanionEngine {
         } else {
           try { recognition.stop(); } catch (e) {}
           setRecordingState(false);
-          hideToast();
         }
       });
     });
 
     recognition.onresult = (e) => {
-      const transcript = e.results && e.results[0] && e.results[0][0] && e.results[0][0].transcript;
-      setRecordingState(false);
-      if (transcript) {
-        userInput.value = transcript;
-        showToast(`✓ Verstanden: "${transcript}"`, 2200);
-        this.showSignalWaveOverlay('voice');
-        onSend();
+      let combined = '';
+      let hasFinal = false;
+      for (let i = 0; i < e.results.length; i++) {
+        combined += e.results[i][0]?.transcript || '';
+        if (e.results[i].isFinal) hasFinal = true;
+      }
+      latestTranscript = combined.trim();
+      if (latestTranscript) {
+        userInput.value = latestTranscript;
+      }
+      if (hasFinal && latestTranscript) {
+        setRecordingState(false);
+        submitTranscript(latestTranscript);
       }
     };
 
     recognition.onerror = (e) => {
       console.warn('SpeechRecognition error:', e.error);
       setRecordingState(false);
+      hadErrorToast = true;
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
         showToast('⚠️ Mikrofon-Zugriff im Browser blockiert (in Adressleiste freigeben)', 4000);
         setTimeout(triggerFallbackInput, 1500);
       } else if (e.error === 'no-speech') {
         showToast('Kein Ton erkannt – bitte noch einmal versuchen', 2500);
+      } else if (e.error === 'network') {
+        showToast('⚠️ Spracherkennung: Netzwerkfehler (Google Speech nicht erreichbar)', 3500);
       } else {
-        hideToast();
+        showToast(`⚠️ Mikrofon: ${e.error}`, 3000);
       }
     };
 
     recognition.onend = () => {
       setRecordingState(false);
-      hideToast();
+      if (!sentThisSession && latestTranscript) {
+        submitTranscript(latestTranscript);
+      } else if (!sentThisSession && !hadErrorToast) {
+        hideToast();
+      }
     };
   }
 
