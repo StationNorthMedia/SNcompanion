@@ -1,18 +1,32 @@
 const { readTasks, writeTasks } = require('../services/task_scheduler');
 
 function computeInitialTargetTime(payload) {
-  if (payload.type === 'checklist') return null;
-  if (payload.timeOfDay && /^\d{2}:\d{2}$/.test(payload.timeOfDay)) {
-    const [hh, mm] = payload.timeOfDay.split(':').map(Number);
-    const d = new Date();
-    d.setHours(hh, mm, 0, 0);
-    if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1);
-    if (payload.repeat === 'weekdays') {
-      while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+  if (payload.scheduleMode === 'none' || payload.type === 'checklist') return null;
+
+  if (payload.scheduleMode === 'datetime' || (payload.dueDate || payload.timeOfDay)) {
+    const now = new Date();
+    const dateStr = payload.dueDate && /^\d{4}-\d{2}-\d{2}$/.test(payload.dueDate)
+      ? payload.dueDate
+      : now.toISOString().slice(0, 10);
+    const timeStr = payload.timeOfDay && /^\d{2}:\d{2}$/.test(payload.timeOfDay)
+      ? payload.timeOfDay
+      : `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+    const d = new Date(`${dateStr}T${timeStr}:00`);
+    if (!isNaN(d.getTime())) {
+      if (!payload.dueDate && d.getTime() <= Date.now()) {
+        d.setDate(d.getDate() + 1);
+      }
+      if (payload.repeat === 'weekdays') {
+        while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+      }
+      return d.getTime();
     }
-    return d.getTime();
   }
-  return payload.targetTime || (Date.now() + 10 * 60000);
+
+  if (payload.targetTime) return Number(payload.targetTime);
+  const mins = Number(payload.minutes || 10);
+  return Date.now() + (isNaN(mins) ? 10 : mins) * 60000;
 }
 
 function handleTasksRoutes(req, res, { storageDir, sessionKeys, taskScheduler }) {
@@ -52,13 +66,33 @@ function handleTasksRoutes(req, res, { storageDir, sessionKeys, taskScheduler })
           return;
         }
 
+        if (payload.action === 'toggle_item' && payload.id && typeof payload.itemIndex === 'number') {
+          const t = tasks.find(x => x.id === payload.id);
+          if (t && Array.isArray(t.checklist) && t.checklist[payload.itemIndex]) {
+            t.checklist[payload.itemIndex].done = !t.checklist[payload.itemIndex].done;
+          }
+          writeTasks(storageDir, tasks);
+          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+          res.end(JSON.stringify({ status: 'ok', tasks }));
+          return;
+        }
+
+        const checklist = Array.isArray(payload.checklist)
+          ? payload.checklist.map(it => ({ text: String(it.text || it || '').trim(), done: Boolean(it.done) })).filter(it => it.text)
+          : [];
+        const prompt = String(payload.prompt || '').trim();
+        const computedType = prompt ? 'prompt' : (checklist.length && payload.scheduleMode === 'none' ? 'checklist' : 'reminder');
+
         const task = {
           id: payload.id || `task_${Date.now()}`,
           title: String(payload.title || '').trim(),
-          type: payload.type || 'reminder', // 'reminder' | 'checklist' | 'prompt'
-          repeat: payload.repeat || 'once',   // 'once' | 'daily' | 'weekdays' | 'weekly'
+          type: computedType,
+          scheduleMode: payload.scheduleMode || 'timer',
+          repeat: payload.repeat || 'once',
+          dueDate: payload.dueDate || '',
           timeOfDay: payload.timeOfDay || '',
-          prompt: String(payload.prompt || '').trim(),
+          prompt,
+          checklist,
           sceneKey: payload.sceneKey || 'persona_casual',
           targetTime: computeInitialTargetTime(payload),
           sessionId: sid,

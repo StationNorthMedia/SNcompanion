@@ -2302,3 +2302,107 @@ html, body {
 .int-card-status.err {
   color: #bf616a;
 }
+
+/* Unified Task Card, Mode Tabs & Checklists */
+.task-modal-card {
+  max-width: 520px;
+}
+.task-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.task-mode-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #d8dee9;
+  border-radius: 8px;
+  padding: 7px 6px;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.task-mode-btn.active {
+  background: rgba(136, 192, 208, 0.22);
+  border-color: #88c0d0;
+  color: #eceff4;
+  font-weight: 600;
+}
+.task-prompt-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 92px;
+  resize: vertical;
+  background: rgba(15, 19, 26, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  color: #eceff4;
+  padding: 10px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+.task-checklist-preview {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.task-checklist-preview li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 0.82rem;
+  color: #eceff4;
+}
+.task-checklist-preview button {
+  background: none;
+  border: none;
+  color: #bf616a;
+  cursor: pointer;
+  font-weight: 700;
+}
+.server-task-box {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.server-task-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(136, 192, 208, 0.2);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.8rem;
+}
+.server-task-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: #eceff4;
+}
+.server-task-check-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.server-task-check-list label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: #d8dee9;
+}
+.server-task-check-list label.checked {
+  text-decoration: line-through;
+  opacity: 0.6;
+}

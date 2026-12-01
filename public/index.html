@@ -223,66 +223,88 @@
 
   <!-- Modal 1: Neue Companion-Aufgabe -->
   <div class="modal-overlay" id="taskModal">
-    <div class="modal-card">
+    <div class="modal-card task-modal-card">
       <div class="modal-header">
-        <h3 data-i18n="modal_new_task_title">⏱️ Neue Companion-Aufgabe</h3>
+        <h3 data-i18n="modal_new_task_title">⚡ Neue Aufgabe / Liste / KI-Job</h3>
         <button id="closeTaskModalBtn" class="close-btn">✕</button>
       </div>
       <div class="modal-body">
         <div class="form-group">
-          <label for="taskTypeSelect">Aufgaben-Typ:</label>
-          <select id="taskTypeSelect">
-            <option value="reminder">⏰ Erinnerung / Wecker</option>
-            <option value="prompt">🧠 Geplanter KI-Prompt / Briefing</option>
-            <option value="checklist">✅ Checkliste / To-Do (ohne Timer)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="taskTitleInput" data-i18n="label_task_title">Titel / Woran erinnern?</label>
+          <label for="taskTitleInput" data-i18n="label_task_title">Titel der Aufgabe oder Liste:</label>
           <input 
             type="text" 
             id="taskTitleInput" 
-            placeholder="z.B. Morgen-Briefing, Ofen ausstellen, Milch kaufen"
+            placeholder="z. B. Morgen-Briefing, Einkaufsliste, Ofen ausstellen"
             autocomplete="off"
           >
         </div>
-        <div class="form-group" id="taskPromptGroup" style="display:none;">
-          <label for="taskPromptInput">KI-Prompt zur Ausführung:</label>
-          <input type="text" id="taskPromptInput" placeholder="z.B. Gib mir Wetter, Termine und 3 neue Vokabeln">
-        </div>
-        <div class="form-group" id="taskTimingGroup">
-          <label data-i18n="label_task_timer">Zeitplan &amp; Wiederholung:</label>
-          <div class="task-preset-row">
-            <button type="button" class="preset-btn" data-min="5">5 Min</button>
-            <button type="button" class="preset-btn active" data-min="10">10 Min</button>
-            <button type="button" class="preset-btn" data-min="15">15 Min</button>
-            <button type="button" class="preset-btn" data-min="30">30 Min</button>
-            <button type="button" class="preset-btn" data-min="60">1 Std</button>
+
+        <hr class="settings-divider">
+        <div class="form-group">
+          <label>⏰ Wann soll ausgelöst werden?</label>
+          <div class="task-mode-tabs" id="taskScheduleModeTabs">
+            <button type="button" class="task-mode-btn active" data-mode="timer">⏱️ In X Minuten</button>
+            <button type="button" class="task-mode-btn" data-mode="datetime">📅 Datum &amp; Uhrzeit</button>
+            <button type="button" class="task-mode-btn" data-mode="none">📝 Ohne Timer (Liste)</button>
           </div>
-          <div style="display:flex; gap:8px; margin-top:8px;">
-            <input type="number" id="taskCustomMinutes" value="10" min="1" max="1440" style="width:90px;" placeholder="Min">
-            <input type="time" id="taskTimeInput" title="Oder feste Uhrzeit" style="flex:1;">
-            <select id="taskRepeatSelect" style="flex:1;">
-              <option value="once">Einmalig</option>
-              <option value="daily">Täglich</option>
-              <option value="weekdays">Werktags (Mo–Fr)</option>
-              <option value="weekly">Wöchentlich</option>
+          <input type="hidden" id="taskScheduleMode" value="timer">
+
+          <div id="taskTimerSection" style="margin-top:10px;">
+            <div class="task-preset-row">
+              <button type="button" class="preset-btn" data-min="5">5 Min</button>
+              <button type="button" class="preset-btn active" data-min="10">10 Min</button>
+              <button type="button" class="preset-btn" data-min="15">15 Min</button>
+              <button type="button" class="preset-btn" data-min="30">30 Min</button>
+              <button type="button" class="preset-btn" data-min="60">1 Std</button>
+            </div>
+            <input type="number" id="taskCustomMinutes" value="10" min="1" max="1440" style="margin-top:8px;" placeholder="Minuten">
+          </div>
+
+          <div id="taskDatetimeSection" style="display:none; margin-top:10px;">
+            <div class="int-two-cols">
+              <input type="date" id="taskDateInput" title="Datum">
+              <input type="time" id="taskTimeInput" title="Uhrzeit">
+            </div>
+            <select id="taskRepeatSelect" style="margin-top:8px;">
+              <option value="once">🔁 Einmalig</option>
+              <option value="daily">🔁 Täglich</option>
+              <option value="weekdays">🔁 Werktags (Mo–Fr)</option>
+              <option value="weekly">🔁 Wöchentlich</option>
             </select>
           </div>
         </div>
+
+        <hr class="settings-divider">
         <div class="form-group">
-          <label for="taskContextSelect" data-i18n="label_task_persona">Passendes Outfit für Lyra:</label>
+          <label>☑️ Checkliste / Unterpunkte (Optional):</label>
+          <div class="int-btn-row">
+            <input type="text" id="taskChecklistNewItem" placeholder="Punkt eingeben &amp; + klicken (z. B. Milch, Öl prüfen)" style="flex:1; min-width:0;">
+            <button type="button" id="taskChecklistAddBtn" class="api-key-test-btn">＋</button>
+          </div>
+          <ul id="taskChecklistPreview" class="task-checklist-preview"></ul>
+        </div>
+
+        <hr class="settings-divider">
+        <div class="form-group">
+          <label for="taskPromptInput">🧠 KI-Auftrag bei Fälligkeit (Optional):</label>
+          <textarea id="taskPromptInput" class="task-prompt-textarea" rows="4" placeholder="z. B. Gib mir ein kurzes Morgen-Briefing mit aktuellem Wetter, meinen heutigen Terminen und einem guten Film-Vorschlag aus Jellyfin."></textarea>
+          <small class="field-hint">Leer lassen für normale Erinnerung/Liste – oder ausführlichen Prompt hinterlegen, den der Companion automatisch ausführt und vorliest.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="taskContextSelect" data-i18n="label_task_persona">🎭 Passendes Outfit für Companion:</label>
           <select id="taskContextSelect">
-            <option value="persona_chef">🍳 Küche & Kochen</option>
-            <option value="persona_mechanic">🔧 Kfz & Werkstatt</option>
-            <option value="persona_casual">🌅 Alltag & Schreibtisch</option>
-            <option value="persona_doctor">🩺 Gesundheit & Medizin</option>
-            <option value="persona_delivery">📦 Logistik & Pakete</option>
-            <option value="persona_developer">💻 Software & Coding</option>
+            <option value="persona_casual">🌅 Alltag &amp; Schreibtisch</option>
+            <option value="persona_chef">🍳 Küche &amp; Kochen</option>
+            <option value="persona_mechanic">🔧 Kfz &amp; Werkstatt</option>
+            <option value="persona_doctor">🩺 Gesundheit &amp; Medizin</option>
+            <option value="persona_delivery">📦 Logistik &amp; Pakete</option>
+            <option value="persona_developer">💻 Software &amp; Coding</option>
+            <option value="persona_dj">🎧 Musik &amp; Lounge</option>
           </select>
         </div>
         <div class="form-actions">
-          <button id="saveTaskBtn" class="btn-primary" data-i18n="btn_start_task">Aufgabe starten ⏱️</button>
+          <button id="saveTaskBtn" class="btn-primary" data-i18n="btn_start_task">Aufgabe speichern ✓</button>
         </div>
       </div>
     </div>
