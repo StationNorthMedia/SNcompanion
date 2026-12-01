@@ -1,18 +1,17 @@
-version: '3.8'
-
 services:
   companion:
     build: .
     container_name: sncompanion
     ports:
       - "3000:3000"
+      - "3443:3443"
     environment:
       - NODE_ENV=production
       - PORT=3000
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       - GEMINI_MODEL=${GEMINI_MODEL:-gemini-3.5-flash-lite}
     volumes:
-      - ./public/personas:/app/public/personas
+      - ./public/companions:/app/public/companions
+      - ./storage:/app/storage
       - ./logs:/app/logs
     restart: unless-stopped
-
