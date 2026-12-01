@@ -174,6 +174,9 @@
       this.stopMediaElements();
       this.currentChannel = ch;
       this.isPlaying = true;
+      if (window.companionApp && window.companionApp.updateDocumentTitle) {
+        window.companionApp.updateDocumentTitle();
+      }
 
       const select = this.popupEl.querySelector('#snChannelSelect');
       if (select.options.length !== this.channels.length) {
@@ -300,6 +303,9 @@
       this.stopMediaElements();
       this.isPlaying = false;
       this.currentChannel = null;
+      if (window.companionApp && window.companionApp.updateDocumentTitle) {
+        window.companionApp.updateDocumentTitle();
+      }
       if (this.popupEl) this.popupEl.style.display = 'none';
       return true;
     }

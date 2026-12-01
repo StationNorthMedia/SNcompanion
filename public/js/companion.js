@@ -2347,6 +2347,8 @@ class CompanionEngine {
     const setRecordingState = (rec) => {
       isRecording = rec;
       if (window.snPlayer) window.snPlayer.setDucking(rec, 'mic');
+      if (rec) this.updateDocumentTitle('🎙️ Listening...');
+      else this.updateDocumentTitle();
       btns.forEach(b => {
         if (rec) b.classList.add('recording');
         else b.classList.remove('recording');
@@ -3174,6 +3176,7 @@ class CompanionEngine {
 
     // Zeige das Overlay mit Voransichts-Zitat an, bis der Ton aus den Boxen schallt
     if (window.snPlayer) window.snPlayer.setDucking(true, 'tts');
+    this.updateDocumentTitle(`🔊 ${this.companionPackage?.name || 'Companion'}`);
     this.showSignalWaveOverlay('synthesize', cleaned);
 
     this.speechQueue = this.prepareSpeechChunks(cleaned);
@@ -3191,6 +3194,7 @@ class CompanionEngine {
     if (!keepOverlay) {
       this.hideSignalWaveOverlay();
       if (window.snPlayer) window.snPlayer.setDucking(false, 'tts');
+      this.updateDocumentTitle();
     }
     this.speechGeneration = (this.speechGeneration || 0) + 1;
     this.isSpeaking = false;
@@ -3446,6 +3450,24 @@ class CompanionEngine {
         this.speak(scene.spoken);
       }
     }
+    this.updateDocumentTitle();
+  }
+
+  updateDocumentTitle(overrideText = null) {
+    if (typeof document === 'undefined') return;
+    if (overrideText) {
+      document.title = `${overrideText} — SN Companion`;
+      return;
+    }
+    const compName = this.companionPackage?.name || 'Lyra';
+    const sceneTitle = this.scenes?.[this.currentSceneKey]?.title || '';
+    let prefix = compName;
+    if (this.isSpeaking) {
+      prefix = `🔊 ${compName}`;
+    } else if (window.snPlayer && window.snPlayer.isPlaying && window.snPlayer.currentChannel) {
+      prefix = window.snPlayer.currentChannel.type === 'tv' ? '📺 SN TV' : '📻 SN Radio';
+    }
+    document.title = sceneTitle ? `${prefix} • ${sceneTitle} — SN Companion` : `${prefix} — SN Companion`;
   }
 
   // =========================================================================
