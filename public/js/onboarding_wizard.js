@@ -83,10 +83,32 @@
           </div>`;
       }
       if (this.step === 2) {
+        const isEn = lang === 'en';
         return `
           <div class="form-group">
-            <label>${lang === 'en' ? 'Gemini API Key (saved on server only)' : 'Gemini API-Key (wird nur auf dem Server gespeichert)'}</label>
-            <input type="password" id="wizKey" value="${this.data.apiKey}" placeholder="${serverHasKey ? '•••••••• (bereits auf Server aktiv)' : 'AIzaSy... (optional)'}">
+            <label>${isEn ? 'Your own Gemini API Key (BYOK)' : 'Dein eigener Gemini API-Key (BYOK)'}</label>
+            <input type="password" id="wizKey" value="${this.data.apiKey}" placeholder="${serverHasKey ? '•••••••• (bereits in deiner Session aktiv)' : 'AIzaSy... (optional)'}">
+            <small class="field-hint" style="display:block; margin-top:6px;">
+              ${isEn
+                ? 'Bring Your Own Key: Your key is stored privately for your browser session only and never shared with other users.'
+                : '<strong>Bring Your Own Key:</strong> Dein Key bleibt privat in deiner eigenen Browser-Sitzung und wird nicht mit anderen Nutzern geteilt.'}
+            </small>
+          </div>
+          <div class="api-key-help-box" style="margin-top:8px;">
+            <div class="help-title">🔑 ${isEn ? 'Get your free Gemini API Key in 30s:' : 'Kostenlosen Gemini-Key in 30 Sekunden erstellen:'}</div>
+            <p style="margin:6px 0;">
+              ${isEn
+                ? 'Sign in with any Google account at Google AI Studio and create a free API key (Free Tier included):'
+                : 'Einfach mit deinem Google-Konto bei Google AI Studio anmelden und einen kostenlosen Key erstellen (Free Tier inklusive):'}
+            </p>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="ai-studio-link-btn">
+              ${isEn ? 'Open Google AI Studio (aistudio.google.com/apikey) ↗' : 'Key auf aistudio.google.com/apikey erstellen ↗'}
+            </a>
+            <small class="field-hint" style="display:block; margin-top:6px;">
+              ${isEn
+                ? 'Tip: Even without a key, you can test all 31 companion roles and Station North Radio & TV right away.'
+                : 'Tipp: Auch ohne Key kannst du alle 31 Rollen-Szenen und Station North Radio & TV direkt ausprobieren.'}
+            </small>
           </div>`;
       }
       if (this.step === 3) {
