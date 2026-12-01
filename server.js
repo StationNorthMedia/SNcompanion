@@ -15,8 +15,8 @@ const { handleMediaRoutes, readUploadedMedia } = require('./src/routes/media');
 const { handleStationNorthStreamRoutes } = require('./src/plugins/station_north_stream');
 const { CacheManager } = require('./src/services/cache_manager');
 
-const PORT = 3000;
-const HTTPS_PORT = 3443;
+const PORT = Number(process.env.PORT) || 3000;
+const HTTPS_PORT = Number(process.env.HTTPS_PORT) || 3443;
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const STORAGE_DIR = path.join(__dirname, 'storage');
 const DATA_DIR = path.join(__dirname, 'data');
