@@ -2119,6 +2119,9 @@ html, body {
   font-size: 0.85rem;
   font-weight: 600;
   color: #eceff4;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
 }
 .sn-player-title-wrap {
   display: flex;

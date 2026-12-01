@@ -78,7 +78,48 @@
       el.querySelector('#snChannelSelect').addEventListener('change', (e) => {
         this.playById(e.target.value);
       });
+
+      this.enableDrag(el, el.querySelector('.sn-player-header'));
       return el;
+    }
+
+    enableDrag(popup, handle) {
+      if (!popup || !handle) return;
+      let dragging = false;
+      let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+      handle.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        dragging = true;
+        const rect = popup.getBoundingClientRect();
+        popup.style.right = 'auto';
+        popup.style.bottom = 'auto';
+        popup.style.left = `${rect.left}px`;
+        popup.style.top = `${rect.top}px`;
+        startX = e.clientX;
+        startY = e.clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+        handle.setPointerCapture(e.pointerId);
+      });
+
+      handle.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const maxLeft = Math.max(0, window.innerWidth - popup.offsetWidth);
+        const maxTop = Math.max(0, window.innerHeight - popup.offsetHeight);
+        const nextLeft = Math.max(0, Math.min(maxLeft, origLeft + (e.clientX - startX)));
+        const nextTop = Math.max(0, Math.min(maxTop, origTop + (e.clientY - startY)));
+        popup.style.left = `${nextLeft}px`;
+        popup.style.top = `${nextTop}px`;
+      });
+
+      const endDrag = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        try { handle.releasePointerCapture(e.pointerId); } catch (err) {}
+      };
+      handle.addEventListener('pointerup', endDrag);
+      handle.addEventListener('pointercancel', endDrag);
     }
 
     async loadHlsLibrary() {
@@ -135,11 +176,35 @@
         } else {
           const ok = await this.loadHlsLibrary();
           if (ok && window.Hls.isSupported()) {
-            this.hls = new window.Hls();
+            this.hls = new window.Hls({
+              enableWorker: true,
+              lowLatencyMode: false,
+              liveSyncDurationCount: 3,
+              liveMaxLatencyDurationCount: 8,
+              maxBufferLength: 30,
+              maxMaxBufferLength: 60,
+              fragLoadingMaxRetry: 6,
+              manifestLoadingMaxRetry: 6,
+              levelLoadingMaxRetry: 6
+            });
             this.hls.loadSource(ch.url);
             this.hls.attachMedia(this.videoEl);
             this.hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
               this.videoEl.play().catch(() => {});
+            });
+            this.hls.on(window.Hls.Events.ERROR, (event, data) => {
+              if (!data || !data.fatal) return;
+              if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) {
+                this.hls.startLoad();
+              } else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) {
+                this.hls.recoverMediaError();
+              } else {
+                setTimeout(() => {
+                  if (this.isPlaying && this.currentChannel?.id === ch.id) {
+                    this.playChannel(ch);
+                  }
+                }, 1000);
+              }
             });
           } else {
             this.videoEl.src = ch.url;
