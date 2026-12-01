@@ -2095,9 +2095,10 @@ html, body {
 /* Station North Radio & TV Floating Pop-up */
 .sn-player-popup {
   position: fixed;
-  top: 72px;
+  bottom: 86px;
   right: 18px;
-  width: 310px;
+  top: auto;
+  width: 300px;
   max-width: calc(100vw - 24px);
   background: rgba(16, 20, 28, 0.96);
   border: 1px solid rgba(136, 192, 208, 0.35);
