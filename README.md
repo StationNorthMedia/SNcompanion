@@ -32,7 +32,7 @@ The left sidebar gives you instant access to proactive **Companion Tasks / Timer
 ### Desktop 16:9 — Collapsed Sidebar, Live Radio Pop-up & Audio Ducking
 Collapse the sidebar for maximum chat and stage space. Saying *"Turn on the music"* or *"Turn on TV"* opens the **draggable, minimizable Station North Media Pop-up** (`HLS` Live TV + `MP3` Radio). Whenever you speak or your companion replies, stream volume automatically ducks to 12% (`Ducking` badge).
 
-![Desktop 16:9 with Collapsed Sidebar and Radio Popup](docs/screenshots/desktop_16x9_popup_collapsed.png)
+![Desktop 16:9 with Collapsed Sidebar and Radio Popup](docs/screenshots/desktop_16x9_radio_popup.png)
 
 ### Desktop 16:9 — Settings, Companion Switcher & `.zip` Import
 Switch between built-in companions, change voice/language, test your personal Gemini API key, or import custom `.zip` companion packages.
@@ -44,7 +44,7 @@ Fully responsive on phones and tablets with a clean vertical layout and slide-ou
 
 | Mobile Portrait (Main View) | Mobile Portrait (Sidebar Open) |
 | :---: | :---: |
-| <img src="docs/screenshots/mobile_9x16_main.png" width="320" alt="Mobile 9:16 Main View"> | <img src="docs/screenshots/mobile_9x16_sidebar.png" width="320" alt="Mobile 9:16 Sidebar Open"> |
+| <img src="docs/screenshots/mobile_9x16_radio_popup.png" width="320" alt="Mobile 9:16 Main View"> | <img src="docs/screenshots/mobile_9x16_sidebar.png" width="320" alt="Mobile 9:16 Sidebar Open"> |
 
 ---
 
