@@ -351,10 +351,50 @@ async function handleIntegrationsRoutes(req, res, { storageDir, sessionKeys }) {
   return false;
 }
 
-async function getIntegrationContextForChat(storageDir, sid, promptText) {
+const JELLYFIN_STOPWORDS = new Set([
+  'ich', 'du', 'er', 'sie', 'es', 'wir', 'ihr', 'mir', 'mich', 'dir', 'dich', 'uns', 'euch',
+  'der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer', 'eines',
+  'und', 'oder', 'aber', 'denn', 'weil', 'dass', 'wenn', 'als', 'wie', 'was', 'wer', 'wo',
+  'mit', 'von', 'zu', 'zum', 'zur', 'in', 'im', 'an', 'am', 'auf', 'aus', 'bei', 'nach', 'über', 'um', 'für',
+  'ist', 'sind', 'war', 'waren', 'bin', 'bist', 'seid', 'hat', 'haben', 'hab', 'hast', 'wird', 'werden',
+  'kann', 'kannst', 'können', 'will', 'willst', 'wollen', 'möchte', 'mag', 'soll', 'sollen', 'muss', 'müssen',
+  'gibt', 'geben', 'geht', 'gehen', 'mach', 'machen', 'guck', 'gucken', 'schau', 'schauen', 'stöber', 'stöbern',
+  'nachgucken', 'finden', 'suche', 'suchen', 'zeig', 'zeigen', 'empfehl', 'empfehlen', 'vorschlag', 'vorschlagen',
+  'hier', 'da', 'dort', 'noch', 'schon', 'mal', 'bitte', 'auch', 'nur', 'halt', 'einfach', 'eigentlich',
+  'genau', 'bestimmt', 'vielleicht', 'gerne', 'sehr', 'ganz', 'echt', 'sowas', 'etwas', 'nichts', 'alles', 'alle',
+  'welche', 'welcher', 'welches', 'diesem', 'dieser', 'dieses', 'diese', 'denen', 'drin', 'drinne', 'heißt',
+  'ja', 'nein', 'okay', 'ok', 'ah', 'oh', 'hey', 'hi', 'hallo',
+  'jellyfin', 'jenny', 'mediathek', 'videodatenbank', 'ordner', 'film', 'filme', 'serie', 'serien', 'genre', 'genres', 'abend'
+]);
+
+function extractJellyfinSearchTerms(promptText) {
+  const words = String(promptText || '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s-]/gu, ' ')
+    .split(/\s+/)
+    .filter(w => w.length >= 3 && !JELLYFIN_STOPWORDS.has(w));
+  const terms = [];
+  for (const w of words) {
+    if (!terms.includes(w)) terms.push(w);
+    if (w.length >= 5 && w.endsWith('s')) {
+      const stem = w.slice(0, -1);
+      if (!JELLYFIN_STOPWORDS.has(stem) && !terms.includes(stem)) terms.push(stem);
+    } else if (w.length >= 6 && w.endsWith('en')) {
+      const stem = w.slice(0, -2);
+      if (!JELLYFIN_STOPWORDS.has(stem) && !terms.includes(stem)) terms.push(stem);
+    }
+    if (terms.length >= 4) break;
+  }
+  return terms.slice(0, 4);
+}
+
+async function getIntegrationContextForChat(storageDir, sid, promptText, history = []) {
   const cfg = getUserIntegrations(storageDir, sid);
   const parts = [];
   const t = String(promptText || '').toLowerCase();
+  const recentHistoryText = Array.isArray(history)
+    ? history.slice(-4).map(m => String(m && m.text ? m.text : '')).join(' ').toLowerCase()
+    : '';
 
   if (cfg.weatherCity && /(wetter|weather|temperatur|regen|regnet|sonne|kalt|warm|forecast|briefing)/i.test(t)) {
     try {
@@ -370,32 +410,83 @@ async function getIntegrationContextForChat(storageDir, sid, promptText) {
         : '[KALENDER-TERMINE HEUTE/MORGEN]: Keine Termine eingetragen.');
     } catch (e) {}
   }
-  if (cfg.jellyfinUrl && cfg.jellyfinApiKey && /(jellyfin|jelly\s*finn|jelly\s*film|videodatenbank|mediathek|film|filme|serie|serien|ordner|genre|vorschlag|empfehl|gucken|schauen|abend)/i.test(t)) {
+  if (cfg.jellyfinUrl && cfg.jellyfinApiKey && /(jellyfin|jelly\s*finn|jelly\s*film|jenny\s*fin(?:den)?|videodatenbank|mediathek|film|filme|serie|serien|ordner|genre|vorschlag|empfehl|gucken|schauen|abend)/i.test(t)) {
     try {
       const authHeaders = { Authorization: `MediaBrowser Token="${cfg.jellyfinApiKey}"` };
       const [fRes, gRes] = await Promise.all([
         requestUrl(`${cfg.jellyfinUrl}/Library/MediaFolders`, { headers: authHeaders }),
         requestUrl(`${cfg.jellyfinUrl}/Genres?Recursive=true&Limit=30`, { headers: authHeaders })
       ]);
-      const folders = (JSON.parse(fRes.body || '{}').Items || []).map(f => f.Name).filter(Boolean);
+      const folderObjects = (JSON.parse(fRes.body || '{}').Items || [])
+        .map(f => ({ id: f.Id, name: f.Name }))
+        .filter(f => f.id && f.name);
+      const folders = folderObjects.map(f => f.name);
       const genres = (JSON.parse(gRes.body || '{}').Items || []).map(g => g.Name).filter(Boolean);
       const matchedGenre = genres.find(g => t.includes(g.toLowerCase()));
 
-      const itemsUrl = matchedGenre
-        ? `${cfg.jellyfinUrl}/Items?Recursive=true&IncludeItemTypes=Movie,Series&Genres=${encodeURIComponent(matchedGenre)}&Fields=Overview,ProductionYear,Genres&SortBy=Random&Limit=10`
-        : `${cfg.jellyfinUrl}/Items?Recursive=true&IncludeItemTypes=Movie,Series&Fields=Overview,ProductionYear,Genres&SortBy=DateCreated&SortOrder=Descending&Limit=10`;
-      const iRes = await requestUrl(itemsUrl, { headers: authHeaders });
-      const titles = (JSON.parse(iRes.body || '{}').Items || []).map(it => {
+      // Match explicit folder in current prompt or recent context (longest folder name first so Filme2 matches before Filme)
+      const sortedFolders = [...folderObjects].sort((a, b) => b.name.length - a.name.length);
+      const matchFolderIn = (text) => sortedFolders.find(f => {
+        const escaped = f.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return new RegExp(`(?:^|\\b)${escaped}(?:\\b|$)`, 'i').test(text);
+      });
+      // Only match "filme" as a folder when user explicitly refers to a folder/ordner or exact folder name
+      let matchedFolder = null;
+      if (/(ordner|verzeichnis|kategorie|mediathek)/i.test(t) || sortedFolders.some(f => f.name.toLowerCase() !== 'filme' && t.includes(f.name.toLowerCase()))) {
+        matchedFolder = matchFolderIn(t) || matchFolderIn(recentHistoryText);
+      } else if (/(diesem ordner|im ordner|den ordner)/i.test(t)) {
+        matchedFolder = matchFolderIn(recentHistoryText);
+      }
+
+      const parentParam = matchedFolder ? `&ParentId=${encodeURIComponent(matchedFolder.id)}` : '';
+      const searchTerms = matchedGenre ? [] : extractJellyfinSearchTerms(promptText);
+
+      let items = [];
+      if (searchTerms.length > 0) {
+        const searchResponses = await Promise.all(
+          searchTerms.map(term =>
+            requestUrl(
+              `${cfg.jellyfinUrl}/Items?Recursive=true${parentParam}&IncludeItemTypes=Movie,Series&SearchTerm=${encodeURIComponent(term)}&Fields=Overview,ProductionYear,Genres&Limit=8`,
+              { headers: authHeaders }
+            ).catch(() => ({ body: '{}' }))
+          )
+        );
+        const seenIds = new Set();
+        for (const sr of searchResponses) {
+          for (const it of (JSON.parse(sr.body || '{}').Items || [])) {
+            if (it.Id && !seenIds.has(it.Id)) {
+              seenIds.add(it.Id);
+              items.push(it);
+            }
+          }
+        }
+      }
+
+      if (items.length === 0) {
+        const itemsUrl = matchedGenre
+          ? `${cfg.jellyfinUrl}/Items?Recursive=true${parentParam}&IncludeItemTypes=Movie,Series&Genres=${encodeURIComponent(matchedGenre)}&Fields=Overview,ProductionYear,Genres&SortBy=Random&Limit=10`
+          : `${cfg.jellyfinUrl}/Items?Recursive=true${parentParam}&IncludeItemTypes=Movie,Series&Fields=Overview,ProductionYear,Genres&SortBy=Random&Limit=10`;
+        const iRes = await requestUrl(itemsUrl, { headers: authHeaders });
+        items = JSON.parse(iRes.body || '{}').Items || [];
+      }
+
+      const titles = items.slice(0, 12).map(it => {
         const yr = it.ProductionYear ? ` (${it.ProductionYear})` : '';
         const ov = it.Overview ? ` – ${String(it.Overview).slice(0, 90).replace(/\s+/g, ' ')}...` : '';
         return `• ${it.Name}${yr} [${it.Type}]${ov}`;
       });
       if (folders.length || genres.length || titles.length) {
+        const scopeLabel = matchedFolder ? `Ordner "${matchedFolder.name}"` : 'Alle Ordner';
+        const filterLabel = matchedGenre
+          ? `Treffer für Genre "${matchedGenre}" (${scopeLabel})`
+          : (searchTerms.length && items.length
+            ? `Suchtreffer für "${searchTerms.join(', ')}" (${scopeLabel})`
+            : `Zufällige Auswahl (${scopeLabel})`);
         parts.push(
           `[JELLYFIN DATENBANK-ZUGRIFF LIVE]:\n` +
           `Ordner: ${folders.join(', ')}\n` +
           `Verfügbare Genres: ${genres.join(', ')}\n` +
-          `${matchedGenre ? `Treffer für Genre "${matchedGenre}"` : 'Aktuelle/Zufällige Titel'}:\n${titles.join('\n')}\n` +
+          `${filterLabel}:\n${titles.length ? titles.join('\n') : '• Keine direkten Treffer gefunden.'}\n` +
           `(Berate den Nutzer anhand dieser echten Server-Daten. Du kannst ihm sagen, dass er jeden Titel direkt per „Mach den Film <Titel> an“ starten kann.)`
         );
       }

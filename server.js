@@ -958,7 +958,7 @@ Wenn der Nutzer dich im Gespräch bittet, einen zuvor besprochenen oder genannte
 - [PLAY_NAVIDROME:<Songtitel oder Künstler>]`;
 
           const snMatch = findStationNorthMatch(prompt);
-          const integrationCtx = await getIntegrationContextForChat(STORAGE_DIR, sessionKeys.getSessionId(req) || 'default', prompt);
+          const integrationCtx = await getIntegrationContextForChat(STORAGE_DIR, sessionKeys.getSessionId(req) || 'default', prompt, history);
           let dynamicInstruction = systemInstruction + getMemoryPromptBlock(STORAGE_DIR) + integrationCtx;
           if (snMatch) {
             dynamicInstruction += `\n\n[AUTHENTISCHES HINTERGRUNDWISSEN AUS DEM STATION NORTH MASTER-LEXIKON:\nTyp: ${snMatch.type}\nTitel: ${snMatch.title}\nInhalt: ${snMatch.text.slice(0, 600)}\nVerwende diese Details sehr gerne in deiner Antwort, um Lyras tiefes Insider-Wissen über Station North, Manjaro Lounge und die Musik zu zeigen!]`;
