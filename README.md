@@ -217,9 +217,9 @@ node tools/validate_companion.js
 ├── server.js               # Lightweight Node.js HTTP/HTTPS entrypoint
 ├── Dockerfile & docker-compose.yml
 ├── src/
-│   ├── routes/             # companions, capabilities, setup, memory, tasks, media
+│   ├── routes/             # companions, capabilities, setup, memory, tasks, media, integrations
 │   ├── services/           # cache_manager (SHA-256 TTS), session_keys (BYOK)
-│   └── plugins/            # station_north_stream (play.m3u parser)
+│   └── plugins/            # Modular plugins: jellyfin/, navidrome/, weather/, ical/, station_north_stream.js
 ├── data/
 │   ├── station_north_lexicon.json
 │   └── demo_seeds/         # Localized starter chats (de.json, en.json)
@@ -230,6 +230,22 @@ node tools/validate_companion.js
     ├── css/ · js/ · locales/ · ui/ · roles/
     └── companions/         # Portable companion packages (lyra, the_boss, the_queen)
 ```
+
+---
+
+## 🤝 Contributing — Pull Requests & Ideas Welcome!
+
+This is an open, actively growing **Project in Progress** — contributions of all kinds are warmly welcome! Whether you want to fix a bug, propose a new feature, or build an entire integration plugin for future releases, feel free to jump in:
+
+- **🔌 New Plugins (`src/plugins/<name>/`):** Self-contained integrations (e.g. smart home, media servers, RSS/news, Home Assistant actions, shopping/to-do sync) are easy to add without touching core files.
+- **🎭 Custom Companions & Personas:** Share new `.zip` companion packages, wardrobe sprites, or creative role prompts.
+- **💡 Feature Ideas, UI Improvements & Bug Fixes:** Open an **Issue** to discuss ideas or submit a **Pull Request** directly.
+
+### How to Contribute
+1. **Fork** this repository on GitHub.
+2. Create a feature branch (`git checkout -b feat/my-plugin`).
+3. Make and test your changes locally (`node --check server.js` & `node tools/validate_companion.js`).
+4. **Open a Pull Request** against `main` with a short description of what it does — we review every PR before merging!
 
 ---
 
