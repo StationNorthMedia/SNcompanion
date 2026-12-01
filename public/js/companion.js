@@ -2402,7 +2402,7 @@ class CompanionEngine {
           reader.readAsDataURL(blob);
         };
 
-        mediaRecorder.start();
+        mediaRecorder.start(250);
         setRecordingState(true);
         showToast('🎙️ Aufnahme läuft... (zum Senden erneut klicken)', 0);
       } catch (err) {

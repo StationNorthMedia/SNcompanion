@@ -4,6 +4,8 @@ const https = require('https');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const crypto = require('crypto');
+const { execFile } = require('child_process');
 const { handleCompanionsRoutes } = require('./src/routes/companions');
 const { handleCapabilitiesRoute } = require('./src/routes/capabilities');
 const { handleSetupRoutes } = require('./src/routes/setup');
@@ -662,46 +664,72 @@ function getLocalScenarioResponse(prompt, companion = 'lyra') {
           return;
         }
 
-        const postData = JSON.stringify({
-          contents: [{
-            role: 'user',
-            parts: [
-              { text: `Transkribiere exakt das gesprochene Wort aus dieser Audioaufnahme (${lang}). Gib ausschließlich den reinen gesprochenen Text ohne Anführungszeichen und ohne Erklärungen zurück. Falls nichts gesprochen wurde, gib einen leeren String zurück.` },
-              { inlineData: { mimeType, data: dataBase64 } }
-            ]
-          }],
-          generationConfig: { temperature: 0.0, maxOutputTokens: 250 }
-        });
+        const tmpDir = path.join(STORAGE_DIR, 'uploads_temp');
+        fs.mkdirSync(tmpDir, { recursive: true });
+        const uid = crypto.randomBytes(4).toString('hex');
+        const ext = mimeType.includes('ogg') ? 'ogg' : (mimeType.includes('wav') ? 'wav' : 'webm');
+        const rawPath = path.join(tmpDir, `stt_${uid}.${ext}`);
+        const wavPath = path.join(tmpDir, `stt_${uid}.wav`);
+        fs.writeFileSync(rawPath, Buffer.from(dataBase64, 'base64'));
 
-        const sttReq = https.request(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(postData) }
-          },
-          (sttRes) => {
-            let respBody = '';
-            sttRes.on('data', d => respBody += d);
-            sttRes.on('end', () => {
-              try {
-                const parsed = JSON.parse(respBody);
-                const text = (parsed.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
-                logEvent('speech', 'server_stt_result', { len: text.length, status: sttRes.statusCode });
-                res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
-                res.end(JSON.stringify({ text }));
-              } catch (e) {
-                res.writeHead(500, { 'Content-Type': 'application/json' });
-                res.end(JSON.stringify({ error: 'STT Parse Error' }));
-              }
-            });
+        execFile('ffmpeg', ['-y', '-i', rawPath, '-ar', '16000', '-ac', '1', '-f', 'wav', wavPath], { timeout: 10000 }, (ffErr) => {
+          let sendMime = mimeType;
+          let sendB64 = dataBase64;
+          if (!ffErr && fs.existsSync(wavPath)) {
+            sendMime = 'audio/wav';
+            sendB64 = fs.readFileSync(wavPath).toString('base64');
           }
-        );
-        sttReq.on('error', (err) => {
-          res.writeHead(502, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ error: err.message }));
+          try { fs.unlinkSync(rawPath); } catch (e) {}
+          try { fs.unlinkSync(wavPath); } catch (e) {}
+
+          const postData = JSON.stringify({
+            contents: [{
+              role: 'user',
+              parts: [
+                { text: `Transkribiere exakt das gesprochene Wort aus dieser Audioaufnahme (${lang}). Gib ausschließlich den reinen gesprochenen Text ohne Anführungszeichen und ohne Erklärungen zurück. Falls nichts gesprochen wurde, gib einen leeren String zurück.` },
+                { inlineData: { mimeType: sendMime, data: sendB64 } }
+              ]
+            }],
+            generationConfig: { temperature: 0.0, maxOutputTokens: 250 }
+          });
+
+          const sttReq = https.request(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(postData) }
+            },
+            (sttRes) => {
+              let respBody = '';
+              sttRes.on('data', d => respBody += d);
+              sttRes.on('end', () => {
+                try {
+                  const parsed = JSON.parse(respBody);
+                  if (sttRes.statusCode !== 200) {
+                    const errMsg = parsed.error?.message || `HTTP ${sttRes.statusCode}`;
+                    logEvent('speech', 'server_stt_error', { status: sttRes.statusCode, error: errMsg });
+                    res.writeHead(sttRes.statusCode, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+                    res.end(JSON.stringify({ error: errMsg }));
+                    return;
+                  }
+                  const text = (parsed.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+                  logEvent('speech', 'server_stt_result', { len: text.length, status: sttRes.statusCode });
+                  res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+                  res.end(JSON.stringify({ text }));
+                } catch (e) {
+                  res.writeHead(500, { 'Content-Type': 'application/json' });
+                  res.end(JSON.stringify({ error: 'STT Parse Error' }));
+                }
+              });
+            }
+          );
+          sttReq.on('error', (err) => {
+            res.writeHead(502, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: err.message }));
+          });
+          sttReq.write(postData);
+          sttReq.end();
         });
-        sttReq.write(postData);
-        sttReq.end();
       } catch (err) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: err.message }));
