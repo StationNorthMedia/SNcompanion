@@ -22,6 +22,11 @@
 
 ## 📸 Interface Showcase (Desktop 16:9 & Mobile 9:16)
 
+### Desktop 16:9 — Visual-First / Voice-First Fullscreen Stage
+Collapse both the sidebar and the chat text panel (`⛶` button) for a pure, distraction-free **Visual-First & Voice-First** experience where your companion takes the full stage (including proactive task alerts).
+
+![Desktop 16:9 Visual-First Fullscreen Stage](docs/screenshots/desktop_16x9_fullscreen.png)
+
 ### Desktop 16:9 — 4-Step BYOK Onboarding Wizard
 Every new visitor starts with a compact 4-step setup wizard explaining the **Bring Your Own Key (BYOK)** privacy model with a direct link to Google AI Studio.
 
@@ -42,12 +47,12 @@ Switch between built-in companions, change voice/language, test your personal Ge
 
 ![Desktop 16:9 Settings Modal](docs/screenshots/desktop_16x9_settings.png)
 
-### Mobile 9:16 — Portrait Stage & Slide-Out Navigation Drawer
-Fully responsive on phones and tablets with a clean vertical layout and slide-out menu drawer.
+### Mobile 9:16 — Portrait Stage, Fullscreen Voice-First & Slide-Out Drawer
+Fully responsive on phones and tablets with a pure **Visual-First Fullscreen** mode (`⛶`), a clean vertical stage + chat layout, and a slide-out navigation drawer.
 
-| Mobile Portrait (Main View) | Mobile Portrait (Sidebar Open) |
-| :---: | :---: |
-| <img src="docs/screenshots/mobile_9x16_radio_popup.png" width="320" alt="Mobile 9:16 Main View"> | <img src="docs/screenshots/mobile_9x16_sidebar.png" width="320" alt="Mobile 9:16 Sidebar Open"> |
+| Mobile Portrait (Visual-First Fullscreen) | Mobile Portrait (Main View) | Mobile Portrait (Sidebar Open) |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/mobile_9x16_fullscreen.png" width="240" alt="Mobile 9:16 Fullscreen Stage"> | <img src="docs/screenshots/mobile_9x16_radio_popup.png" width="240" alt="Mobile 9:16 Main View"> | <img src="docs/screenshots/mobile_9x16_sidebar.png" width="240" alt="Mobile 9:16 Sidebar Open"> |
 
 ---
 
