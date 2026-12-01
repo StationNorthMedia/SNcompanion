@@ -1,232 +1,173 @@
-# ❄️ Lyra North — The Visual Voice-First AI Companion Engine
+<p align="center">
+  <img src="public/ui/sn_logo.png" alt="Station North Logo" width="140">
+</p>
 
-> **Powered by Station North**  
-> *Transforming AI interaction from isolated text chatboxes into an embodied, visual, voice-first digital presence.*
+<h1 align="center">Station North — Visual Voice-First AI Companion</h1>
 
-[![Node.js](https://img.shields.io/badge/Node.js-18+-68a063?logo=node.js&logoColor=white)](#getting-started)
-[![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20(Pure%20Node.js)-5e81ac)](#architecture)
-[![Design System](https://img.shields.io/badge/Theme-Nord%20Arctic-88c0d0)](#nord-design-system)
-[![Voice First](https://img.shields.io/badge/Audio-Queue%20TTS%20%2B%20WebAudio-a3be8c)](#audio--speech-pipeline)
-[![Companion Packages](https://img.shields.io/badge/Architecture-Modular%20Companion%20Pack-b48ead)](#companion-package-specification)
+<p align="center">
+  <strong>An embodied, voice-first AI companion workspace with 31 dynamic outfits, live lip-sync, neural TTS, multimodal uploads, integrated live Radio/TV with audio ducking, and 1-click <code>.zip</code> companion imports.</strong>
+</p>
 
----
-
-## 🌟 Why Lyra North?
-
-Traditional AI assistants are trapped in rectangular chat bubbles. You type, you wait, you read endless paragraphs of text.
-
-**Lyra North** is an open-source proof of concept for the **next generation of personal AI companions**:
-1. **Embodied Presence:** Lyra is always visually present on a master 16:9 HD canvas with animated lip-sync visemes, natural eye-blinking, and smooth outfit/scenery shifts.
-2. **Voice-First Hands-Free Loop:** Answers are spoken aloud sentence by sentence. Codeblocks and markdown formatting are intelligently skipped so you never hear raw syntax read aloud.
-3. **Proactive Agent Tasks:** Lyra isn't just a passive responder. She tracks your reminders, rings a melodic chime, puts on the appropriate outfit (e.g. chef's uniform when the oven timer rings), and provides a seamless **"Done & Return-to-Chat"** flow.
-4. **Modular Companion Packages:** The character engine is completely decoupled from the runtime. Anyone—humans or generative AIs—can build and swap custom companion packages (characters, pixel art, realistic avatars, voices, and wardrobes).
+<p align="center">
+  <img src="https://img.shields.io/badge/Docker-Ready%20(Alpine%20%2B%20FFmpeg)-2496ED?logo=docker&logoColor=white" alt="Docker Ready">
+  <img src="https://img.shields.io/badge/Backend-Zero--Dependency%20Node.js-68a063?logo=node.js&logoColor=white" alt="Node.js">
+  <img src="https://img.shields.io/badge/Privacy-BYOK%20Per--Session%20Cookies-a3be8c" alt="BYOK Privacy">
+  <img src="https://img.shields.io/badge/Companions-Modular%20.zip%20Packages-b48ead" alt="Modular Companions">
+</p>
 
 ---
 
-## 📸 Interface Preview
+## 👥 Meet the Built-in Companions
 
-```
-+-----------------------------------------------------------------------------------------+
-| [●] Lyra North (Online)            🍳 Fluffige Pfannkuchen [🍳 Küche ▾]      [▶] [🔊] [⛶] |
-|     powered by Station North                                                            |
-+-----------------------------------------------------------------------------------------+
-| ⚡ COMPANION TASKS (2)  |  [User]                                |                      |
-|  + New Task             |  How do I make perfect pancakes?       |      [ LYRA NORTH ]  |
-|  🍳 Turn off oven 09:58 |                                        |    Embodied 16:9 HD  |
-|  📦 Check parcel 24:50  |  [Lyra North]                          |    Canvas with real- |
-|                         |  For golden, fluffy pancakes you need  |    time viseme mouth |
-| 💬 TOPICS & CHATS (12)  |  200g flour, 2 eggs, and 300ml milk... |    modulation and    |
-|  🍳 Fluffy Pancakes     |                                        |    procedural eye-   |
-|  🔧 Engine Fault P0300  |                                        |    blinking cadence  |
-|  🩺 Health & Headache   |                                        |                      |
-|  💻 Dev Console & Code  |                                        |                      |
-+-----------------------------------------------------------------------------------------+
-| [ ☰ ] | Write or speak with your companion...                         [ 🎙️ ] [ ➤ ]     |
-+-----------------------------------------------------------------------------------------+
-```
+Each companion has a unique voice, personality (`persona.md`), custom facial anchors (eyes, mouth visemes, signature effects like The Boss's glowing cigarette & pixel smoke), and **31 thematic outfits** that switch automatically based on what you talk about.
+
+| **Lyra** | **The Boss** | **The Queen (Faith)** |
+| :---: | :---: | :---: |
+| <img src="public/companions/lyra/preview.png" width="220" alt="Lyra"> | <img src="public/companions/the_boss/preview.png" width="220" alt="The Boss"> | <img src="public/companions/the_queen/preview.png" width="220" alt="The Queen"> |
+| *Warm, versatile AI companion* | *Ruhrpott Patron & Grid Architect* | *Voice & Soul of Station North* |
+| <img src="public/companions/lyra/wardrobe/persona_chef.png" width="220" alt="Lyra Chef"> | <img src="public/companions/the_boss/wardrobe/persona_mechanic.png" width="220" alt="Boss Mechanic"> | <img src="public/companions/the_queen/wardrobe/persona_gamer.png" width="220" alt="Queen Gamer"> |
 
 ---
 
-## 🚀 Key Features
+## ✨ What This App Can Do
 
-### 1. Dynamic Wardrobe & Intent Classification
-When you ask a question in a new chat, Lyra automatically identifies the context and transforms her wardrobe and scenery:
-- **Cooking & Recipes:** Chef's whites & culinary kitchen background.
-- **Automotive & Diagnostics:** Mechanic overall & workshop background.
-- **Legal & Contracts:** Formal blazer & office library background.
-- **Software Development:** Dev hoodie & dual-monitor terminal background.
-- **Botany & Gardening:** Gardener apron & botanical sunroom background.
-- **12+ predefined personas**, easily expandable with your own assets!
-
-### 2. Proactive Tasks with "Done & Return" Loop
-Set timers and reminders by voice ("Remind me in 10 minutes to turn off the oven") or via the UI:
-- When the timer expires, Lyra chimes, switches to the task's outfit, and announces the task.
-- A floating **Task Alert Banner** appears:
-  - `[ ✅ Done & Return to Chat ]`: Marks the task completed, automatically restores your previous chat and previous outfit, and Lyra confirms verbally.
-  - `[ ⏱️ +5 Min Snooze ]`: Extends the reminder and returns you to your previous chat.
-
-### 3. Speech & Audio Engine (Zero Timeouts, Zero Codebox Clutter)
-- **Codeblock Excision:** Code blocks (` ```...``` `) are stripped from speech synthesis, so Lyra explains code conversationally without reading semicolons and braces.
-- **Sentence-Streaming Queue:** Text is split into clean, short sentences (max 180 chars) and queued. This eliminates browser TTS length limits and enables instant Pause (`⏸`), Resume (`▶`), and Replay (`⟲`).
-- **Hybrid Lip-Sync:** 
-  - Real-time Web Audio Analyser frequency analysis when audio streams are available.
-  - Procedural syllable cadence fallback on mobile platforms (Android/iOS) where native synthesis bypasses the Web Audio graph.
-
-### 4. Pure Nord Theme & Multi-Platform Layout
-- Designed in strict accordance with the **Nord Design System** (Polar Night, Snow Storm, Frost, Aurora).
-- **Desktop:** 3-column workspace with collapsible sidebar and 1-click Fullscreen stage mode.
-- **Mobile (Smartphones):** 2-row spacious header (no element collision), top-half companion stage, bottom-half chat stream, and slide-in drawer sidebar.
+- **🎭 31 Dynamic Roles & Wardrobes:** Ask about cooking, car repairs, contracts, coding, medicine, or music — your companion automatically changes clothes and background to match.
+- **🎙️ Universal Voice Input (Works in Chrome, Vivaldi, Firefox & Mobile):**
+  - Uses native browser `SpeechRecognition` where available (e.g., Android Chrome).
+  - Automatically falls back to direct microphone recording (`MediaRecorder` → `ffmpeg` 16 kHz WAV → Gemini STT) on browsers without Google Speech (such as Vivaldi or Firefox on Linux).
+- **🔊 Neural Cloud TTS + SHA-256 Cache:** Sentence-by-sentence voice output with real-time mouth visemes, blinking, breathing, and server-side audio caching (`storage/cache/tts/`) to save API credits.
+- **📻 Station North Live Radio & TV Pop-up:** Say or type *"Mach Musik an"*, *"Mach Fernseher an"*, or *"Mach Musik aus"* to open a draggable, minimizable live Radio/TV player (`play.m3u` HLS + MP3) with **automatic audio ducking** whenever you speak or the companion replies.
+- **➕ Multimodal Uploads:** Attach images (`PNG`, `JPG`, `WEBP`) or audio files (`MP3`, `WAV`, `OGG`) directly in the chat bar.
+- **🧠 Long-Term Memory & Proactive Tasks:** Remembers user facts (`storage/memory/`) and triggers scheduled reminders with voice alerts.
+- **📦 1-Click Companion `.zip` Import:** Upload new custom companions directly in **Settings** (bottom of the left sidebar `☰`).
 
 ---
 
-## 🛠️ Architecture & Tech Stack
+## 🐳 Quick Start with Docker (Recommended)
 
-```
-companion-demo/
-├── server.js              # Pure Node.js Server (HTTP :3000 + HTTPS :3443) - Zero npm deps!
-├── cert.pem / key.pem     # SSL certificates for local HTTPS & mobile microphone access
-├── public/
-│   ├── index.html         # Semantic HTML5 PWA layout
-│   ├── styles.css         # Nord Theme & responsive container grid
-│   ├── companion.js       # CompanionEngine runtime & UI controller
-│   ├── manifest.json      # Progressive Web App manifest
-│   └── assets/
-│       ├── backgrounds/   # 16:9 Widescreen environment art (.webp)
-│       └── personas/      # Transparent persona sprites (.png)
-└── COMPANION_SPEC.md      # Specification for building custom companion packs
-```
+You don't need Node.js, FFmpeg, or Python installed on your host — the Docker image bundles everything automatically.
 
-- **Backend:** 100% standard Node.js libraries (`http`, `https`, `fs`, `path`, `os`, `url`). **No `npm install` required!**
-- **Dual Server Mode:**
-  - `http://localhost:3000`: Standard local desktop access.
-  - `https://localhost:3443`: Secure HTTPS endpoint enabling mobile browsers (Chrome Android, Safari iOS) to access microphone and SpeechRecognition over LAN.
-- **AI Backend:** Direct integration with Google Gemini REST API (`gemini-1.5-flash`), with offline rule-based fallback for demo mode.
+### Option A: Docker Compose (CLI)
 
----
-
-## 📦 Modular Persona Package System (`public/personas/`)
-
-Lyra North features a completely modular package structure. You can drop new personas into `public/personas/<persona_id>/` without writing a single line of backend code.
-
-### Persona Directory Structure:
-```
-public/personas/
-├── persona_chef/
-│   ├── avatar.png           # 16:9 Desktop widescreen sprite (1376x768)
-│   ├── avatar_portrait.png  # 3:4 Mobile portrait sprite (1024x1365)
-│   ├── background.webp      # Themed scene environment
-│   └── persona.json         # Metadata, keywords, spoken lines, and scenarios
-├── persona_mechanic/
-└── ... (31 specialist personas included!)
-```
-
-### Example `persona.json`:
-```json
-{
-  "id": "persona_fitness",
-  "name": "Fitnesstrainerin",
-  "title": "Fitnesstrainerin & Sport",
-  "badge": "🏋️ Fitnesstrainerin",
-  "icon": "🏋️",
-  "spoken": "Sport frei! Drei Trainingseinheiten à 30 Minuten pro Woche sind der perfekte Einstieg.",
-  "spoken_en": "Workout mode activated! Three 30-minute sessions per week are the perfect start.",
-  "keywords": ["fitness", "training", "sport", "workout", "gym"],
-  "voice": { "gender": "female", "pitch": 1.05, "rate": 1.0 },
-  "scenario": {
-    "title_de": "Fitness & Workout",
-    "question_de": "Wie starte ich am besten mit regelmäßigem Training?",
-    "reply_de": "Starte mit 3 Einheiten à 30 Minuten pro Woche...",
-    "title_en": "Fitness & Workout",
-    "question_en": "How do I best start a workout routine?",
-    "reply_en": "Starting with 3 sessions per week is ideal..."
-  },
-  "files": {
-    "avatar": "avatar.png",
-    "avatar_portrait": "avatar_portrait.png",
-    "background": "background.webp"
-  }
-}
-```
-
-The runtime auto-discovers all packages via `GET /api/personas`, preloads images, and maps them to speech and wardrobe menus seamlessly.
-
----
-
-## 🐳 Docker & Portainer Deployment
-
-Deploying Lyra North on an external home server or VPS with Portainer and Cloudflare Tunnel takes under 2 minutes:
-
-### Option A: Portainer Web UI (Recommended)
-1. In Portainer, go to **Stacks** ➔ **Add stack**.
-2. Select **Repository** (Build from Git):
-   - **Repository URL**: `https://github.com/StationNorthMedia/SNcompanion.git`
-   - **Repository reference**: `refs/heads/main`
-   - **Compose path**: `docker-compose.yml`
-3. Add Environment Variables (optional):
-   - `GEMINI_API_KEY`: Your Google Gemini API Key
-   - `GEMINI_MODEL`: `gemini-3.5-flash-lite` (or `gemini-3.5-flash`)
-4. Click **Deploy the stack**. Portainer clones, builds the lightweight Alpine container in ~2 seconds, and starts the service on port `3000`.
-
-### Option B: Command Line (docker-compose)
 ```bash
 git clone https://github.com/StationNorthMedia/SNcompanion.git
 cd SNcompanion
-# Optional: create config.json or pass via environment
 docker compose up -d --build
 ```
 
+Then open **`http://localhost:8443`** (or `http://<your-server-ip>:8443`).
+
+### Option B: Portainer Stack (Copy & Paste)
+
+1. In Portainer, go to **Stacks → Add stack** and choose **Web editor** (or **Repository** pointing to `https://github.com/StationNorthMedia/SNcompanion.git`).
+2. Paste this stack:
+
+```yaml
+services:
+  companion:
+    build: https://github.com/StationNorthMedia/SNcompanion.git#main
+    container_name: sncompanion
+    ports:
+      - "8443:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-3.5-flash-lite}
+    volumes:
+      - /home/plex/Docker/sncompanion/storage:/app/storage
+      - /home/plex/Docker/sncompanion/logs:/app/logs
+      - companions_data:/app/public/companions
+    restart: unless-stopped
+
+volumes:
+  companions_data:
+```
+
+3. Click **Deploy the stack**.
+
+> [!IMPORTANT]
+> **Microphone requires HTTPS (unless on `localhost`)**:
+> Browsers block microphone access over plain `http://` on LAN/Internet IPs. Put this container behind **Cloudflare Tunnel**, **Nginx Proxy Manager**, **Caddy**, or **Tailscale Serve** (`tailscale serve --bg 8443`) so users access it via `https://`.
+> Also, use a **subdomain** (e.g., `https://ai.yourdomain.com`), not a subfolder (`/companion/`).
+
 ---
 
-## ☁️ Cloudflare Tunnel & Subdomain Setup
+## 🔑 Privacy & "Bring Your Own Key" (BYOK)
 
-Because Lyra North serves on standard HTTP (port 3000), placing it behind **Cloudflare Tunnel (cloudflared)** provides automatic SSL and microphone permissions on all remote devices:
+If you host this app publicly for friends or users, **leave `GEMINI_API_KEY` empty** in your Docker configuration:
 
-1. In the **Cloudflare Zero Trust Dashboard**, navigate to **Access ➔ Tunnels**.
-2. Select your existing tunnel or create a new public hostname:
-   - **Subdomain**: e.g. `companion` (e.g. `companion.yourdomain.com`)
-   - **Service Type**: `HTTP`
-   - **URL**: `localhost:3000` (or `http://<local-docker-server-ip>:3000`)
-3. **Save Hostname**. Cloudflare automatically terminates HTTPS with trusted TLS certificates!
-4. Open `https://companion.yourdomain.com` on your iPhone, Android, or laptop:
-   - Full microphone and speech recognition access works out-of-the-box.
-   - Default language is set to English (`en`) for international deployments, with 1-click German switching.
+1. Every new visitor gets a **4-step Onboarding Wizard** on first visit.
+2. Users enter **their own free Gemini API key** (created in 30 seconds at [aistudio.google.com/apikey](https://aistudio.google.com/apikey)).
+3. The key is stored **strictly server-side per browser session** via an `HttpOnly` cookie (`sn_sid`) — it is never exposed in `localStorage`, URLs, or shared between users.
+4. Even without an API key, visitors can test all 31 companion roles and Station North Radio & TV.
 
 ---
 
-## ⚡ Getting Started Locally
+## 💻 Running Without Docker (Bare Metal)
 
-### 1. Clone the Repository
+Requires **Node.js 18+** (optional: `ffmpeg` for Vivaldi/Firefox STT and `python3` for `.zip` companion imports):
+
 ```bash
 git clone https://github.com/StationNorthMedia/SNcompanion.git
 cd SNcompanion
-```
-
-### 2. Start the Server
-No package installation needed!
-```bash
 node server.js
 ```
 
-### 3. Open in Browser
-- **On this PC:**  
-  👉 [http://localhost:3000](http://localhost:3000)
-- **On your Smartphone (Same Wi-Fi network):**  
-  👉 `https://<YOUR-LAN-IP>:3443`  
-  *(Accept the local self-signed certificate warning once to enable the microphone).*
+Open `http://localhost:3000` (or `https://localhost:3443` if local `cert.pem`/`key.pem` are present).
 
 ---
 
-## 🤝 Contributing & Community
+## 📦 Modular Companion `.zip` Format
 
-Lyra North was created by **Station North** to prove that voice-first AI companions can be lively, beautiful, and modular.
+Every companion in `public/companions/<id>/` follows the exact same portable structure (ready to zip and import via **Settings → Import Companion `.zip`**):
 
-- 🎨 **Submit new Companion Packages** (Pixel art, anime, realistic 3D, fantasy avatars).
-- 🔊 **Voice Pipeline** (Includes gender indicators `👩 Weiblich` / `👨 Männlich` and Google Cloud TTS).
-- 💡 **Share Ideas:** Open an Issue or Pull Request on [StationNorthMedia/SNcompanion](https://github.com/StationNorthMedia/SNcompanion)!
+```text
+<id>/
+├── companion.json      # Name, voice config, canvas size (1376x768), eye/mouth/fx anchors (px & %)
+├── persona.md          # System prompt, personality, tone & rules
+├── roles.json          # Texts, badges & demo scenarios for all 31 roles
+├── preview.png         # Thumbnail for companion selector
+├── base/
+│   ├── avatar.png      # 16:9 default outfit (1376x768)
+│   ├── avatar_portrait.png
+│   └── background.webp
+├── face/
+│   ├── blink.png
+│   └── viseme_1.png .. viseme_4.png
+├── motion/ · fx/ · sfx/
+└── wardrobe/
+    └── persona_<role>.png  # Per-role outfits (falls back to base/avatar.png)
+```
+
+Validate all installed companion packages anytime with:
+```bash
+node tools/validate_companion.js
+```
 
 ---
 
-## 📄 License
+## 🗂️ Repository Structure
 
-MIT License — Created with passion by **Station North**.
+```text
+├── server.js               # Lightweight Node.js HTTP/HTTPS entrypoint
+├── Dockerfile & docker-compose.yml
+├── src/
+│   ├── routes/             # companions, capabilities, setup, memory, tasks, media
+│   ├── services/           # cache_manager (SHA-256 TTS), session_keys (BYOK)
+│   └── plugins/            # station_north_stream (play.m3u parser)
+├── data/
+│   ├── station_north_lexicon.json
+│   └── demo_seeds/         # Localized starter chats (de.json, en.json)
+├── tools/                  # validate_companion.js, import_companion_zip.py, wardrobe_process.py
+└── public/
+    ├── index.html · sw.js · manifest.json
+    ├── css/ · js/ · locales/ · ui/ · roles/
+    └── companions/         # Portable companion packages (lyra, the_boss, the_queen)
+```
 
+---
+
+<p align="center">
+  Built by <strong>Station North Media</strong> • <a href="LICENSE">MIT License</a>
+</p>
