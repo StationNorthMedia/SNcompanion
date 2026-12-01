@@ -19,6 +19,11 @@
 
 ## 📸 Interface Showcase (Desktop 16:9 & Mobile 9:16)
 
+### Desktop 16:9 — 4-Step BYOK Onboarding Wizard
+Every new visitor starts with a compact 4-step setup wizard explaining the **Bring Your Own Key (BYOK)** privacy model with a direct link to Google AI Studio.
+
+![Desktop 16:9 Onboarding Wizard](docs/screenshots/desktop_16x9_onboarding.png)
+
 ### Desktop 16:9 — Sidebar Open & Welcome Tour
 The left sidebar gives you instant access to proactive **Companion Tasks / Timers**, **Demo Topics**, and **Settings** (bottom of the sidebar). On first launch, your companion greets you with an interactive quick tour.
 
