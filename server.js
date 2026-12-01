@@ -656,7 +656,7 @@ function getLocalScenarioResponse(prompt, companion = 'lyra') {
           return;
         }
         const mimeType = String(payload.mimeType || 'audio/webm').split(';')[0].trim();
-        const dataBase64 = String(payload.audioBase64 || '').replace(/^data:[^;]+;base64,/, '');
+        const dataBase64 = String(payload.audioBase64 || '').replace(/^data:.*?;base64,/, '');
         const lang = payload.lang || 'de-DE';
         if (!dataBase64) {
           res.writeHead(400, { 'Content-Type': 'application/json' });

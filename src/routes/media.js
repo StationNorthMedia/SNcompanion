@@ -60,7 +60,7 @@ function handleMediaRoutes(req, res, storageDir) {
       const payload = JSON.parse(body || '{}');
       const mimeType = String(payload.mimeType || '').toLowerCase().split(';')[0].trim();
       const filename = path.basename(String(payload.filename || 'upload.bin')).replace(/[^a-zA-Z0-9._-]/g, '_');
-      const rawB64 = String(payload.dataBase64 || '').replace(/^data:[^;]+;base64,/, '');
+      const rawB64 = String(payload.dataBase64 || '').replace(/^data:.*?;base64,/, '');
 
       if (!ALLOWED_MIMES.has(mimeType)) {
         res.writeHead(415, { 'Content-Type': 'application/json' });

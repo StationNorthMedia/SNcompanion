@@ -105,7 +105,7 @@ function handleCompanionsRoutes(req, res, publicDir) {
       if (aborted) return;
       try {
         const payload = JSON.parse(body || '{}');
-        const rawB64 = String(payload.dataBase64 || '').replace(/^data:[^;]+;base64,/, '');
+        const rawB64 = String(payload.dataBase64 || '').replace(/^data:.*?;base64,/, '');
         const buf = Buffer.from(rawB64, 'base64');
         if (!buf.length) return sendJson(res, 400, { error: 'Leere ZIP-Datei' });
 
