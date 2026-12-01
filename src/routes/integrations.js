@@ -496,17 +496,93 @@ async function getIntegrationContextForChat(storageDir, sid, promptText, history
       }
     } catch (e) {}
   }
-  if (cfg.navidromeUrl && cfg.navidromeUser && /(navidrome|musik|album|alben|genre|song|playlist|hören)/i.test(t)) {
+  if (cfg.navidromeUrl && cfg.navidromeUser && /(navidrome|musik|album|alben|genre|song|songs|lied|lieder|track|tracks|künstler|künstlerin|artist|interpret|band|speicher|mediathek|playlist|hören|hip\s*hop|rap|soul|r&b|jazz|rock|pop|electronic|house|metal|reggae|schlager)/i.test(t)) {
     try {
       const auth = buildSubsonicAuth(cfg.navidromeUser, cfg.navidromePassword || '');
-      const [gRes, aRes] = await Promise.all([
-        requestUrl(`${cfg.navidromeUrl}/rest/getGenres.view?${auth}`),
-        requestUrl(`${cfg.navidromeUrl}/rest/getAlbumList2.view?${auth}&type=random&size=10`)
+      const gRes = await requestUrl(`${cfg.navidromeUrl}/rest/getGenres.view?${auth}`);
+      const allGenres = (JSON.parse(gRes.body || '{}')['subsonic-response']?.genres?.genre || [])
+        .map(g => g.value)
+        .filter(Boolean);
+      const genres = allGenres.slice(0, 25);
+      const matchedGenre = [...allGenres]
+        .sort((a, b) => b.length - a.length)
+        .find(g => t.includes(g.toLowerCase()));
+
+      const navStop = new Set([
+        ...JELLYFIN_STOPWORDS,
+        'navidrome', 'musik', 'album', 'alben', 'song', 'songs', 'lied', 'lieder', 'track', 'tracks',
+        'künstler', 'künstlerin', 'artist', 'artists', 'interpret', 'band', 'speicher', 'playlist',
+        'hören', 'spiel', 'spiele', 'abspielen', 'hip', 'hop', 'rap', 'soul', 'jazz', 'rock', 'pop'
       ]);
-      const genres = (JSON.parse(gRes.body || '{}')['subsonic-response']?.genres?.genre || []).slice(0, 20).map(g => g.value);
-      const albums = (JSON.parse(aRes.body || '{}')['subsonic-response']?.albumList2?.album || []).map(a => `${a.artist || ''} – ${a.name}`).filter(Boolean);
-      if (genres.length || albums.length) {
-        parts.push(`[NAVIDROME DATENBANK-ZUGRIFF LIVE]:\nGenres: ${genres.join(', ')}\nBeispiel-Alben: ${albums.join(' | ')}`);
+      const rawWords = String(promptText || '')
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}\s&-]/gu, ' ')
+        .split(/\s+/)
+        .filter(w => w.length >= 2 && !navStop.has(w) && !(matchedGenre && matchedGenre.toLowerCase().split(/\s+/).includes(w)));
+      const searchQueries = [];
+      if (rawWords.length >= 2) searchQueries.push(rawWords.slice(0, 3).join(' '));
+      for (const w of rawWords.slice(0, 3)) {
+        if (w.length >= 3 && !searchQueries.includes(w)) searchQueries.push(w);
+      }
+
+      const reqs = [];
+      if (matchedGenre) {
+        reqs.push(
+          requestUrl(`${cfg.navidromeUrl}/rest/getAlbumList2.view?${auth}&type=byGenre&genre=${encodeURIComponent(matchedGenre)}&size=12`)
+            .then(r => ({ kind: 'genreAlbums', data: JSON.parse(r.body || '{}')['subsonic-response']?.albumList2?.album || [] }))
+            .catch(() => ({ kind: 'genreAlbums', data: [] }))
+        );
+      }
+      for (const q of searchQueries.slice(0, 2)) {
+        reqs.push(
+          requestUrl(`${cfg.navidromeUrl}/rest/search3.view?${auth}&query=${encodeURIComponent(q)}&artistCount=6&albumCount=8&songCount=12`)
+            .then(r => ({ kind: 'search', data: JSON.parse(r.body || '{}')['subsonic-response']?.searchResult3 || {} }))
+            .catch(() => ({ kind: 'search', data: {} }))
+        );
+      }
+      if (!matchedGenre && searchQueries.length === 0) {
+        reqs.push(
+          requestUrl(`${cfg.navidromeUrl}/rest/getAlbumList2.view?${auth}&type=random&size=10`)
+            .then(r => ({ kind: 'randomAlbums', data: JSON.parse(r.body || '{}')['subsonic-response']?.albumList2?.album || [] }))
+            .catch(() => ({ kind: 'randomAlbums', data: [] }))
+        );
+      }
+
+      const results = await Promise.all(reqs);
+      const artists = [];
+      const albums = [];
+      const songs = [];
+      const seenA = new Set(), seenAl = new Set(), seenS = new Set();
+
+      for (const resItem of results) {
+        if (resItem.kind === 'genreAlbums' || resItem.kind === 'randomAlbums') {
+          for (const al of resItem.data) {
+            const label = `${al.artist || ''} – ${al.name}`.trim();
+            if (label && !seenAl.has(label)) { seenAl.add(label); albums.push(label); }
+          }
+        } else if (resItem.kind === 'search') {
+          for (const ar of (resItem.data.artist || [])) {
+            if (ar.name && !seenA.has(ar.name)) { seenA.add(ar.name); artists.push(ar.name); }
+          }
+          for (const al of (resItem.data.album || [])) {
+            const label = `${al.artist || ''} – ${al.name}`.trim();
+            if (label && !seenAl.has(label)) { seenAl.add(label); albums.push(label); }
+          }
+          for (const s of (resItem.data.song || [])) {
+            const label = `${s.artist || ''} – ${s.title}${s.album ? ` (${s.album})` : ''}`.trim();
+            if (label && !seenS.has(label)) { seenS.add(label); songs.push(label); }
+          }
+        }
+      }
+
+      if (genres.length || artists.length || albums.length || songs.length) {
+        const lines = [`[NAVIDROME DATENBANK-ZUGRIFF LIVE]:`, `Genres: ${genres.join(', ')}`];
+        if (matchedGenre) lines.push(`Gefiltertes Genre: ${matchedGenre}`);
+        if (artists.length) lines.push(`Gefundene Künstler: ${artists.slice(0, 8).join(', ')}`);
+        if (albums.length) lines.push(`Alben (${matchedGenre || (searchQueries.length ? 'Suche' : 'Zufällig')}): ${albums.slice(0, 10).join(' | ')}`);
+        if (songs.length) lines.push(`Gefundene Songs:\n${songs.slice(0, 10).map(s => `• ${s}`).join('\n')}`);
+        lines.push(`(Berate den Nutzer anhand dieser echten Navidrome-Daten. Du kannst ihm sagen, dass er jeden Künstler, jedes Album oder jeden Song direkt per „Spiel <Name> ab“ starten kann.)`);
+        parts.push(lines.join('\n'));
       }
     } catch (e) {}
   }
