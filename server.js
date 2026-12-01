@@ -10,6 +10,7 @@ const { handleSetupRoutes } = require('./src/routes/setup');
 const { handleMemoryRoutes, getMemoryPromptBlock } = require('./src/routes/memory');
 const { handleTasksRoutes } = require('./src/routes/tasks');
 const { handleMediaRoutes, readUploadedMedia } = require('./src/routes/media');
+const { handleStationNorthStreamRoutes } = require('./src/plugins/station_north_stream');
 const { CacheManager } = require('./src/services/cache_manager');
 
 const PORT = 3000;
@@ -233,7 +234,7 @@ function fallbackGoogleTranslate(text, lang, res) {
   });
 }
 
-const requestHandler = (req, res) => {
+const requestHandler = async (req, res) => {
   // TTS Audio Endpoint: Provides natural cloud voice on all browsers & Linux without speech-dispatcher
   if (req.url.startsWith('/api/tts')) {
     try {
@@ -626,6 +627,7 @@ function getLocalScenarioResponse(prompt, companion = 'lyra') {
   if (handleMemoryRoutes(req, res, STORAGE_DIR)) return;
   if (handleTasksRoutes(req, res, STORAGE_DIR)) return;
   if (handleMediaRoutes(req, res, STORAGE_DIR)) return;
+  if (await handleStationNorthStreamRoutes(req, res)) return;
 
   // Endpoint: GET /api/config (Liefert Status & Modell – NIEMALS den API-Key!)
   if (req.url === '/api/config' && req.method === 'GET') {

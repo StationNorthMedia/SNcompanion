@@ -2091,3 +2091,109 @@ html, body {
   padding: 9px 16px;
   cursor: pointer;
 }
+
+/* Station North Radio & TV Floating Pop-up */
+.sn-player-popup {
+  position: fixed;
+  top: 72px;
+  right: 18px;
+  width: 310px;
+  max-width: calc(100vw - 24px);
+  background: rgba(16, 20, 28, 0.96);
+  border: 1px solid rgba(136, 192, 208, 0.35);
+  border-radius: 14px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+}
+.sn-player-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #eceff4;
+}
+.sn-player-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sn-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #bf616a;
+  box-shadow: 0 0 8px #bf616a;
+}
+.sn-duck-badge {
+  font-size: 0.72rem;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(235, 203, 139, 0.2);
+  color: #ebcb8b;
+}
+.sn-player-win-btns button {
+  background: none;
+  border: none;
+  color: #9aa5b1;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+.sn-player-stage video {
+  width: 100%;
+  max-height: 180px;
+  background: #000;
+}
+.sn-radio-visual {
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: linear-gradient(135deg, rgba(46, 52, 64, 0.8), rgba(20, 24, 34, 0.95));
+}
+.sn-radio-eq {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: #88c0d0;
+  font-weight: 700;
+}
+.sn-radio-name {
+  font-size: 0.88rem;
+  color: #eceff4;
+  font-weight: 600;
+}
+.sn-player-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: rgba(0, 0, 0, 0.25);
+}
+.sn-channel-select {
+  flex: 1;
+  min-width: 0;
+  background: #1d222e;
+  color: #eceff4;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  padding: 4px 6px;
+  font-size: 0.78rem;
+}
+.sn-player-controls input[type="range"] {
+  width: 64px;
+}
+.sn-stop-btn {
+  background: rgba(191, 97, 106, 0.2);
+  border: 1px solid rgba(191, 97, 106, 0.45);
+  color: #eceff4;
+  border-radius: 8px;
+  padding: 4px 8px;
+  cursor: pointer;
+}

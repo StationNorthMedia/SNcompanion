@@ -1,0 +1,232 @@
+// Station North Radio & TV Pop-up Player mit automatischem Audio-Ducking
+(function () {
+  class StationNorthPlayer {
+    constructor() {
+      this.channels = [];
+      this.currentChannel = null;
+      this.isPlaying = false;
+      this.targetVolume = 0.85;
+      this.duckSources = { mic: false, tts: false };
+      this.hls = null;
+      this.popupEl = null;
+      this.audioEl = null;
+      this.videoEl = null;
+      this._fadeTimer = null;
+    }
+
+    async ensureChannels() {
+      if (this.channels.length) return this.channels;
+      try {
+        const res = await fetch('/api/plugins/station_north/channels');
+        if (res.ok) {
+          const data = await res.json();
+          this.channels = data.channels || [];
+        }
+      } catch (e) {}
+      if (!this.channels.length) {
+        this.channels = [
+          { id: 'manjaro-lounge', name: 'STATION NORTH RADIO - Manjaro Lounge (Live)', type: 'radio', url: 'https://radio.station-north.net/live.mp3' },
+          { id: 'devran', name: 'SN - DEVRAN Restaurant (Radio)', type: 'radio', url: 'https://radio.station-north.net/devran.mp3' },
+          { id: 'sn-tv', name: 'STATION NORTH TV (Live)', type: 'tv', url: 'https://tv.station-north.net/iptv/session/1/hls.m3u8' }
+        ];
+      }
+      return this.channels;
+    }
+
+    ensurePopup() {
+      if (this.popupEl) return this.popupEl;
+      const el = document.createElement('div');
+      el.id = 'snPlayerPopup';
+      el.className = 'sn-player-popup';
+      el.style.display = 'none';
+      el.innerHTML = `
+        <div class="sn-player-header">
+          <div class="sn-player-title-wrap">
+            <span class="sn-live-dot"></span>
+            <span id="snPlayerTitle">Station North</span>
+            <span id="snDuckBadge" class="sn-duck-badge" style="display:none;">🔉 Ducking</span>
+          </div>
+          <div class="sn-player-win-btns">
+            <button type="button" id="snPlayerCloseBtn" title="Schließen & Aus">✕</button>
+          </div>
+        </div>
+        <div class="sn-player-stage" id="snPlayerStage">
+          <video id="snTvVideo" playsinline controls style="display:none;"></video>
+          <div id="snRadioVisual" class="sn-radio-visual" style="display:none;">
+            <span class="sn-radio-eq">📻 ON AIR</span>
+            <span id="snRadioStationName" class="sn-radio-name">Manjaro Lounge</span>
+          </div>
+        </div>
+        <div class="sn-player-controls">
+          <select id="snChannelSelect" class="sn-channel-select"></select>
+          <input type="range" id="snVolumeSlider" min="0" max="100" value="85" title="Lautstärke">
+          <button type="button" id="snStopBtn" class="sn-stop-btn" title="Stop">⏹</button>
+        </div>
+      `;
+      document.body.appendChild(el);
+      this.popupEl = el;
+      this.videoEl = el.querySelector('#snTvVideo');
+      this.audioEl = new Audio();
+      this.audioEl.crossOrigin = 'anonymous';
+
+      el.querySelector('#snPlayerCloseBtn').addEventListener('click', () => this.stop());
+      el.querySelector('#snStopBtn').addEventListener('click', () => this.stop());
+      el.querySelector('#snVolumeSlider').addEventListener('input', (e) => {
+        this.targetVolume = Number(e.target.value) / 100;
+        this.applyVolume(true);
+      });
+      el.querySelector('#snChannelSelect').addEventListener('change', (e) => {
+        this.playById(e.target.value);
+      });
+      return el;
+    }
+
+    async loadHlsLibrary() {
+      if (window.Hls) return true;
+      return new Promise((resolve) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';
+        s.onload = () => resolve(Boolean(window.Hls));
+        s.onerror = () => resolve(false);
+        document.head.appendChild(s);
+      });
+    }
+
+    async playById(channelId) {
+      await this.ensureChannels();
+      const ch = this.channels.find(c => c.id === channelId) || this.channels[0];
+      if (!ch) return null;
+      return this.playChannel(ch);
+    }
+
+    async playType(type, preferredId = null) {
+      await this.ensureChannels();
+      let ch = null;
+      if (preferredId) ch = this.channels.find(c => c.id === preferredId);
+      if (!ch) ch = this.channels.find(c => c.type === type) || this.channels[0];
+      if (!ch) return null;
+      return this.playChannel(ch);
+    }
+
+    async playChannel(ch) {
+      this.ensurePopup();
+      this.stopMediaElements();
+      this.currentChannel = ch;
+      this.isPlaying = true;
+
+      const select = this.popupEl.querySelector('#snChannelSelect');
+      if (select.options.length !== this.channels.length) {
+        select.innerHTML = this.channels
+          .map(c => `<option value="${c.id}">${c.type === 'tv' ? '📺' : '🎵'} ${c.name}</option>`)
+          .join('');
+      }
+      select.value = ch.id;
+      this.popupEl.querySelector('#snPlayerTitle').textContent = ch.type === 'tv' ? 'Station North TV' : 'Station North Radio';
+      this.popupEl.style.display = 'flex';
+
+      const radioVis = this.popupEl.querySelector('#snRadioVisual');
+      if (ch.type === 'tv') {
+        radioVis.style.display = 'none';
+        this.videoEl.style.display = 'block';
+        this.applyVolume(true);
+        if (this.videoEl.canPlayType('application/vnd.apple.mpegurl')) {
+          this.videoEl.src = ch.url;
+          this.videoEl.play().catch(() => {});
+        } else {
+          const ok = await this.loadHlsLibrary();
+          if (ok && window.Hls.isSupported()) {
+            this.hls = new window.Hls();
+            this.hls.loadSource(ch.url);
+            this.hls.attachMedia(this.videoEl);
+            this.hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+              this.videoEl.play().catch(() => {});
+            });
+          } else {
+            this.videoEl.src = ch.url;
+            this.videoEl.play().catch(() => {});
+          }
+        }
+      } else {
+        this.videoEl.style.display = 'none';
+        radioVis.style.display = 'flex';
+        this.popupEl.querySelector('#snRadioStationName').textContent = ch.name;
+        this.audioEl.src = ch.url;
+        this.applyVolume(true);
+        this.audioEl.play().catch(() => {});
+      }
+      return ch;
+    }
+
+    stopMediaElements() {
+      if (this.hls) {
+        try { this.hls.destroy(); } catch (e) {}
+        this.hls = null;
+      }
+      if (this.audioEl) {
+        this.audioEl.pause();
+        this.audioEl.removeAttribute('src');
+      }
+      if (this.videoEl) {
+        this.videoEl.pause();
+        this.videoEl.removeAttribute('src');
+      }
+    }
+
+    stop(typeFilter = null) {
+      if (typeFilter && this.currentChannel && this.currentChannel.type !== typeFilter) {
+        return false;
+      }
+      this.stopMediaElements();
+      this.isPlaying = false;
+      this.currentChannel = null;
+      if (this.popupEl) this.popupEl.style.display = 'none';
+      return true;
+    }
+
+    setDucking(active, source = 'tts') {
+      this.duckSources[source] = Boolean(active);
+      this.applyVolume(false);
+    }
+
+    isDucked() {
+      return Boolean(this.duckSources.mic || this.duckSources.tts);
+    }
+
+    applyVolume(immediate = false) {
+      const ducked = this.isDucked();
+      const target = ducked ? Math.min(0.12, this.targetVolume * 0.15) : this.targetVolume;
+      const badge = this.popupEl ? this.popupEl.querySelector('#snDuckBadge') : null;
+      if (badge) badge.style.display = (ducked && this.isPlaying) ? 'inline-block' : 'none';
+
+      const apply = (v) => {
+        const clamped = Math.max(0, Math.min(1, v));
+        if (this.audioEl) this.audioEl.volume = clamped;
+        if (this.videoEl) this.videoEl.volume = clamped;
+      };
+
+      if (immediate) {
+        if (this._fadeTimer) clearInterval(this._fadeTimer);
+        apply(target);
+        return;
+      }
+
+      if (this._fadeTimer) clearInterval(this._fadeTimer);
+      const startVol = this.currentChannel?.type === 'tv'
+        ? (this.videoEl ? this.videoEl.volume : target)
+        : (this.audioEl ? this.audioEl.volume : target);
+      let step = 0;
+      const steps = 6;
+      this._fadeTimer = setInterval(() => {
+        step++;
+        const v = startVol + (target - startVol) * (step / steps);
+        apply(v);
+        if (step >= steps) {
+          clearInterval(this._fadeTimer);
+          this._fadeTimer = null;
+        }
+      }, 30);
+    }
+  }
+
+  window.snPlayer = new StationNorthPlayer();
+})();

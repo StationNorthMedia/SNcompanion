@@ -2018,6 +2018,48 @@ class CompanionEngine {
     }
   }
 
+  async handleStationNorthMediaCommand(text, currentSession, timeStr) {
+    if (!window.snPlayer) return false;
+    const t = text.toLowerCase();
+    const isOff = /\b(aus|stopp|stop|beende|schalt.*aus|mach.*aus|leise)\b/i.test(t) && !/\b(an|ein|start)\b/i.test(t);
+    const isOn = /\b(an|ein|start|mach|schalte|spiel)\b/i.test(t);
+    const mentionsTv = /\b(fernseher|tv|glucke|station north tv)\b/i.test(t);
+    const mentionsRadio = /\b(musik|radio|manjaro|devran|mucke)\b/i.test(t);
+
+    if (!mentionsTv && !mentionsRadio) return false;
+    if (!isOff && !isOn) return false;
+
+    let reply = '';
+    if (isOff) {
+      if (mentionsTv) {
+        window.snPlayer.stop('tv');
+        reply = 'Alles klar, ich habe Station North TV ausgeschaltet.';
+      } else {
+        window.snPlayer.stop('radio');
+        reply = 'Alles klar, die Musik ist aus.';
+      }
+    } else if (mentionsTv) {
+      const ch = await window.snPlayer.playType('tv', 'sn-tv');
+      reply = `Station North TV läuft jetzt im Pop-up (${ch?.name || 'Live'}).`;
+    } else {
+      const pref = t.includes('devran') ? 'devran' : 'manjaro-lounge';
+      const ch = await window.snPlayer.playType('radio', pref);
+      if (this.scenes && this.scenes['persona_dj']) {
+        this.switchScene('persona_dj', false);
+      }
+      reply = `Alles klar, ich starte ${ch?.name || 'Station North Radio'}. Wenn du sprichst, regele ich die Musik automatisch leiser.`;
+    }
+
+    const replyTime = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    if (currentSession) {
+      currentSession.messages.push({ role: 'ai', text: reply, spoken: reply, sceneKey: this.currentSceneKey, companionId: this.currentCompanionId, time: replyTime });
+      this.saveSessions();
+    }
+    this.appendMessageToDOM('ai', reply, replyTime, this.currentSceneKey, reply, this.currentCompanionId);
+    this.speak(reply);
+    return true;
+  }
+
   // =========================================================================
   // BENUTZER-EINGABE & ANTWORT-VERARBEITUNG
   // =========================================================================
@@ -2055,6 +2097,10 @@ class CompanionEngine {
 
     const userDomEl = this.appendMessageToDOM('user', text, timeStr, null, null, this.currentCompanionId);
     this.logEvent('user', 'send_message', { text, sessionId: this.currentSessionId });
+
+    // 0. STATION NORTH RADIO & TV STEUERUNG (Mach Musik/Fernseher an/aus)
+    const mediaCmdHandled = await this.handleStationNorthMediaCommand(text, current, timeStr);
+    if (mediaCmdHandled) return;
 
     // 0. SIGNAL & WAVE HUD OVERLAY AKTIVIEREN
     this.showSignalWaveOverlay('transmit');
@@ -2293,6 +2339,7 @@ class CompanionEngine {
 
     const setRecordingState = (rec) => {
       isRecording = rec;
+      if (window.snPlayer) window.snPlayer.setDucking(rec, 'mic');
       btns.forEach(b => {
         if (rec) b.classList.add('recording');
         else b.classList.remove('recording');
@@ -2996,6 +3043,7 @@ class CompanionEngine {
     }
 
     // Zeige das Overlay mit Voransichts-Zitat an, bis der Ton aus den Boxen schallt
+    if (window.snPlayer) window.snPlayer.setDucking(true, 'tts');
     this.showSignalWaveOverlay('synthesize', cleaned);
 
     this.speechQueue = this.prepareSpeechChunks(cleaned);
@@ -3012,6 +3060,7 @@ class CompanionEngine {
   stopSpeech(keepOverlay = false) {
     if (!keepOverlay) {
       this.hideSignalWaveOverlay();
+      if (window.snPlayer) window.snPlayer.setDucking(false, 'tts');
     }
     this.speechGeneration = (this.speechGeneration || 0) + 1;
     this.isSpeaking = false;
