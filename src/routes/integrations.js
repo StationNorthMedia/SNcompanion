@@ -272,19 +272,27 @@ async function handleIntegrationsRoutes(req, res, { storageDir, sessionKeys }) {
     return true;
   }
 
-  // Jellyfin Suche & Stream-Proxy (Authorization-Header & Range-Forwarding)
+  // Jellyfin Suche & Stream-Proxy (inkl. Bibliotheks-/Ordner-Filter & Range-Forwarding)
   if (urlObj.pathname === '/api/integrations/jellyfin/search' && req.method === 'GET') {
     const sid = sessionKeys.getSessionId(req) || 'default';
     const cfg = getUserIntegrations(storageDir, sid);
     if (!cfg.jellyfinUrl || !cfg.jellyfinApiKey) return sendJson(res, 400, { error: 'Jellyfin nicht konfiguriert' }), true;
     const q = (urlObj.searchParams.get('q') || '').trim();
+    const libName = (urlObj.searchParams.get('library') || '').trim().toLowerCase().replace(/\s+/g, '');
+    const authHeaders = { Authorization: `MediaBrowser Token="${cfg.jellyfinApiKey}"` };
     try {
+      let parentParam = '';
+      if (libName) {
+        const foldersRes = await requestUrl(`${cfg.jellyfinUrl}/Library/MediaFolders`, { headers: authHeaders });
+        const folders = JSON.parse(foldersRes.body || '{}').Items || [];
+        const match = folders.find(f => (f.Name || '').toLowerCase().replace(/\s+/g, '') === libName)
+          || folders.find(f => (f.Name || '').toLowerCase().replace(/\s+/g, '').includes(libName));
+        if (match) parentParam = `&ParentId=${encodeURIComponent(match.Id)}`;
+      }
       const endpoint = q
-        ? `${cfg.jellyfinUrl}/Items?Recursive=true&IncludeItemTypes=Movie,Episode&SearchTerm=${encodeURIComponent(q)}&Limit=8`
-        : `${cfg.jellyfinUrl}/Items?Recursive=true&IncludeItemTypes=Movie&SortBy=Random&Limit=8`;
-      const r = await requestUrl(endpoint, {
-        headers: { Authorization: `MediaBrowser Token="${cfg.jellyfinApiKey}"` }
-      });
+        ? `${cfg.jellyfinUrl}/Items?Recursive=true&IncludeItemTypes=Movie,Episode,Video&SearchTerm=${encodeURIComponent(q)}${parentParam}&Limit=8`
+        : `${cfg.jellyfinUrl}/Items?Recursive=true&IncludeItemTypes=Movie,Episode,Video${parentParam}&SortBy=Random&Limit=8`;
+      const r = await requestUrl(endpoint, { headers: authHeaders });
       const parsed = JSON.parse(r.body || '{}');
       const items = (parsed.Items || []).map(it => ({
         id: it.Id,

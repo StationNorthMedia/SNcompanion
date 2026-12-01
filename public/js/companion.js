@@ -2038,7 +2038,7 @@ class CompanionEngine {
     const t = text.toLowerCase();
     const isOff = /(ausmachen|ausschalten|abstellen|abschalten|stoppen|beenden|turn\s*off|switch\s*off|stop\s+(the\s+)?(music|radio|tv|television|film|video)|\baus\b|\bstopp\b|\bstop\b)/i.test(t) && !/(anmachen|anschalten|einschalten|turn\s*on|\ban\b|\bein\b|\bstart)/i.test(t);
     const isOn = /(anmachen|anschalten|einschalten|anstellen|starten|hören|schauen|gucken|sehen|abspielen|turn\s*on|switch\s*on|play\s+(some\s+|the\s+)?(music|radio|tv|movie|film)|listen\s+to|\ban\b|\bein\b|\bstart|\bmach|\bschalt|\bspiel|\bmöchte|\bwill\b)/i.test(t);
-    const mentionsJellyfin = /(jellyfin|jelly\s*film|\bfilm\b|\bmovie\b)/i.test(t);
+    const mentionsJellyfin = /(jellyfin|jelly\s*film|\bfilme?\b|\bmovie\b|\bclip\b|\bvideo\b)/i.test(t);
     const mentionsNavidrome = /(navidrome|subsonic|musikbibliothek)/i.test(t);
     const mentionsTv = /(fernseher|fernsehen|television|\btv\b|glucke|station north tv)/i.test(t);
     const mentionsRadio = /(musik|music|radio|manjaro|devran|mucke|sender)/i.test(t);
@@ -2058,7 +2058,9 @@ class CompanionEngine {
       }
     } else if (mentionsJellyfin) {
       try {
-        const res = await fetch('/api/integrations/jellyfin/search');
+        const libMatch = text.match(/(?:ordner|bereich|bibliothek|folder|library)\s+([a-z0-9äöüß _-]+?)(?:\s+(?:an|ab|auf|start|bitte)|$)/i);
+        const libParam = libMatch ? `?library=${encodeURIComponent(libMatch[1].trim())}` : '';
+        const res = await fetch(`/api/integrations/jellyfin/search${libParam}`);
         const data = await res.json();
         const item = data.items && data.items[0];
         if (!item) {
