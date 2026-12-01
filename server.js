@@ -1067,7 +1067,7 @@ Wenn der Nutzer dich im Gespräch bittet, einen zuvor besprochenen oder genannte
                   return;
                 }
 
-                const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || 'Entschuldigung, ich konnte keine Antwort generieren.';
+                let rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || 'Entschuldigung, ich konnte keine Antwort generieren.';
                 
                 // Extract optional Media Play Action tag ([PLAY_JELLYFIN:...] / [PLAY_NAVIDROME:...])
                 let playAction = null;
