@@ -92,8 +92,12 @@ async function fetchCalendarSummary(icalUrl) {
 }
 
 function buildSubsonicAuth(user, password) {
+  const pass = String(password || '').trim();
+  if (pass.startsWith('nds_')) {
+    return `apiKey=${encodeURIComponent(pass)}&v=1.16.1&c=SNCompanion&f=json`;
+  }
   const salt = crypto.randomBytes(4).toString('hex');
-  const token = crypto.createHash('md5').update(`${password}${salt}`).digest('hex');
+  const token = crypto.createHash('md5').update(`${pass}${salt}`).digest('hex');
   return `u=${encodeURIComponent(user)}&t=${token}&s=${salt}&v=1.16.1&c=SNCompanion&f=json`;
 }
 
