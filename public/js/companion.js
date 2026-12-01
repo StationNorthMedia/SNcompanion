@@ -1102,6 +1102,27 @@ class CompanionEngine {
     }
   }
 
+  isDemoSession(s) {
+    return Boolean(s && (s.isDemo === true || (s.isDemo !== false && String(s.id || '').startsWith('session_persona_'))));
+  }
+
+  updateSessionTitleAndScene(session, promptText, sceneKey) {
+    if (!session) return;
+    const isDefaultTitle = /^(?:✨\s*)?(?:Neuer Chat|New Chat)(?:\s|$)/i.test(String(session.title || '').trim());
+    if (isDefaultTitle && promptText) {
+      const sceneData = (sceneKey && sceneKey !== 'persona_casual') ? (this.scenes[sceneKey] || {}) : {};
+      const icon = sceneData.icon || '💬';
+      const cleanPrompt = String(promptText).replace(/[*_#`]/g, '').trim();
+      const shortTitle = cleanPrompt.length > 25 ? cleanPrompt.slice(0, 23).trim() + '...' : cleanPrompt;
+      if (shortTitle) session.title = `${icon} ${shortTitle}`;
+    }
+    if (sceneKey) session.sceneKey = sceneKey;
+    this.saveSessions();
+    this.renderSessionList();
+    const chatTitleEl = document.getElementById('currentChatTitle');
+    if (chatTitleEl) chatTitleEl.textContent = session.title;
+  }
+
   renderSessionList() {
     const listEl = document.getElementById('sessionList');
     if (!listEl) return;
@@ -1109,7 +1130,7 @@ class CompanionEngine {
 
     const visibleSessions = this.sessions.filter(s => {
       if (!this.showDemoChats) {
-        return !s.sceneKey;
+        return !this.isDemoSession(s);
       }
       return true;
     });
@@ -1183,7 +1204,7 @@ class CompanionEngine {
     this.logEvent('user', 'delete_session', { sessionId, title });
 
     if (this.currentSessionId === sessionId) {
-      const visibleSessions = this.sessions.filter(s => this.showDemoChats ? true : !s.sceneKey);
+      const visibleSessions = this.sessions.filter(s => this.showDemoChats ? true : !this.isDemoSession(s));
       if (visibleSessions.length > 0) {
         this.currentSessionId = visibleSessions[0].id;
         const newActive = this.sessions.find(s => s.id === this.currentSessionId);
@@ -1893,8 +1914,8 @@ class CompanionEngine {
             this.renderSessionList();
             if (!this.showDemoChats) {
               const current = this.sessions.find(s => s.id === this.currentSessionId);
-              if (current && current.sceneKey) {
-                const userSession = this.sessions.find(s => !s.sceneKey);
+              if (current && this.isDemoSession(current)) {
+                const userSession = this.sessions.find(s => !this.isDemoSession(s));
                 if (userSession) {
                   this.currentSessionId = userSession.id;
                 } else {
@@ -2123,7 +2144,7 @@ class CompanionEngine {
     const replyTime = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
     if (currentSession) {
       currentSession.messages.push({ role: 'ai', text: reply, spoken: reply, sceneKey: this.currentSceneKey, companionId: this.currentCompanionId, time: replyTime });
-      this.saveSessions();
+      this.updateSessionTitleAndScene(currentSession, text, this.currentSceneKey || 'persona_casual');
     }
     this.appendMessageToDOM('ai', reply, replyTime, this.currentSceneKey, reply, this.currentCompanionId);
     this.speak(reply);
@@ -2320,18 +2341,7 @@ class CompanionEngine {
         });
 
         // Automatische Thementitel-Generierung & Garderoben-Speicherung für neue Chats!
-        if (current.title === 'Neuer Chat' || current.title.startsWith('Neuer Chat')) {
-          const sceneData = targetScene !== 'persona_casual' ? (this.scenes[targetScene] || {}) : {};
-          const icon = sceneData.icon || '💬';
-          const cleanPrompt = text.replace(/[*_#`]/g, '').trim();
-          const shortTitle = cleanPrompt.length > 25 ? cleanPrompt.slice(0, 23).trim() + '...' : cleanPrompt;
-          current.title = `${icon} ${shortTitle}`;
-        }
-        current.sceneKey = targetScene;
-        this.saveSessions();
-        this.renderSessionList();
-        const chatTitleEl = document.getElementById('currentChatTitle');
-        if (chatTitleEl) chatTitleEl.textContent = current.title;
+        this.updateSessionTitleAndScene(current, text, targetScene);
       }
 
       const ph = document.getElementById('signalChatPlaceholder');
