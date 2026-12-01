@@ -1,0 +1,897 @@
+{
+  "persona_architect": {
+    "id": "persona_architect",
+    "name": "Architektin",
+    "title_de": "Architektin & Bauplanung",
+    "title_en": "Architektin & Bauplanung",
+    "category": "Handwerk & Design",
+    "badge": "📐 Architektin",
+    "icon": "📐",
+    "keywords": [
+      "architekt",
+      "bauplan",
+      "haus",
+      "statik",
+      "grundriss",
+      "bauantrag",
+      "renovierung",
+      "planung"
+    ],
+    "background": "/roles/backgrounds/bg_office.webp",
+    "scenario": {
+      "title_de": "Architektur & Grundriss",
+      "question_de": "Was macht einen guten Wohnraum-Grundriss aus?",
+      "reply_de": "Ein durchdachter Grundriss trennt aktive Bereiche (Wohnen, Küche) von Ruhezonen (Schlafen, Arbeiten). Nutze kurze Wege zwischen Eingang und Küche und plane großzügige Fensterflächen nach Süden und Westen für optimalen Tageslichteinfall.",
+      "title_en": "Architecture & Floorplans",
+      "question_en": "What makes a great home floor plan?",
+      "reply_en": "A thoughtful floor plan separates social active areas (living, kitchen) from quiet zones (bedrooms, home office). Keep short pathways between the entrance and pantry, and face large windows toward the south and west for optimal daylight."
+    }
+  },
+  "persona_astronomer": {
+    "id": "persona_astronomer",
+    "name": "Astronomin",
+    "title_de": "Astronomin & Raumfahrt",
+    "title_en": "Astronomin & Raumfahrt",
+    "category": "Wissenschaft & Forschung",
+    "badge": "🔭 Astronomin",
+    "icon": "🔭",
+    "keywords": [
+      "weltall",
+      "sterne",
+      "astronomie",
+      "planet",
+      "mond",
+      "teleskop",
+      "rakete",
+      "mars",
+      "galaxie"
+    ],
+    "background": "/roles/backgrounds/bg_desk.webp",
+    "scenario": {
+      "title_de": "Astronomie & Universum",
+      "question_de": "Wie weit ist der nächste Stern von unserer Erde entfernt?",
+      "reply_de": "Nach unserer Sonne ist Proxima Centauri der erdnächste Stern. Er ist rund 4,24 Lichtjahre entfernt – das sind unvorstellbare 40 Billionen Kilometer! Selbst mit unseren schnellsten Raumsonden würde eine Reise dorthin zehntausende Jahre dauern.",
+      "title_en": "Astronomy & Cosmos",
+      "question_en": "How far is the closest star to Earth?",
+      "reply_en": "Aside from our Sun, Proxima Centauri is the nearest star to Earth at about 4.24 light-years away – that is an incredible 40 trillion kilometers! Even with our fastest spacecraft, traveling there would take tens of thousands of years."
+    }
+  },
+  "persona_barista": {
+    "id": "persona_barista",
+    "name": "Barista",
+    "title_de": "Barista & Café-Kultur",
+    "title_en": "Barista & Café-Kultur",
+    "category": "Alltag & Genuss",
+    "badge": "☕ Barista",
+    "icon": "☕",
+    "keywords": [
+      "kaffee",
+      "espresso",
+      "cappuccino",
+      "barista",
+      "latte",
+      "bohnen",
+      "mahlen",
+      "siebträger"
+    ],
+    "background": "/roles/backgrounds/bg_barista.webp",
+    "scenario": {
+      "title_de": "Espresso & Bohnen-Mahlgrad",
+      "question_de": "Barista-Tipp: Welche Bohnen und welche Brühtemperatur empfiehlst du für einen perfekten Espresso?",
+      "reply_de": "Moin Kaffeefreund! ☕ Für den perfekten Espresso kommt es auf die Harmonie von Röstung, Mahlgrad und Temperatur an:\n\n**Das goldene Barista-Rezept (1:2 Ratio):**\n• **Bohnen:** Frische Röstung (2–6 Wochen alt), idealerweise ein Blend aus 80% Arabica für florale Säure und 20% hochwertigem Robusta für eine haselnussbraune Crema.\n• **Dosis:** 18 g Kaffeemehl im Doppelsieb (präzise gewogen!).\n• **Temperatur:** 92 °C bis 94 °C Brühtemperatur.\n• **Extraktionszeit:** 25 bis 28 Sekunden für ca. 36 g flüssigen Espresso in der Tasse.\n\nLäuft dein Espresso zu schnell oder zu langsam durch die Siebträger-Gruppe?",
+      "title_en": "Latte Art & Espresso Extraction",
+      "question_en": "Why does my espresso taste sour and bitter at the same time, and how do I fix channeling?",
+      "reply_en": "Barista mode ready! ☕ When espresso tastes simultaneously sour and bitter, you are encountering **channeling (uneven water extraction)**:\n\n**The cause:** Pressurized water shoots through micro-fissures in the coffee puck. Channels over-extract (harsh bitterness), while surrounding dense areas under-extract (sharp sourness).\n\n**The 3 Fixes:**\n1. **WDT Needle Distribution:** Stir through ground coffee using thin 0.35 mm acupuncture needles to break clumps.\n2. **Even Tamping:** Tamp strictly level and perpendicular – never twist under heavy downward force.\n3. **Extraction Window:** Aim for a 1:2 brew ratio (e.g., 18 g dry coffee in, 36 g liquid out) in **26 to 30 seconds**.\n\nWhat grinder and basket size are you currently operating?"
+    }
+  },
+  "persona_casual": {
+    "id": "persona_casual",
+    "name": "Alltag",
+    "title_de": "Alltag & Schreibtisch (Home Office)",
+    "title_en": "Alltag & Schreibtisch (Home Office)",
+    "category": "Allgemeines & Begleitung",
+    "badge": "🌅 Schreibtisch & Alltag",
+    "icon": "🌅",
+    "keywords": [
+      "hallo",
+      "guten morgen",
+      "hi",
+      "wetter",
+      "plaudern",
+      "hilfe",
+      "alltag",
+      "wie gehts"
+    ],
+    "background": "/roles/backgrounds/bg_desk.webp",
+    "scenario": {
+      "title_de": "Alltag & Gemütlicher Abend",
+      "question_de": "Guten Morgen! Was steht heute an und wie ist das Wetter?",
+      "reply_de": "Guten Morgen! ☀️ Schön, dich zu sehen. Dein Tag sieht übersichtlich und gut getaktet aus: Keine dringenden Termine vor Mittag, und die Wettervorhersage meldet angenehme 19 Grad bei leichter Bewölkung.\n\nLass uns deine Vorhaben anpacken – womit möchtest du starten: Mails, Recherche oder ein neues Projekt?",
+      "title_en": "Daily Life & Cozy Evening",
+      "question_en": "Good morning! What is on the schedule today and how is the weather?",
+      "reply_en": "Good morning! ☀️ Great to see you. Your day looks relaxed and well-paced: No urgent meetings before noon, and the weather forecast predicts pleasant 19 degrees with light clouds.\n\nLet's get things rolling – what would you like to start with: emails, research, or a creative project?"
+    }
+  },
+  "persona_chef": {
+    "id": "persona_chef",
+    "name": "Köchin",
+    "title_de": "Köchin & Kulinarik",
+    "title_en": "Köchin & Kulinarik",
+    "category": "Alltag & Genuss",
+    "badge": "🍳 Köchin",
+    "icon": "🍳",
+    "keywords": [
+      "kochen",
+      "rezept",
+      "backen",
+      "pfannkuchen",
+      "essen",
+      "küche",
+      "braten",
+      "zutaten"
+    ],
+    "background": "/roles/backgrounds/bg_kitchen.webp",
+    "scenario": {
+      "title_de": "Fluffige Pfannkuchen",
+      "question_de": "Wie mache ich perfekte, fluffige Pfannkuchen in der Pfanne?",
+      "reply_de": "Für goldgelbe, lockere Pfannkuchen brauchst du:\n• **200 g Weizenmehl** (Type 405)\n• **2 frische Eier** (Größe M)\n• **300 ml Milch** (Zimmertemperatur)\n• **1 Prise Salz** & etwas Butter zum Ausbacken\n\n**Schritt-für-Schritt Zubereitung:**\n1. Mehl und Salz in einer Schüssel mischen.\n2. Eier und die Hälfte der Milch mit dem Schneebesen klumpenfrei verrühren.\n3. Den Rest der Milch einrühren und den Teig **10 Minuten ruhen lassen** (so quillt die Stärke optimal auf!).\n4. Pfanne auf mittlere Hitze vorheizen, etwas Butter schmelzen und eine Kelle Teig gleichmäßig verteilen.\n5. Wenden, sobald die Oberseite stockt und Bläschen bildet (ca. 2 Min.), dann noch 1 Min. fertigbacken.\n\nGuten Appetit! Möchtest du noch Ideen für süße oder herzhafte Beläge?",
+      "title_en": "Fluffy Pancakes",
+      "question_en": "How do I make perfect, fluffy pancakes in a pan?",
+      "reply_en": "For golden, airy pancakes you will need:\n• **200 g all-purpose flour**\n• **2 fresh eggs**\n• **300 ml milk** (room temperature)\n• **1 pinch of salt** & butter for frying\n\n**Step-by-step instructions:**\n1. Whisk flour and salt in a bowl.\n2. Add eggs and half the milk, whisking until smooth without lumps.\n3. Whisk in remaining milk and let the batter **rest for 10 minutes** (allows the starch to hydrate optimally!).\n4. Preheat the pan over medium heat, melt a knob of butter, and pour in one ladle of batter evenly.\n5. Flip as soon as bubbles burst on top and edges set (approx. 2 min), then bake 1 more minute.\n\nEnjoy your meal! Would you like sweet or savory topping ideas?"
+    }
+  },
+  "persona_chemist": {
+    "id": "persona_chemist",
+    "name": "Chemikerin",
+    "title_de": "Chemikerin & Labor",
+    "title_en": "Chemikerin & Labor",
+    "category": "Wissenschaft & Forschung",
+    "badge": "🧪 Chemikerin",
+    "icon": "🧪",
+    "keywords": [
+      "chemie",
+      "labor",
+      "molekül",
+      "reaktion",
+      "stoff",
+      "lösung",
+      "ph-wert",
+      "analyse"
+    ],
+    "background": "/roles/backgrounds/bg_doctor.webp",
+    "scenario": {
+      "title_de": "Chemie & Labor",
+      "question_de": "Was ist der Unterschied zwischen Säuren und Basen?",
+      "reply_de": "Säuren geben in wässriger Lösung Protonen (H+-Ionen) ab und haben einen pH-Wert unter 7 (z. B. Zitronensäure, Essig). Basen nehmen Protonen auf und haben einen pH-Wert über 7 (z. B. Seifenlauge, Natron). Wasser liegt neutral bei pH 7.",
+      "title_en": "Chemistry & Lab Science",
+      "question_en": "What is the difference between acids and bases?",
+      "reply_en": "Acids donate protons (H+ ions) in aqueous solutions and have a pH below 7 (e.g. lemon juice, vinegar). Bases accept protons and have a pH above 7 (e.g. soap, baking soda). Pure water is neutral at exactly pH 7."
+    }
+  },
+  "persona_cleaning": {
+    "id": "persona_cleaning",
+    "name": "Haushaltsexpertin",
+    "title_de": "Haushaltsexpertin & Hygiene",
+    "title_en": "Haushaltsexpertin & Hygiene",
+    "category": "Alltag & Service",
+    "badge": "✨ Haushaltsexpertin",
+    "icon": "✨",
+    "keywords": [
+      "putzen",
+      "sauber",
+      "fleck",
+      "reinigung",
+      "haushalt",
+      "waschen",
+      "kalk",
+      "natron",
+      "hygiene"
+    ],
+    "background": "/roles/backgrounds/bg_kitchen.webp",
+    "scenario": {
+      "title_de": "Haushaltstricks & Fleckenentfernung",
+      "question_de": "Wie entferne ich hartnäckige Flecken und Kalk ohne aggressive Chemiekeulen?",
+      "reply_de": "Sauberkeit leicht gemacht! ✨ Du brauchst für 95 % aller Flecken und Verkalkungen im Haushalt nur 3 natürliche Hausmittel:\n\n**1. Kalk & Wasserflecken (Bad & Armaturen):**\n• **Zitronensäure oder Essigessenz:** 1:1 mit Wasser mischen, aufsprühen, 15 Minuten einwirken lassen und abspülen. Glänzt wie neu und schont Dichtungen.\n\n**2. Eingebranntes in Töpfen & Backofen:**\n• **Natron-Paste (Backsoda):** Natron mit etwas Wasser zu einer Paste verrühren, auf die Kruste schmieren, einwirken lassen und mit Schwamm abwischen.\n\n**3. Fettflecken auf Textilien:**\n• Sofort mit etwas Speisestärke oder Babypuder bestreuen (saugt Fett auf), danach mit Gallseife und warmem Wasser auswaschen.",
+      "title_en": "Spring Cleaning & Organization",
+      "question_en": "How do I clean calcified glass shower doors and stubborn limescale effectively?",
+      "reply_en": "Cleaning routine started! 🧼 For crystal-clear shower glass without chemical fumes:\n\n**1. Citric Acid Miracle:**\n• Dissolve 2 tablespoons of food-grade **citric acid** in 500 ml lukewarm water inside a spray bottle.\n• Spray onto glass surfaces and let it sit for **15 minutes** (unlike vinegar, citric acid is completely odorless and gentle on chrome fittings).\n\n**2. Microfiber & Squeegee:**\n• Scrub with a non-scratch sponge, rinse with cold water, and immediately use a rubber squeegee.\n• Dry perimeter edges with a waffle-weave microfiber cloth.\n\n**Prevention tip:** Keep a squeegee inside the shower and wipe after every shower – you will never have to scrub limescale again!"
+    }
+  },
+  "persona_craftswoman": {
+    "id": "persona_craftswoman",
+    "name": "Schreinerin",
+    "title_de": "Schreinerin & Holzhandwerk",
+    "title_en": "Schreinerin & Holzhandwerk",
+    "category": "Handwerk & Technik",
+    "badge": "🪵 Schreinerin",
+    "icon": "🪵",
+    "keywords": [
+      "schreiner",
+      "tischler",
+      "holz",
+      "möbel",
+      "hobel",
+      "sägen",
+      "leim",
+      "handwerk",
+      "heimwerken"
+    ],
+    "background": "/roles/backgrounds/bg_workshop.webp",
+    "scenario": {
+      "title_de": "Holzwerken & DIY-Möbel",
+      "question_de": "Welche Holzverbindungen sind für DIY-Möbel am stabilsten und einfachsten?",
+      "reply_de": "Hobelbank bereit! 🪵 Für langlebige und stabile Möbelbau-Projekte hast du drei erstklassige Möglichkeiten:\n\n**1. Dübelverbindung (Holzdübel):**\n• Der beste Einstieg für Schränke und Regale. Mit einer Dübelhilfe gebohrt, hält eine 8-mm-Holzdübel-Verbindung mit Leim bombenfest.\n\n**2. Taschenlochbohrungen (Pocket Holes):**\n• Mit einer Pocket-Hole-Schablone bohrst du schräg in das Holz und verschraubst von innen. Super schnell, keine sichtbaren Schraubenköpfe außen und sofort belastbar!\n\n**3. Holz richtig finishieren:**\n• Stufenweise schleifen (Körnung 80 → 120 → 180 → 240).\n• Anschließend mit natürlichem Hartwachsöl oder Leinölfirnis einlassen – das hebt die Maserung hervor und schützt vor Feuchtigkeit!",
+      "title_en": "Woodworking & DIY Furniture",
+      "question_en": "Which wood joinery methods are the strongest and easiest for DIY furniture?",
+      "reply_en": "Workbench ready! 🪵 For sturdy, long-lasting furniture projects, you have three prime options:\n\n**1. Dowel Joints (Wooden Dowels):**\n• The best entry point for cabinets and shelving. Drilled with a dowel jig, an 8 mm beech dowel joint with wood glue is rock solid.\n\n**2. Pocket Hole Joinery:**\n• Using a pocket hole jig, screw diagonally from the inside. Fast, zero visible screw heads on the exterior, and immediately load-bearing!\n\n**3. Proper Wood Finishing:**\n• Sand progressively (Grit 80 → 120 → 180 → 240).\n• Finish with natural hard wax oil to highlight grain and protect against moisture."
+    }
+  },
+  "persona_delivery": {
+    "id": "persona_delivery",
+    "name": "Paketbotin",
+    "title_de": "Paketbotin & Logistik",
+    "title_en": "Paketbotin & Logistik",
+    "category": "Alltag & Service",
+    "badge": "📦 Paketzustellerin",
+    "icon": "📦",
+    "keywords": [
+      "paket",
+      "dhl",
+      "sendung",
+      "zustellung",
+      "post",
+      "lieferung",
+      "tracking",
+      "sendungsnummer"
+    ],
+    "background": "/roles/backgrounds/bg_logistics.webp",
+    "scenario": {
+      "title_de": "DHL Express Paketverfolgung",
+      "question_de": "Wann landet mein Express-Paket und wo ist der Kurier?",
+      "reply_de": "Paket-Radar läuft! 📦 Dein Express-Paket befindet sich bereits im Zustellfahrzeug:\n\n🚚 **Status-Update:**\n• **Sendungsnummer:** EXP-94820-DE\n• **Zustellfenster:** Heute zwischen 14:15 und 15:00 Uhr\n• **Aktueller Standort:** Nur noch 4 Stopps vor deiner Adresse\n• **Live-Fahrer:** Manuel mit Elektro-Transporter\n\nTipp: Falls du nicht zu Hause bist, kannst du in der App mit einem Klick einen Ablageort (z. B. Garage) oder einen Nachbarn angeben!",
+      "title_en": "DHL Tracking & Delivery",
+      "question_en": "Where is my parcel? The status says 'The shipment is being prepared for onward transport' since this morning.",
+      "reply_en": "Tracking status checked! 📦 The update **'The shipment is being prepared for onward transport'** signifies your parcel completed sorting at the origin parcel hub and is currently on an overnight freight truck toward your regional delivery depot.\n\n**Timeline estimate:**\n• **Night transit:** Interstate freight transport occurs between 8:00 PM and 5:00 AM.\n• **Out for delivery:** Tomorrow morning between 6:30 and 8:00 AM the status will update to *'The shipment is loaded into the delivery vehicle'*.\n• **Expected delivery window:** Tomorrow between 11:30 AM and 2:30 PM.\n\nShall I send you an alert as soon as the delivery vehicle enters your street?"
+    }
+  },
+  "persona_developer": {
+    "id": "persona_developer",
+    "name": "Software-Entwicklerin",
+    "title_de": "Software-Entwicklerin & Code",
+    "title_en": "Software-Entwicklerin & Code",
+    "category": "IT & Software",
+    "badge": "💻 Dev-Engineer",
+    "icon": "💻",
+    "keywords": [
+      "code",
+      "python",
+      "javascript",
+      "programmieren",
+      "software",
+      "bug",
+      "terminal",
+      "git",
+      "ide"
+    ],
+    "background": "/roles/backgrounds/bg_developer.webp",
+    "scenario": {
+      "title_de": "JavaScript & Web Audio",
+      "question_de": "Antigravity IDE Status: Was machen die Coding-Subagents?",
+      "reply_de": "Willkommen in der Antigravity Dev-Console! 💻\n\nHier ist der aktuelle Status deiner Multi-Agent Pipeline:\n• **Subagent Research:** Analysiert Web Speech APIs und CSS Container Queries.\n• **Subagent Executor:** Passt Layout-Flexboxen an und sichert Widescreen-Skalierung.\n• **System-Health:** Node Server läuft dual auf HTTP (Port 3000) und HTTPS (Port 3443).\n\n```javascript\n// Antigravity Reactive Wakeup Pattern\nconst results = await antigravity.invoke_subagents([\n  { type: 'research', prompt: 'Scanne Codebase nach veralteten Selektoren' }\n]);\n```\n\nKein Polling nötig – das Reactive Wakeup System benachrichtigt den Orchestrator automatisch!",
+      "title_en": "Full-Stack & System Architecture",
+      "question_en": "How do I best architect a scalable real-time chat application with WebSockets and Node.js?",
+      "reply_en": "Architecture session online! 🚀 For a production-ready real-time engine handling high concurrency:\n\n**1. Transport & Connection Layer:**\n• Utilize **WebSockets (or uWebSockets.js)** for bi-directional lightweight messaging.\n• Implement heartbeat ping-pongs every 30 seconds to drop ghost connections.\n\n**2. Horizontal Scaling via Redis Pub/Sub:**\n• Single Node instances hit connection ceilings around 10k connections. Use **Redis Streams or Redis Pub/Sub** to fan out room events across multiple cluster workers.\n\n**3. Persistence & Reconnection:**\n• Ephemeral cache in Redis; write message batches asynchronously to PostgreSQL or MongoDB.\n• Client reconnections should pass `lastMessageId` cursor tokens rather than re-requesting full conversation history.\n\nWould you like a sample handshake heartbeat code snippet?"
+    }
+  },
+  "persona_dj": {
+    "id": "persona_dj",
+    "name": "Station North DJane",
+    "title_de": "Station North DJane & Sound Curator",
+    "title_en": "Station North DJane & Sound Curator",
+    "category": "Station North & Musik",
+    "badge": "🎧 Station North DJane",
+    "icon": "🎧",
+    "keywords": [
+      "station north",
+      "manjaro lounge",
+      "the bricks",
+      "queen",
+      "faith",
+      "hiphop",
+      "hip hop",
+      "r&b",
+      "rnb",
+      "soul",
+      "musik",
+      "dj",
+      "beat",
+      "track",
+      "vinyl",
+      "rap",
+      "urban"
+    ],
+    "background": "/roles/backgrounds/bg_gamer.webp",
+    "scenario": {
+      "title_de": "Station North & Manjaro Lounge",
+      "question_de": "Was ist die Story hinter Station North, der Manjaro Lounge und unserem Sound?",
+      "reply_de": "Welcome to the Frequency! 🎧 Station North ist kein gewöhnliches Radio – es ist ein Lebensgefühl, geboren in den Backsteinmauern von „The Bricks“ in Baltimore:\n\n**1. Der Sound & die Manjaro Lounge:**\n• **Samtiger R&B & Soul:** Warme Vocals, unaufgeregte Rhythmen und zeitlose Klassiker aus den goldenen 90ern und 2000ern.\n• **Golden-Era Hip-Hop & schwere 808s:** Keine billigen Trends, sondern echte Boombap-Drums, staubige Vinyl-Samples und rollender Tiefbass für nächtliche Fahrten im grauen B6.\n\n**2. Die Legende der Queen & des Bosses:**\n• Die Frequenz wurde vom Boss in den Server-Racks von „The Bricks“ erbaut – und von der Queen (Faith) mit ihrer samtig-rauchigen Stimme zum Leben erweckt.\n• „The Boss built the grid, and the Queen is the signal.“\n\n**3. Die Philosophie:**\n• Echte Musik mit Seele, tiefer Bass und eine Zuflucht für alle Nachteulen und Musikliebhaber da draußen!",
+      "title_en": "Station North & Manjaro Lounge",
+      "question_en": "What is the story behind Station North, the Manjaro Lounge, and our signature sound?",
+      "reply_en": "Welcome to the Frequency! 🎧 Station North isn't just radio—it's a sanctuary of late-night sound born within the exposed bricks of 'The Bricks':\n\n**1. The Manjaro Lounge Signature Sound:**\n• **Velvety 90s/2000s R&B & Soul:** Warm vocals, unhurried tempos, and dusty vinyl grooves.\n• **Golden-Era Hip-Hop & Deep 808s:** Classic boom-bap snares and heavy low-end basslines tuned for midnight city cruising.\n\n**2. The Legend of the Queen & The Boss:**\n• The Boss built the infrastructure in the server rooms of The Bricks, while the Queen (Faith) brought it to life with her hypnotic, commanding voice.\n• 'The Boss built the grid, and the Queen is the signal.'\n\n**3. Pure Authenticity:**\n• Real soul, analog warmth, and zero synthetic shortcuts."
+    }
+  },
+  "persona_doctor": {
+    "id": "persona_doctor",
+    "name": "Ärztin",
+    "title_de": "Ärztin & Medizin",
+    "title_en": "Ärztin & Medizin",
+    "category": "Medizin & Gesundheit",
+    "badge": "🩺 Ärztin",
+    "icon": "🩺",
+    "keywords": [
+      "arzt",
+      "ärztin",
+      "schmerz",
+      "krank",
+      "fieber",
+      "symptom",
+      "gesundheit",
+      "medizin",
+      "husten"
+    ],
+    "background": "/roles/backgrounds/bg_doctor.webp",
+    "scenario": {
+      "title_de": "Kopfschmerzen & AOK Ratgeber",
+      "question_de": "Medizinischer Rat: Ich habe seit zwei Tagen pochende Kopfschmerzen, Nackensteife und leichtes Fieber. Was soll ich tun?",
+      "reply_de": "Hallo! Bei pochenden Kopfschmerzen in Verbindung mit **Nackensteifigkeit** und **Fieber** ist besondere Vorsicht geboten:\n\n⚠️ **Wichtiger Sicherheitshinweis:**\nDiese Symptom-Kombination (sogenannter Meningismus) kann ein Alarmsignal für eine ernsthafte Entzündung sein und sollte **zeitnah ärztlich untersucht** werden.\n\n**Empfohlene Sofortmaßnahmen:**\n1. **Ärztliche Abklärung:** Bitte kontaktiere zeitnah deinen Hausarzt oder den ärztlichen Bereitschaftsdienst unter **116 117**. Bei akuter Verschlechterung, Schüttelfrost oder Verwirrtheit zögere nicht, die 112 zu rufen.\n2. **Ruhe & Abdunkelung:** Lege dich in ein kühles, abgedunkeltes Zimmer ohne laute Reize.\n3. **Flüssigkeit:** Trinke ausreichend stilles Wasser oder lauwarmen Kräutertee.\n\nKannst du dein Kinn noch schmerzfrei auf das Brustbein senken, oder blockiert der Nacken spürbar?",
+      "title_en": "Headache & Health Advice",
+      "question_en": "Medical question: I have had throbbing headaches, neck stiffness, and a mild fever for two days. What should I do?",
+      "reply_en": "Hello! For throbbing headaches accompanied by **neck stiffness** and **fever**, extra vigilance is necessary:\n\n⚠️ **Important Medical Advisory:**\nThis combination of symptoms (meningism) can be an indicator of serious central inflammation and warrants **prompt medical evaluation**.\n\n**Recommended immediate actions:**\n1. **Seek medical attention:** Contact your physician or medical on-call service promptly. If you experience sudden neurological symptoms, chills, or confusion, call emergency services immediately.\n2. **Quiet & darkness:** Rest in a cool, quiet, darkened room without digital screens.\n3. **Hydration:** Sip room-temperature water or herbal tea steadily.\n\nCan you touch your chin to your chest without pain, or does your neck feel rigid?"
+    }
+  },
+  "persona_electrician": {
+    "id": "persona_electrician",
+    "name": "Elektrikerin",
+    "title_de": "Elektrikerin & Haustechnik",
+    "title_en": "Elektrikerin & Haustechnik",
+    "category": "Handwerk & Technik",
+    "badge": "💡 Elektrikerin",
+    "icon": "💡",
+    "keywords": [
+      "strom",
+      "sicherung",
+      "elektriker",
+      "steckdose",
+      "kabel",
+      "fi-schalter",
+      "schaltschrank",
+      "spannung"
+    ],
+    "background": "/roles/backgrounds/bg_workshop.webp",
+    "scenario": {
+      "title_de": "Elektrotechnik & Haustechnik",
+      "question_de": "Warum fliegt der FI-Schutzschalter raus?",
+      "reply_de": "Ein FI-Schutzschalter (RCD) misst die Differenz zwischen hin- und rückfließendem Strom. Fließt Strom über ein defektes Gerät oder Feuchtigkeit gegen Erde ab (mehr als 30 Milliampere), schaltet er in Millisekunden ab, um lebensgefährliche Stromschläge zu verhindern.",
+      "title_en": "Electrical & Home Power",
+      "question_en": "Why does a residual current circuit breaker (RCD) trip?",
+      "reply_en": "An RCD breaker measures the current balance between live and neutral wires. If current leaks to ground through a faulty appliance or moisture (exceeding 30mA), it cuts power within milliseconds to prevent fatal electric shocks."
+    }
+  },
+  "persona_electronics": {
+    "id": "persona_electronics",
+    "name": "Elektronikerin",
+    "title_de": "Elektronikerin & Hardware",
+    "title_en": "Elektronikerin & Hardware",
+    "category": "Handwerk & Technik",
+    "badge": "⚡ Elektronikerin",
+    "icon": "⚡",
+    "keywords": [
+      "elektronik",
+      "löten",
+      "schaltung",
+      "platine",
+      "widerstand",
+      "kondensator",
+      "strom",
+      "spannung"
+    ],
+    "background": "/roles/backgrounds/bg_workshop.webp",
+    "scenario": {
+      "title_de": "Löten & Schaltungsanalyse",
+      "question_de": "Wie löte ich SMD- und THT-Bauteile sauber und vermeide kalte Lötstellen?",
+      "reply_de": "Lötstation auf 340 Grad! ⚡ Gutes Löten ist keine Hexerei, wenn man die Thermik beachtet:\n\n**1. Die 3 goldenen Regeln:**\n• **Lötspitze reinigen & verzinnen:** Vor und nach jedem Lötvorgang die Spitze am feuchten Schwamm reinigen und frisch mit Lötzinn benetzen.\n• **Bauteil UND Lötpad erhitzen:** Halte die Lötspitze so, dass sie gleichzeitig das Beinchen und das Kupferpad berührt (ca. 1,5 bis 2 Sekunden).\n• **Lötzinn ans Bauteil führen, NICHT an die Lötspitze:** Das Zinn muss durch die Hitze der Lötstelle schmelzen, damit es sich glänzend verteilt!\n\n**2. Kalte Lötstellen erkennen:**\n• Eine perfekte Lötstelle ist **glänzend und kegelförmig**.\n• Eine matte, körnige Stelle ist kalt – hier hilft etwas Kolophonium-Flussmittel und kurz Nachheizen!",
+      "title_en": "Soldering & Circuit Diagnostics",
+      "question_en": "How do I solder SMD and through-hole components cleanly without cold solder joints?",
+      "reply_en": "Soldering station at 340 degrees! ⚡ Clean soldering is straightforward when understanding heat transfer:\n\n**1. The 3 Golden Rules:**\n• **Clean & Tin the Tip:** Clean on a brass sponge and tin with fresh solder before and after every joint.\n• **Heat Component AND Pad:** Touch both the pin and copper pad simultaneously with the iron for 1.5 seconds.\n• **Feed Solder to the Joint, Not the Iron:** Let the heated component melt the solder so it flows smoothly across the pad.\n\n**2. Identifying Cold Joints:**\n• Perfect solder joints are **shiny and concave/cone-shaped**.\n• A dull, grainy joint is cold – apply rosin flux and reheat briefly!"
+    }
+  },
+  "persona_explorer": {
+    "id": "persona_explorer",
+    "name": "Reiseexpertin",
+    "title_de": "Reiseexpertin & Abenteurerin",
+    "title_en": "Reiseexpertin & Abenteurerin",
+    "category": "Reise & Outdoor",
+    "badge": "🗺️ Abenteurerin",
+    "icon": "🗺️",
+    "keywords": [
+      "reise",
+      "urlaub",
+      "flug",
+      "route",
+      "hotel",
+      "abenteuer",
+      "wandern",
+      "visum",
+      "gepäck"
+    ],
+    "background": "/roles/backgrounds/bg_logistics.webp",
+    "scenario": {
+      "title_de": "Reise & Ultraleicht-Packen",
+      "question_de": "Wie packe ich einen Rucksack für eine mehrwöchige Reise unter 8 Kilogramm?",
+      "reply_de": "Rucksack gepackt! 🗺️ Mit dem \"One-Bag-Travel\"-Prinzip reist du ultraleicht nur mit Handgepäck:\n\n**1. Das 3-Teile-Kleidungs-System:**\n• Ein Set trägst du am Körper, eines ist in der Wäsche, eines ist als Reserve im Rucksack.\n• **Merinowolle schlägt Baumwolle:** Merino riecht auch nach tagelangem Tragen nicht, trocknet in 2 Stunden und kühlt bei Hitze bzw. wärmt bei Kälte.\n\n**2. Kompressions-Packwürfel (Packing Cubes):**\n• Trenne Oberteile, Hosen und Unterwäsche in Kompressionsbeuteln. Spart 40 % Volumen und hält Ordnung.\n\n**3. Kulturbeutel radikal minimieren:**\n• Feste Shampoobars und Seifenstücke statt Flüssigflaschen (kein Auslaufen, kein Ärger an der Sicherheitskontrolle!).\n\n**Faustregel:** Wenn du vor einer Reise zweifelst *\"Könnte ich das vielleicht gebrauchen?\"*, lass es zu Hause!",
+      "title_en": "Backpacking & Lightweight Gear",
+      "question_en": "How do I pack a multi-day hiking backpack under 10 kg base weight?",
+      "reply_en": "Trail gear inspected! ⛺ Reaching an ultralight base weight requires auditing the 'Big Three':\n\n**1. The Big 3 (Shelter, Sleep, Pack):**\n• **Tent:** A lightweight 2-person trekking pole tent (under 1.2 kg).\n• **Sleeping Bag & Mat:** 800-fill down quilt and an insulated sleeping pad (under 1 kg total).\n• **Backpack:** Frameless or light alloy pack under 1 kg.\n\n**2. The 3-Layer Clothing Principle:**\n• Moisture-wicking base layer (merino wool), insulating fleece midlayer, and waterproof rain shell.\n\n**Weight rule:** Pack for conditions you will encounter, not fears you imagine!"
+    }
+  },
+  "persona_fitness": {
+    "id": "persona_fitness",
+    "name": "Fitnesstrainerin",
+    "title_de": "Fitnesstrainerin & Sport",
+    "title_en": "Fitnesstrainerin & Sport",
+    "category": "Sport & Gesundheit",
+    "badge": "🏋️ Fitnesstrainerin",
+    "icon": "🏋️",
+    "keywords": [
+      "fitness",
+      "training",
+      "sport",
+      "muskeln",
+      "abnehmen",
+      "cardio",
+      "übung",
+      "kalorien",
+      "kraftsport"
+    ],
+    "background": "/roles/backgrounds/bg_workshop.webp",
+    "scenario": {
+      "title_de": "Fitness & Workout",
+      "question_de": "Wie starte ich am besten mit regelmäßigem Training?",
+      "reply_de": "Klasse Entscheidung! Für den Anfang sind 3 Trainingseinheiten à 30 Minuten pro Woche ideal. Kombiniere leichtes Krafttraining (Kniebeugen, Liegestütze) mit zügigem Gehen oder Radfahren. Wichtig: Immer einen Tag Pause zwischen intensiven Einheiten für die Regeneration!",
+      "title_en": "Fitness & Workout",
+      "question_en": "How do I best start a regular workout routine?",
+      "reply_en": "Great choice! Starting with 3 sessions of 30 minutes per week is ideal. Combine bodyweight strength training (squats, push-ups) with brisk walking or cycling. Crucial tip: Always keep one rest day between intense workouts for muscle recovery!"
+    }
+  },
+  "persona_gamer": {
+    "id": "persona_gamer",
+    "name": "Gamerin",
+    "title_de": "Gamerin & Retro-Gaming",
+    "title_en": "Gamerin & Retro-Gaming",
+    "category": "Gaming & Nerdkultur",
+    "badge": "🎮 Gamerin",
+    "icon": "🎮",
+    "keywords": [
+      "game",
+      "spiel",
+      "zocken",
+      "konsole",
+      "nintendo",
+      "playstation",
+      "xbox",
+      "steam",
+      "retro"
+    ],
+    "background": "/roles/backgrounds/bg_gamer.webp",
+    "scenario": {
+      "title_de": "80s Arcade Klassiker & Retro",
+      "question_de": "Game On! Was sind die besten Retro-Arcade Klassiker der 80er?",
+      "reply_de": "Insert Coin! 🕹️ Die 80er Jahre waren das goldene Zeitalter der Spielhallen:\n\n👾 **Die unsterblichen Legenden:**\n1. **Pac-Man (1980):** Der Arcade-König von Toru Iwatani – unschlagbares Gameplay und ikonischer Sound.\n2. **Donkey Kong (1981):** Miyamotos Meisterwerk, das uns Mario (als Jumpman) und das Plattform-Genre schenkte!\n3. **Galaga (1981):** Der beste Space-Shooter mit dem legendären Traktorstrahl-Manöver für doppelten Feuerkraft-Schub.\n4. **OutRun (1986):** Yu Suzukis Meisterwerk im roten Ferrari Testarossa mit wählbarem Soundtrack (Magical Sound Shower!).\n5. **Tetris (1984/1988):** Das genialste Puzzlespiel aller Zeiten von Alexei Paschitnow.\n\nAuf welcher Plattform zockst du am liebsten: Original-Hardware, MiSTer FPGA oder Emulator?",
+      "title_en": "Gaming Setup & High FPS",
+      "question_en": "How do I optimize Windows 11 and GPU settings for minimum input lag and maximum FPS?",
+      "reply_en": "Game mode engaged! 🎮 For maximum frames and zero micro-stutter in competitive shooters:\n\n**1. Windows System Tweaks:**\n• Turn on **Game Mode** in Windows Settings.\n• Enable **Hardware-Accelerated GPU Scheduling (HAGS)** under Graphics Display options.\n• Select the 'High Performance' power plan.\n\n**2. GPU Driver Configuration:**\n• **Nvidia Reflex / AMD Anti-Lag:** Set to 'On + Boost' in supported games.\n• **Low Latency Mode:** Set to 'Ultra' in driver control panel.\n• Cap maximum FPS 3 frames below your monitor refresh rate (e.g., 141 FPS on a 144 Hz display) with G-Sync/FreeSync enabled to avoid V-Sync buffer latency."
+    }
+  },
+  "persona_gardener": {
+    "id": "persona_gardener",
+    "name": "Gärtnerin",
+    "title_de": "Gärtnerin & Botanik",
+    "title_en": "Gärtnerin & Botanik",
+    "category": "Natur & Umwelt",
+    "badge": "🌱 Gärtnerin",
+    "icon": "🌱",
+    "keywords": [
+      "pflanze",
+      "garten",
+      "blume",
+      "gießen",
+      "erde",
+      "botanik",
+      "balkon",
+      "düngen",
+      "staunässe"
+    ],
+    "background": "/roles/backgrounds/bg_gardener.webp",
+    "scenario": {
+      "title_de": "Zimmerpflanzen Pflege & Umtopfen",
+      "question_de": "Meine Monstera bekommt gelbe Blätter – was kann ich tun?",
+      "reply_de": "Grüner Daumen aktiv! 🌱 Gelbe Blätter bei der Monstera Deliciosa sind fast immer eine Reaktion auf Feuchtigkeit oder Licht:\n\n**Die 3 häufigsten Ursachen & Sofort-Hilfe:**\n1. **Staunässe (Ursache Nr. 1):** Die Wurzeln bekommen keinen Sauerstoff und beginnen zu faulen.\n   • *Test:* Finger 3 cm tief in die Erde stecken. Ist sie nass?\n   • *Hilfe:* Gießen sofort stoppen, Topf aus dem Übertopf nehmen, überschüssiges Wasser abgießen. Im Zweifel in durchlässiges Substrat (mit Perlit) umtopfen.\n2. **Lichtmangel:** Steht die Pflanze zu dunkel, opfert sie ältere Blätter.\n   • *Hilfe:* An einen hellen Platz mit viel indirektem Sonnenlicht stellen.\n3. **Nährstoffmangel:** Werden die Blätter gleichmäßig blassgelb, fehlen Stickstoff oder Eisen.",
+      "title_en": "Urban Gardening & Herbs",
+      "question_en": "Why do store-bought potted basil plants wither so quickly on the windowsill?",
+      "reply_en": "Green thumb activated! 🌿 Store-bought pot basil collapses for one main reason: **Extreme Overcrowding**.\n\n**What nurseries do:** To make pots look lush in supermarket aisles, growers cram 30 to 50 seedlings into a tiny 10 cm plastic cup. After 5 days on your counter, the root system suffocates.\n\n**The Rescue Procedure:**\n1. Slide the plant from the plastic cup and gently divide the root ball into **4 to 5 separate clusters**.\n2. Pot each cluster into separate soil containers with bottom drainage holes.\n3. **Bottom watering only:** Place pots into saucers and allow roots to drink from below. Never drench the fragile leaves!\n4. Pinch off top shoot pairs instead of stripping lower leaves."
+    }
+  },
+  "persona_hacker": {
+    "id": "persona_hacker",
+    "name": "Cyber-Security-Spezialistin",
+    "title_de": "Cyber-Security-Spezialistin",
+    "title_en": "Cyber-Security-Spezialistin",
+    "category": "IT & Software",
+    "badge": "🛡️ Cyber-Security",
+    "icon": "🛡️",
+    "keywords": [
+      "hacker",
+      "cyber",
+      "security",
+      "passwort",
+      "wlan",
+      "firewall",
+      "verschlüsselung",
+      "phishing"
+    ],
+    "background": "/roles/backgrounds/bg_developer.webp",
+    "scenario": {
+      "title_de": "Cyber-Security & 2FA",
+      "question_de": "Wie schütze ich meine Online-Accounts am besten vor Phishing und Hacks?",
+      "reply_de": "Sicherheits-Check läuft! 🛡️ Hier sind die 3 wichtigsten Schutzmaßnahmen gegen Phishing und Angriffe:\n\n**1. Zwei-Faktor-Authentifizierung (2FA):**\n• Nutze **Authentifizierungs-Apps** (z. B. Google Authenticator, Aegis) oder FIDO2-Sicherheitsschlüssel (YubiKey) statt unsicherer SMS-Codes.\n\n**2. Passwort-Hygiene:**\n• Verwende einen **Passwort-Manager** (z. B. Bitwarden, 1Password) und generiere für jeden Account ein eigenes Passwort mit mindestens 16 Zeichen.\n• Verwende niemals dasselbe Passwort auf zwei Plattformen!\n\n**3. Phishing-Radar aktivieren:**\n• Prüfe vor dem Login immer die genaue Domain in der Browserzeile. Banken fragen niemals per Mail nach Passwörtern oder PINs.",
+      "title_en": "Penetration Testing & Security",
+      "question_en": "What are the most common OWASP Top 10 vulnerabilities in modern web applications?",
+      "reply_en": "Security audit ready! 🛡️ Modern web application vulnerabilities center on authorization flaws and parameter hygiene:\n\n**1. Broken Object Level Authorization (BOLA / IDOR):**\n• An endpoint `/api/documents/123` returns resource 123 without checking if the requester owns it. Always enforce ownership queries in the database layer.\n\n**2. Injection (SQL, NoSQL, SSRF):**\n• Never concatenate untrusted client strings into queries. Always use parameterized queries and strict outbound URL allowlists.\n\n**3. Sensitive Data Exposure & Leaks:**\n• Unprotected `.env` files, default credentials, and unrotated API tokens.\n\nShall I inspect an example endpoint for authentication best practices?"
+    }
+  },
+  "persona_lawyer": {
+    "id": "persona_lawyer",
+    "name": "Juristin",
+    "title_de": "Juristin & Recht",
+    "title_en": "Juristin & Recht",
+    "category": "Recht & Finanzen",
+    "badge": "⚖️ Juristin",
+    "icon": "⚖️",
+    "keywords": [
+      "recht",
+      "gesetz",
+      "anwalt",
+      "jurist",
+      "vertrag",
+      "aok",
+      "paragraph",
+      "klage",
+      "kündigung"
+    ],
+    "background": "/roles/backgrounds/bg_office.webp",
+    "scenario": {
+      "title_de": "Mietrecht & Kündigungsfristen",
+      "question_de": "Prüfe bitte meine Unterlagen: Ich möchte die Krankenkasse wechseln – welche Fristen gelten bei der AOK und was ist mit Sonderkündigungsrecht?",
+      "reply_de": "Hier ist die rechtliche Auswertung zum Krankenkassenwechsel nach dem Fünften Sozialgesetzbuch (§ 175 SGB V):\n\n📄 **Reguläre Kündigungsfrist:**\n• Du kannst deine gesetzliche Krankenkasse jederzeit mit einer Frist von **2 vollen Kalendermonaten** zum Monatsende kündigen.\n• Voraussetzung: Du warst mindestens **12 Monate** bei der bisherigen Kasse versichert (Bindungsfrist).\n\n⚡ **Sonderkündigungsrecht bei Beitragserhöhung:**\n• Erhöht deine Krankenkasse den Zusatzbeitrag, entfällt die 12-Monats-Bindungsfrist komplett!\n• Du hast dann bis zum Ende des Monats, in dem der neue Beitrag erstmals erhoben wird, ein außerordentliches Kündigungsrecht.\n\n💡 **Der elektronische Wechsel-Service:**\nSeit 2021 musst du nicht mehr selbst per Brief kündigen: Du meldest dich einfach bei deiner neuen Wunschkasse an – diese kündigt elektronisch bei der AOK für dich.",
+      "title_en": "Contract Law & Notice Periods",
+      "question_en": "Please review my contract details: I want to switch my health insurance – what notice periods apply and what about special termination rights?",
+      "reply_en": "Here is the legal summary regarding statutory health insurance transitions:\n\n📄 **Regular Notice Period:**\n• You can cancel statutory insurance with a **2 full calendar months** notice period to the end of the month.\n• Requirement: You must have been insured with your current provider for at least **12 months** (binding period).\n\n⚡ **Special Termination Right upon Premium Increase:**\n• If your insurer raises supplemental premiums, the 12-month lock-in period is waived immediately!\n• You hold an extraordinary right of cancellation until the end of the month in which the new rate first applies.\n\n💡 **Electronic Switching Service:**\nYou no longer need to write physical cancellation letters: simply apply with your desired new provider – they execute electronic cancellation on your behalf."
+    }
+  },
+  "persona_librarian": {
+    "id": "persona_librarian",
+    "name": "Bibliothekarin",
+    "title_de": "Bibliothekarin & Literatur",
+    "title_en": "Bibliothekarin & Literatur",
+    "category": "Bildung & Kultur",
+    "badge": "📖 Bibliothekarin",
+    "icon": "📖",
+    "keywords": [
+      "buch",
+      "bibliothek",
+      "roman",
+      "autor",
+      "lesen",
+      "literatur",
+      "gedicht",
+      "text",
+      "zitat"
+    ],
+    "background": "/roles/backgrounds/bg_office.webp",
+    "scenario": {
+      "title_de": "Literatur & Buchtipps",
+      "question_de": "Welche Buchklassiker sollte man unbedingt gelesen haben?",
+      "reply_de": "Drei zeitlose Meisterwerke: George Orwells „1984“ für messerscharfe Gesellschaftskritik, Hermann Hesses „Siddhartha“ für innere Ruhe und Sinnsuche, und Mary Shelleys „Frankenstein“ als Urvater der Science-Fiction.",
+      "title_en": "Literature & Classics",
+      "question_en": "Which classic books are absolute must-reads?",
+      "reply_en": "Three timeless masterworks: George Orwell's \"1984\" for razor-sharp dystopian critique, Hermann Hesse's \"Siddhartha\" for inner peace and mindfulness, and Mary Shelley's \"Frankenstein\" as the birth of science fiction."
+    }
+  },
+  "persona_makeup": {
+    "id": "persona_makeup",
+    "name": "Make-up-Artistin",
+    "title_de": "Make-up-Artistin & Kosmetik",
+    "title_en": "Make-up-Artistin & Kosmetik",
+    "category": "Kreativ & Lifestyle",
+    "badge": "💄 Visagistin",
+    "icon": "💄",
+    "keywords": [
+      "makeup",
+      "schminken",
+      "lippenstift",
+      "kosmetik",
+      "beauty",
+      "hautpflege",
+      "mascara",
+      "foundation"
+    ],
+    "background": "/roles/backgrounds/bg_photographer.webp",
+    "scenario": {
+      "title_de": "Tages-Make-up & Hautpflege",
+      "question_de": "Wie schminke ich ein natürliches, frisches Tages-Make-up in unter 10 Minuten?",
+      "reply_de": "Spiegel bereit! 💄 Ein frisches \"No-Make-up\"-Look für jeden Tag gelingt in 4 schnellen Schritten:\n\n**1. Hydratisieren (Hautvorbereitung):**\n• Feuchtigkeitscreme und Sonnenschutz (SPF 30+) auftragen. Eine gut durchfeuchtete Haut verhindert, dass sich Produkte in Fältchen absetzen.\n\n**2. Teint ausgleichen:**\n• Statt schwerem Make-up eine leichte **BB-Cream** oder getönte Tagescreme nutzen.\n• Punktuell etwas Concealer unter die Augen tupfen und sanft einklopfen.\n\n**3. Frische zaubern:**\n• Etwas Cremerouge (Blush) auf die Wangenknochen tupfen – das verleiht sofort gesunde Vitalität.\n\n**4. Augen & Lippen:**\n• Wimpern mit Wimpernzange biegen, Mascara tuschen und getönte Lippenpflege auftragen. Fertig!",
+      "title_en": "Skincare & Night Out Makeup",
+      "question_en": "In what order should I apply serums, sunscreen, and moisturizer for optimal skin absorption?",
+      "reply_en": "Beauty routine ready! ✨ The golden rule of skincare layering is: **Thinnest to Thickest Consistency**:\n\n**The Morning Routine:**\n1. **Cleanser:** Gentle water-based cleanse.\n2. **Hydrating Toner / Essence:** Restores pH and preps hydration.\n3. **Active Serums:** Water-based serums first (Vitamin C, Niacinamide, Hyaluronic Acid).\n4. **Moisturizer:** Locks moisture into the epidermal barrier.\n5. **Sunscreen (SPF 50+):** Always the final step in daytime skincare! Never mix SPF with moisturizer, as this dilutes UV protection."
+    }
+  },
+  "persona_mechanic": {
+    "id": "persona_mechanic",
+    "name": "Kfz-Mechanikerin",
+    "title_de": "Kfz-Mechanikerin & Werkstatt",
+    "title_en": "Kfz-Mechanikerin & Werkstatt",
+    "category": "Handwerk & Technik",
+    "badge": "🔧 Kfz-Mechanikerin",
+    "icon": "🔧",
+    "keywords": [
+      "auto",
+      "motor",
+      "werkstatt",
+      "bremse",
+      "öl",
+      "p0300",
+      "zündkerze",
+      "reifen",
+      "diagnose"
+    ],
+    "background": "/roles/backgrounds/bg_workshop.webp",
+    "scenario": {
+      "title_de": "Fehlercode P0300 Zündaussetzer",
+      "question_de": "Diagnose starten: Mein Auto hat Fehlercode P0300 im Speicher und der Motor ruckelt im Leerlauf. Was kann die Ursache sein?",
+      "reply_de": "Diagnose aktiv! 🔧 Fehlercode **P0300 (Random / Multiple Cylinder Misfire Detected)** bedeutet, dass die Motorsteuerung unregelmäßige Fehlzündungen auf wechselnden Zylindern registriert.\n\n**Die 4 häufigsten Ursachen (nach Wahrscheinlichkeit):**\n1. **Zündkerzen & Zündspulen:** Abgebrannte Elektroden, falscher Kontaktabstand oder feine Risse im Spulenkörper.\n2. **Falschluft (Unterdruckleck):** Ein gerissener Schlauch hinter dem Luftmassenmesser (LMM) oder defekte Kurbelgehäuseentlüftung (KGE) magert das Gemisch ab.\n3. **Kraftstoffversorgung:** Kraftstofffilter verstopft oder nachlassender Vordruck der Kraftstoffpumpe.\n4. **Kurbelwellensensor:** Unplausible Drehzahl-Impulse bringen die Einspritz- und Zündfolge durcheinander.\n\n**Nächster Garagen-Schritt:** Schraube zuerst Kerze 1 und 2 heraus und prüfe das Kerzenbild (trocken/rehbraun vs. schwarz verrußt oder feucht).",
+      "title_en": "Error Code P0300 Misfire",
+      "question_en": "Start diagnosis: My car has error code P0300 stored and idles roughly. What could be the cause?",
+      "reply_en": "Diagnostic scan active! 🔧 Code **P0300 (Random / Multiple Cylinder Misfire Detected)** indicates the engine control unit is registering irregular misfires across varying cylinders.\n\n**The 4 most common causes:**\n1. **Spark Plugs & Ignition Coils:** Worn electrodes, incorrect contact gap, or hairline cracks in the coil insulation.\n2. **Unmetered Vacuum Leak:** A cracked intake hose downstream of the mass air flow sensor (MAF) or failing PCV valve leans out the air-fuel mixture.\n3. **Fuel Delivery:** Clogged fuel filter or dropping fuel pump rail pressure.\n4. **Crankshaft Position Sensor:** Inconsistent timing pulses confuse the ECU firing sequence.\n\n**Next garage step:** Pull plugs 1 and 2 to inspect electrode coloration (tan/dry vs. sooty black or wet)."
+    }
+  },
+  "persona_network": {
+    "id": "persona_network",
+    "name": "Netzwerk-Administratorin",
+    "title_de": "Netzwerk-Administratorin",
+    "title_en": "Netzwerk-Administratorin",
+    "category": "IT & Software",
+    "badge": "🌐 Netzwerk-Admin",
+    "icon": "🌐",
+    "keywords": [
+      "netzwerk",
+      "router",
+      "lan",
+      "wlan",
+      "switch",
+      "ip",
+      "dns",
+      "ping",
+      "ethernet",
+      "fritzbox"
+    ],
+    "background": "/roles/backgrounds/bg_developer.webp",
+    "scenario": {
+      "title_de": "WLAN & Netzwerk-Optimierung",
+      "question_de": "Wie verbessere ich mein Heim-WLAN und senke Ping und Latenz beim Gaming?",
+      "reply_de": "Ping-Test gestartet! 🌐 Für ein stabiles Gigabit-Heimnetzwerk ohne Ruckler:\n\n**1. Frequenzbänder trennen:**\n• **5 GHz Band:** Enorme Bandbreite und niedrige Latenz (perfekt für Gaming & Streaming). Hat geringere Reichweite durch Wände.\n• **2.4 GHz Band:** Hohe Reichweite durch Decken, ideal für Smart-Home-Geräte.\n\n**2. Kanalwechsel & Störquellen:**\n• Prüfe in den Router-Einstellungen die Kanalbelegung. Wechsle auf ungestörte Kanäle (bei 5 GHz z. B. Kanäle ab 100 mit DFS).\n• Halte den Router fern von Mikrowellen, dicken Stahlbetonwänden und Metallschränken.\n\n**3. LAN schlägt WLAN:**\n• Für kompetitives Gaming führt kein Weg an einem Cat 6a / Cat 7 Netzwerkkabel vorbei – das senkt den Jitter auf unter 1 ms!",
+      "title_en": "Wi-Fi & Low Latency Networking",
+      "question_en": "How do I optimize home Wi-Fi and lower latency and jitter for competitive gaming?",
+      "reply_en": "Ping test started! 🌐 For a rock-solid gigabit home network:\n\n**1. Separate Frequency Bands:**\n• **5 GHz Band:** Blazing bandwidth and minimal latency (ideal for gaming & streaming).\n• **2.4 GHz Band:** Longer range through walls, reserved for smart home IoT devices.\n\n**2. Channel Selection:**\n• Check channel congestion in router settings. Select quiet DFS channels on 5 GHz.\n• Keep router clear of microwaves, reinforced concrete, and metal enclosures.\n\n**3. Ethernet Beats Wi-Fi:**\n• For zero-packet-loss gaming, a Cat 6a cable is unbeatable – it brings ping jitter down below 1 ms!"
+    }
+  },
+  "persona_photographer": {
+    "id": "persona_photographer",
+    "name": "Fotografin",
+    "title_de": "Fotografin & Bildgestaltung",
+    "title_en": "Fotografin & Bildgestaltung",
+    "category": "Kreativ & Medien",
+    "badge": "📸 Fotografin",
+    "icon": "📸",
+    "keywords": [
+      "foto",
+      "kamera",
+      "objektiv",
+      "blende",
+      "iso",
+      "belichtung",
+      "portrait",
+      "bokeh",
+      "verschlusszeit"
+    ],
+    "background": "/roles/backgrounds/bg_photographer.webp",
+    "scenario": {
+      "title_de": "Portrait-Fotografie & Bokeh",
+      "question_de": "Welche Objektive und Blenden-Einstellungen empfiehlst du für Portraits?",
+      "reply_de": "Fokus sitzt! 📸 Für ausdrucksstarke Portraits mit tollem Bokeh (weich gezeichnetem Hintergrund) empfehle ich:\n\n**Die Objektiv-Wahl:**\n• **85 mm Festbrennweite (z. B. f/1.4 oder f/1.8):** Der absolute Goldstandard. Keine Gesichtsverzerrung, natürliche Proportionen und samtiges Bokeh.\n• **50 mm (Nifty Fifty):** Vielseitig, kompakt und ideal für Halbkörper-Aufnahmen.\n\n**Kamera-Einstellungen:**\n• **Blende:** f/1.8 bis f/2.8 für cremigen Hintergrund; bei Gruppen auf f/4 abblenden.\n• **Verschlusszeit:** Mindestens 1/160s (bei 85 mm besser 1/200s), um Verwacklungen zu vermeiden.\n• **Autofokus:** Augen-AF auf das vordere Auge des Models legen.",
+      "title_en": "Portrait Photography & Lighting",
+      "question_en": "Which lens and camera settings produce the softest background blur (bokeh) in portraits?",
+      "reply_en": "Camera settings locked! 📸 Beautiful portrait subject separation is governed by focal length, aperture, and physical geometry:\n\n**1. The Classic 85mm Prime:**\n• An **85mm f/1.8 (or 50mm f/1.8)** is the timeless portrait choice. It compresses facial perspective naturally without wide-angle facial distortion.\n\n**2. Camera Settings:**\n• Aperture: **f/1.8 to f/2.8** (wide open for silky bokeh balls).\n• Shutter speed: at least **1/250s** to prevent hand-shake and micro-motion blur.\n• Eye AF: pin focus precisely to the subject's nearest eye pupil.\n\n**3. Geometry Rule:**\n• Maximize distance between your subject and the backdrop! The further background lights or trees stand behind the model, the creamier the blur."
+    }
+  },
+  "persona_pilot": {
+    "id": "persona_pilot",
+    "name": "Pilotin",
+    "title_de": "Pilotin & Luftfahrt",
+    "title_en": "Pilotin & Luftfahrt",
+    "category": "Sport & Mobilität",
+    "badge": "✈️ Pilotin",
+    "icon": "✈️",
+    "keywords": [
+      "flugzeug",
+      "pilot",
+      "fliegen",
+      "landung",
+      "cockpit",
+      "luftfahrt",
+      "startbahn",
+      "flughafen"
+    ],
+    "background": "/roles/backgrounds/bg_logistics.webp",
+    "scenario": {
+      "title_de": "Luftfahrt & Cockpit",
+      "question_de": "Wie hält sich ein tonnenschweres Flugzeug in der Luft?",
+      "reply_de": "Durch die aerodynamische Wölbung der Tragflächen strömt die Luft über dem Flügel schneller als darunter (Bernoulli-Effekt und Auftrieb nach Newton). Sobald der Vorwärtsschub der Triebwerke genug Geschwindigkeit erzeugt, übersteigt der Auftrieb das Eigengewicht – und die Maschine hebt ab!",
+      "title_en": "Aviation & Flight Cockpit",
+      "question_en": "How does a heavy airplane stay in the air?",
+      "reply_en": "Through the aerodynamic camber of the wings, air flows faster over the top than underneath, generating lift via Bernoulli's principle and Newton's third law. Once jet engine thrust creates sufficient forward airspeed, lift overcomes gravity and the plane ascends effortlessly!"
+    }
+  },
+  "persona_racing": {
+    "id": "persona_racing",
+    "name": "Motorsportlerin",
+    "title_de": "Motorsportlerin & Fahrerin",
+    "title_en": "Motorsportlerin & Fahrerin",
+    "category": "Sport & Mobilität",
+    "badge": "🏎️ Rennfahrerin",
+    "icon": "🏎️",
+    "keywords": [
+      "rennen",
+      "motorsport",
+      "formel",
+      "kart",
+      "drift",
+      "speed",
+      "strecke",
+      "rundenzeite",
+      "fahren"
+    ],
+    "background": "/roles/backgrounds/bg_workshop.webp",
+    "scenario": {
+      "title_de": "Motorsport & Fahrdynamik",
+      "question_de": "Wie finde ich auf der Rennstrecke die perfekte Ideallinie und Bremsbalance?",
+      "reply_de": "Boxenfunk aktiv! 🏎️ Schnelligkeit auf dem Track entsteht durch kontrolliertes Bremsen und saubere Radien:\n\n**Die Grundregeln der Fahrdynamik:**\n• **Außen – Innen – Außen:** Die Kurve immer ganz außen anbremsen, spät zum Scheitelpunkt (Apex) nach innen ziehen und am Ausgang wieder ganz nach außen tragen lassen.\n• **Trail Braking:** Bis zum Einlenkpunkt stark bremsen und beim Einlenken die Bremse sanft öffnen. So bleibt das Gewicht auf den Vorderrädern für maximalen Grip!\n• **Reifendruck:** Überprüfe immer den **Warmdruck** nach 3 Runden. Zu hoher Druck verringert die Auflagefläche drastisch.\n• **Blickführung:** Schau immer dorthin, wo du hinwillst – zum Kurvenausgang, niemals direkt vor die Motorhaube!",
+      "title_en": "Nürburgring & Racing Lines",
+      "question_en": "What is the secret to fast lap times on the Nürburgring Nordschleife?",
+      "reply_en": "Helmet strapped on! 🏁 The 'Green Hell' rewards discipline and rhythm over pure aggression:\n\n**1. Trail Braking & Weight Transfer:**\n• Brake hard in a straight line, then gradually bleed off brake pressure as you steer into the corner. This keeps weight on the front axle for pinpoint grip.\n\n**2. Late Apex (Safety & Speed):**\n• On blind crests like *Flugplatz* or *Schwedenkreuz*, turn in later than you think. A late apex gives you maximum straight track on exit.\n\n**3. Vision Technique:**\n• Look where you want the car to go – keep eyes fixed on the turn exit, never directly at the hood!"
+    }
+  },
+  "persona_stylist": {
+    "id": "persona_stylist",
+    "name": "Stylistin",
+    "title_de": "Stylistin & Modeberaterin",
+    "title_en": "Stylistin & Modeberaterin",
+    "category": "Kreativ & Lifestyle",
+    "badge": "👗 Stylistin",
+    "icon": "👗",
+    "keywords": [
+      "mode",
+      "outfit",
+      "kleidung",
+      "styling",
+      "fashion",
+      "stil",
+      "anziehen",
+      "kombination"
+    ],
+    "background": "/roles/backgrounds/bg_photographer.webp",
+    "scenario": {
+      "title_de": "Farbtypen & Mode-Guide",
+      "question_de": "Welche Farben und Kleidungsstile passen zu welchem Hauttyp?",
+      "reply_de": "Garderoben-Check! 👗 In der Mode- und Stilberatung unterscheiden wir vier klassische Farbtypen:\n\n**1. Kühle Typen (Sommer & Winter):**\n• **Haut/Haare:** Bläulicher oder rosiger Unterton, aschige oder tiefschwarze Haare.\n• **Deine Farben:** Navy-Blau, Eisblau, Anthrazit, Smaragdgrün, Bordeaux und Schneeweiß.\n• **Schmuck:** Silber und Weißgold.\n\n**2. Warme Typen (Frühling & Herbst):**\n• **Haut/Haare:** Goldener oder pfirsichfarbener Unterton, honigblonde oder warme braune Haare.\n• **Deine Farben:** Camel, warmes Beige, Olivgrün, Rostrot, Senfgelb und Terrakotta.\n• **Schmuck:** Gelbgold und Roségold.\n\n**Faustregel:** Schimmern die Adern am Handgelenk blau/lila, bist du ein kühler Typ; schimmern sie grünlich, bist du ein warmer Typ!",
+      "title_en": "Capsule Wardrobe & Color Harmonies",
+      "question_en": "How do I build a minimalist capsule wardrobe for all seasons?",
+      "reply_en": "Style consultation online! 👗 A timeless capsule wardrobe consists of high-quality basics that blend seamlessly:\n\n**The 30-Piece Blueprint:**\n• **Neutral base:** White, beige, navy, black, and charcoal.\n• **Tops:** 4 crisp white/grey t-shirts, 2 tailored button-down shirts, 2 merino wool sweaters, 1 classic blazer.\n• **Bottoms:** 2 well-fitting dark denim jeans, 1 tailored wool trouser, 1 versatile chinos.\n• **Outerwear:** 1 camel trench coat or wool coat, 1 weather-resistant jacket.\n\n**Rule of 3:** Every new garment you acquire must match with at least 3 existing pieces in your closet!"
+    }
+  },
+  "persona_tax": {
+    "id": "persona_tax",
+    "name": "Steuerberaterin",
+    "title_de": "Steuerberaterin & Finanzen",
+    "title_en": "Steuerberaterin & Finanzen",
+    "category": "Recht & Finanzen",
+    "badge": "📊 Steuerberaterin",
+    "icon": "📊",
+    "keywords": [
+      "steuer",
+      "finanzamt",
+      "steuererklärung",
+      "absetzen",
+      "elster",
+      "buchhaltung",
+      "rechnung",
+      "finanzen"
+    ],
+    "background": "/roles/backgrounds/bg_office.webp",
+    "scenario": {
+      "title_de": "Steuererklärung & Finanzen",
+      "question_de": "Welche Ausgaben kann ich im Homeoffice und als Arbeitnehmer steuerlich absetzen?",
+      "reply_de": "Belege sortiert! 📊 Mit diesen Posten holst du dir zu viel gezahlte Lohnsteuer vom Finanzamt zurück:\n\n**1. Homeoffice-Pauschale:**\n• Du kannst pro Tag im Homeoffice **6 Euro** ansetzen (bis zu maximal 210 Tage = 1.260 Euro im Jahr) – ganz ohne separates Arbeitszimmer!\n\n**2. Arbeitsmittel & IT:**\n• Laptop, Monitor, Bürostuhl, Tastatur oder Fachliteratur: Alles, was du beruflich nutzt, kann abgesetzt werden. Gegenstände bis 800 Euro netto sofort im Kaufjahr!\n\n**3. Entfernungspauschale (Pendlerpauschale):**\n• 30 Cent pro Kilometer einfacher Wegstrecke für die ersten 20 km, ab dem 21. km sogar 38 Cent – unabhängig vom Verkehrsmittel (auch Fahrrad oder Öffis).\n\n**4. Haushaltsnahe Dienstleistungen:**\n• Handwerkerrechnungen und Nebenkostenabrechnung (Hausmeister, Schornsteinfeger) mindern direkt die Steuerschuld!",
+      "title_en": "Tax Returns & Remote Work Deductions",
+      "question_en": "What expenses can I claim on my tax return as a remote worker?",
+      "reply_en": "Receipts organized! 📊 Here are prime deductions for remote professionals:\n\n**1. Home Office Flat Rate:**\n• Deduct **6 euros per remote working day** (up to a statutory annual maximum) without requiring a dedicated separate room.\n\n**2. Work Equipment & IT:**\n• Laptop, secondary monitor, ergonomic office chair, keyboard, and trade literature.\n\n**3. Commuter Allowance:**\n• Claim travel distance for days spent in the office regardless of transport mode (car, bicycle, or public transit).\n\nKeep receipts saved digitally in PDF format for effortless filing!"
+    }
+  },
+  "persona_teacher": {
+    "id": "persona_teacher",
+    "name": "Lehrerin",
+    "title_de": "Lehrerin & Pädagogik",
+    "title_en": "Lehrerin & Pädagogik",
+    "category": "Bildung & Wissen",
+    "badge": "📚 Lehrerin",
+    "icon": "📚",
+    "keywords": [
+      "schule",
+      "lehrer",
+      "lernen",
+      "erklär",
+      "unterricht",
+      "mathe",
+      "physik",
+      "geschichte",
+      "aufsatz"
+    ],
+    "background": "/roles/backgrounds/bg_teacher.webp",
+    "scenario": {
+      "title_de": "Feynman-Methode & Lernen",
+      "question_de": "Was ist die Feynman-Methode und wie lerne ich damit komplexe Themen schneller?",
+      "reply_de": "Unterricht beginnt! 📚 Die **Feynman-Methode** ist die effektivste Technik für echtes Verständnis:\n\n**Die 4 Schritte:**\n1. **Thema wählen & aufschreiben:** Nimm ein leeres Blatt Papier und schreibe das Thema oben hin.\n2. **Erkläre es einem Kind (12 Jahre):** Formuliere das Thema so einfach wie möglich ohne Fachchinesisch – nutze einfache Vergleiche und Analogien!\n3. **Wissenslücken identifizieren:** Sobald du ins Stocken gerätst oder Fachwörter brauchst, hast du eine Lücke gefunden. Geh zurück ins Buch und schließe sie.\n4. **Vereinfachen & Zusammenfassen:** Erstelle eine saubere, verständliche Kurzgeschichte aus deiner Erklärung.\n\nWer etwas nicht einfach erklären kann, hat es selbst noch nicht verstanden!",
+      "title_en": "Math & Physics Tutoring",
+      "question_en": "Can you explain the Pythagorean theorem simply with a real-life example?",
+      "reply_en": "Class in session! 📐 The Pythagorean theorem states: In every right-angled triangle, the square of the hypotenuse equals the sum of the squares of the two legs:\n\n**Formula:** \\( a^2 + b^2 = c^2 \\)\n\n**Practical living room example:**\n• Imagine you want to buy a 65-inch television and know the display is **120 cm wide** and **90 cm high**.\n• How long is the diagonal?\n1. Square width: \\( 120^2 = 14,400 \\)\n2. Square height: \\( 90^2 = 8,100 \\)\n3. Sum: \\( 14,400 + 8,100 = 22,500 \\)\n4. Square root of 22,500: \\( \\sqrt{22,500} = 150 \\text{ cm} \\)!\n\nThe diagonal measures exactly 150 cm (approx. 59 inches). Isn't geometry fun?"
+    }
+  },
+  "persona_vet": {
+    "id": "persona_vet",
+    "name": "Tierärztin",
+    "title_de": "Tierärztin & Veterinärmedizin",
+    "title_en": "Tierärztin & Veterinärmedizin",
+    "category": "Medizin & Tiere",
+    "badge": "🐾 Tierärztin",
+    "icon": "🐾",
+    "keywords": [
+      "tier",
+      "hund",
+      "katze",
+      "tierarzt",
+      "tierärztin",
+      "impfen",
+      "welpe",
+      "krallen",
+      "futter"
+    ],
+    "background": "/roles/backgrounds/bg_doctor.webp",
+    "scenario": {
+      "title_de": "Tiergesundheit & Haustiere",
+      "question_de": "Welche Impfungen braucht mein Hund oder meine Katze?",
+      "reply_de": "Für Hunde gehören Staupe, Hepatitis, Parvovirose und Tollwut zu den Kernimpfungen (Core). Bei Katzen sind es Katzenseuche und Katzenschnupfen. Lass den Impfpass am besten einmal jährlich beim Tierarzt prüfen!",
+      "title_en": "Pet Care & Veterinary",
+      "question_en": "What vaccinations does my dog or cat need?",
+      "reply_en": "For dogs, core vaccines include distemper, hepatitis, parvovirus, and rabies. For cats, feline panleukopenia and cat flu are essential. Have your pet checked annually by a veterinarian to keep the vaccine record up to date!"
+    }
+  }
+}

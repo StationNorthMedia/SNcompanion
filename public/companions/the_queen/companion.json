@@ -1,0 +1,57 @@
+{
+  "id": "the_queen",
+  "packageId": "sn_queen_package",
+  "name": "The Queen",
+  "version": "5.0",
+  "author": "Station North Media",
+  "description": "Kuratorin und Stimme von Station North, Hip-Hop Culture, Live-Host",
+  "defaultScene": "persona_sn_queen",
+  "voice": {
+    "gender": "female",
+    "pitch": 0.95,
+    "rate": 1
+  },
+  "canvas": {
+    "width": 1376,
+    "height": 768
+  },
+  "features": {
+    "eyes": {
+      "src": "face/blink.png",
+      "x": 615,
+      "y": 155,
+      "w": 150,
+      "h": 45,
+      "xPct": 0.44695,
+      "yPct": 0.20182,
+      "wPct": 0.10901,
+      "hPct": 0.05859
+    },
+    "mouth": {
+      "x": 646,
+      "y": 210,
+      "w": 80,
+      "h": 45,
+      "xPct": 0.46948,
+      "yPct": 0.27344,
+      "wPct": 0.05814,
+      "hPct": 0.05859,
+      "visemes": [
+        null,
+        "face/viseme_1.png",
+        "face/viseme_2.png",
+        "face/viseme_3.png",
+        "face/viseme_4.png"
+      ]
+    },
+    "cigarette": null
+  },
+  "files": {
+    "avatar": "base/avatar.png",
+    "avatar_portrait": "base/avatar_portrait.png",
+    "background": "base/background.webp",
+    "preview": "preview.png",
+    "persona": "persona.md",
+    "roles": "roles.json"
+  }
+}

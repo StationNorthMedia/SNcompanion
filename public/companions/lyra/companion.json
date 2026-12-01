@@ -1,0 +1,57 @@
+{
+  "id": "lyra",
+  "packageId": "lyra_default_v4",
+  "name": "Lyra",
+  "version": "5.0",
+  "author": "Antigravity AI Studio",
+  "description": "Intelligente, lebendige Begleiterin mit visueller Garderobe und proaktiven Aufgaben",
+  "defaultScene": "persona_casual",
+  "voice": {
+    "gender": "female",
+    "pitch": 1.05,
+    "rate": 1
+  },
+  "canvas": {
+    "width": 1376,
+    "height": 768
+  },
+  "features": {
+    "eyes": {
+      "src": "face/blink.png",
+      "x": 615,
+      "y": 130,
+      "w": 150,
+      "h": 45,
+      "xPct": 0.44695,
+      "yPct": 0.16927,
+      "wPct": 0.10901,
+      "hPct": 0.05859
+    },
+    "mouth": {
+      "x": 650,
+      "y": 195,
+      "w": 80,
+      "h": 35,
+      "xPct": 0.47238,
+      "yPct": 0.25391,
+      "wPct": 0.05814,
+      "hPct": 0.04557,
+      "visemes": [
+        null,
+        "face/viseme_1.png",
+        "face/viseme_2.png",
+        "face/viseme_3.png",
+        "face/viseme_4.png"
+      ]
+    },
+    "cigarette": null
+  },
+  "files": {
+    "avatar": "base/avatar.png",
+    "avatar_portrait": "base/avatar_portrait.png",
+    "background": "base/background.webp",
+    "preview": "preview.png",
+    "persona": "persona.md",
+    "roles": "roles.json"
+  }
+}

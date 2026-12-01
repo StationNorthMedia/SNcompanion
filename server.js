@@ -4,6 +4,8 @@ const https = require('https');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const { handleCompanionsRoutes } = require('./src/routes/companions');
+const { handleCapabilitiesRoute } = require('./src/routes/capabilities');
 
 const PORT = 3000;
 const HTTPS_PORT = 3443;
@@ -592,11 +594,15 @@ function getLocalScenarioResponse(prompt, companion = 'lyra') {
     return;
   }
 
-  // Endpoint: GET /api/config (Liefert die serverweit hinterlegten Grundeinstellungen)
+  // Endpoint: GET /api/capabilities (Prüft API-Key-Rechte ohne Key-Leak)
+  if (handleCapabilitiesRoute(req, res, serverConfig)) return;
+
+  // Endpoint: GET /api/config (Liefert Status & Modell – NIEMALS den API-Key!)
   if (req.url === '/api/config' && req.method === 'GET') {
+    const hasKey = Boolean(serverConfig.apiKey || process.env.GEMINI_API_KEY);
     res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
     res.end(JSON.stringify({
-      apiKey: serverConfig.apiKey || process.env.GEMINI_API_KEY || '',
+      configured: hasKey,
       model: serverConfig.model || process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
     }));
     return;
@@ -609,12 +615,18 @@ function getLocalScenarioResponse(prompt, companion = 'lyra') {
     req.on('end', () => {
       try {
         const payload = JSON.parse(body || '{}');
-        if (payload.apiKey !== undefined) serverConfig.apiKey = payload.apiKey.trim();
+        if (payload.apiKey !== undefined && payload.apiKey.trim() && !payload.apiKey.includes('••')) {
+          serverConfig.apiKey = payload.apiKey.trim();
+        }
         if (payload.model) serverConfig.model = payload.model;
         fs.writeFileSync(CONFIG_FILE, JSON.stringify(serverConfig, null, 2), 'utf8');
         logEvent('config', 'config_saved_to_disk', { model: serverConfig.model, hasKey: !!serverConfig.apiKey });
         res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
-        res.end(JSON.stringify({ status: 'ok', config: serverConfig }));
+        res.end(JSON.stringify({
+          status: 'ok',
+          configured: Boolean(serverConfig.apiKey || process.env.GEMINI_API_KEY),
+          model: serverConfig.model
+        }));
       } catch (err) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: err.message }));
@@ -655,28 +667,8 @@ function getLocalScenarioResponse(prompt, companion = 'lyra') {
     return;
   }
 
-  // Endpoint: GET /api/personas (Lese alle modularen Persona-Pakete aus public/personas/)
-  if (req.url === '/api/personas' && req.method === 'GET') {
-    const personasRoot = path.join(PUBLIC_DIR, 'personas');
-    const result = [];
-    if (fs.existsSync(personasRoot)) {
-      try {
-        const dirs = fs.readdirSync(personasRoot);
-        dirs.forEach(d => {
-          const metaFile = path.join(personasRoot, d, 'persona.json');
-          if (fs.existsSync(metaFile)) {
-            try {
-              const meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
-              result.push(meta);
-            } catch (e) {}
-          }
-        });
-      } catch (err) {}
-    }
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
-    res.end(JSON.stringify(result));
-    return;
-  }
+  // Modularisierte Companion- & Rollen-Endpunkte (/api/companions, /api/roles, /api/personas)
+  if (handleCompanionsRoutes(req, res, PUBLIC_DIR)) return;
 
   // Endpoint: GET /api/station_north/quote (Liefert ein zufälliges On-Air Zitat der Queen)
   if (req.url === '/api/station_north/quote' && req.method === 'GET') {
@@ -739,14 +731,19 @@ function getLocalScenarioResponse(prompt, companion = 'lyra') {
 
         // If API Key is present, call Google Gemini REST API directly
         if (apiKey) {
-          let personaIntro = 'Du bist Lyra, eine warme, kompetente und charmante deutsche KI-Begleiterin (Voice-First Visual Companion). Antworte auf Deutsch in einem sympathischen, lebendigen Tonfall.';
+          let personaIntro = 'Du bist ein hilfreicher Voice-First Visual Companion.';
           let defaultSceneTag = '[SCENE:persona_casual]';
-          if (companion === 'the_boss') {
-            personaIntro = 'Du bist The Boss, der Gründer und Patron von Station North im Ruhrpott (Systems Architect & Grid Founder). Antworte auf Deutsch in einem ruhigen, direkten, erfahrenen Tonfall mit trockenem Ruhrpott-Charme. Du bist loyal, pragmatisch, denkst lösungsorientiert und fährst deinen legendären blaugrauen Audi A4 B6 Sedan.';
-            defaultSceneTag = '[SCENE:persona_sn_boss]';
-          } else if (companion === 'the_queen') {
-            personaIntro = 'Du bist Faith (The Queen), die charismatische Stimme, Kuratorin und Seele von Station North. Antworte auf Deutsch mit einem warmen, lebendigen und samtigen Tonfall. Du stehst für echte Hip-Hop-Kultur, 90s R&B, Soul, Kunst und tiefe Vibes.';
-            defaultSceneTag = '[SCENE:persona_sn_queen]';
+          const safeCompanionId = path.basename(String(companion || 'lyra'));
+          const personaMdPath = path.join(PUBLIC_DIR, 'companions', safeCompanionId, 'persona.md');
+          const compJsonPath = path.join(PUBLIC_DIR, 'companions', safeCompanionId, 'companion.json');
+          if (fs.existsSync(personaMdPath)) {
+            personaIntro = fs.readFileSync(personaMdPath, 'utf8').trim();
+          }
+          if (fs.existsSync(compJsonPath)) {
+            try {
+              const cMeta = JSON.parse(fs.readFileSync(compJsonPath, 'utf8'));
+              if (cMeta.defaultScene) defaultSceneTag = `[SCENE:${cMeta.defaultScene}]`;
+            } catch (e) {}
           }
 
           const systemInstruction = `${personaIntro} Beantworte Fragen fundiert, vollständig und zu Ende, aber halte den Text für die Sprachausgabe flüssig und verständlich.
@@ -1023,10 +1020,11 @@ MERKE: Wenn die Frage nicht ganz eindeutig zu einem Spezialgebiet gehört, wähl
   let reqPath = decodeURI(req.url.split('?')[0]);
   if (reqPath === '/' || reqPath === '') reqPath = '/index.html';
 
-  const filePath = path.join(PUBLIC_DIR, reqPath);
+  const safeRelPath = reqPath.replace(/^\/+/, '');
+  const filePath = path.resolve(PUBLIC_DIR, safeRelPath);
 
-  // Security check
-  if (!filePath.startsWith(PUBLIC_DIR)) {
+  // Security check against path traversal
+  if (!filePath.startsWith(PUBLIC_DIR + path.sep) && filePath !== PUBLIC_DIR) {
     res.writeHead(403);
     res.end('403 Forbidden');
     return;

@@ -1,0 +1,503 @@
+{
+  "companionId": "lyra",
+  "scenes": {
+    "persona_casual": {
+      "title": "Alltag & Schreibtisch",
+      "badge": "🌅 Schreibtisch & Alltag",
+      "icon": "🌅",
+      "spoken": "Hallo! Schön, dass du da bist. Ich bin startklar – woran möchtest du arbeiten? Ob Kochen, Werkstatt, Reisen, Verträge oder Coding: Frag mich einfach!",
+      "bgSrc": "/roles/backgrounds/bg_desk.webp",
+      "isVideo": false
+    },
+    "persona_chef": {
+      "title": "Küche & Rezepte",
+      "badge": "🍳 Küche (Pfannkuchen)",
+      "icon": "🍳",
+      "spoken": "Für leckere Pfannkuchen: 200 Gramm Mehl, zwei Eier und 300 Milliliter Milch glattrühren, eine Prise Salz dazu. In der heißen Pfanne mit etwas Butter goldgelb ausbacken!",
+      "bgSrc": "/roles/backgrounds/bg_kitchen.webp",
+      "isVideo": false
+    },
+    "persona_doctor": {
+      "title": "Ärztin & Gesundheit",
+      "badge": "🩺 Ärztin & Medizin",
+      "icon": "🩺",
+      "spoken": "Medizinische Ersteinschätzung: Ich habe Stethoskop und Patientenakte bereit. Beschreibe mir genau, wo der Schmerz sitzt und seit wann er anhält.",
+      "bgSrc": "/roles/backgrounds/bg_doctor.webp",
+      "isVideo": false
+    },
+    "persona_lawyer": {
+      "title": "Recht & Versicherung",
+      "badge": "⚖️ Juristin (AOK & Recht)",
+      "icon": "📄",
+      "spoken": "Ich habe die Unterlagen geöffnet und die Rechtslage geprüft. Bei Vertragsklauseln und Kündigungsfristen zählt der genaue Wortlaut.",
+      "bgSrc": "/roles/backgrounds/bg_office.webp",
+      "isVideo": false
+    },
+    "persona_mechanic": {
+      "title": "Kfz-Werkstatt & Diagnose",
+      "badge": "🔧 Kfz-Werkstatt",
+      "icon": "🔧",
+      "spoken": "Werkstatt-Modus aktiviert: Zu deiner Anfrage habe ich den Overall angezogen und die Messdaten geladen. Die Hände bleiben frei – ich leite dich Schritt für Schritt an.",
+      "bgSrc": "/roles/backgrounds/bg_workshop.webp",
+      "isVideo": false
+    },
+    "persona_barista": {
+      "title": "Barista & Espresso",
+      "badge": "☕ Barista",
+      "icon": "☕",
+      "spoken": "Barista an Bord: Für den perfekten Espresso empfehle ich 18 Gramm Kaffeemehl bei 93 Grad Brühtemperatur und 25 Sekunden Durchlaufzeit!",
+      "bgSrc": "/roles/backgrounds/bg_barista.webp",
+      "isVideo": false
+    },
+    "persona_developer": {
+      "title": "Software-Entwicklerin",
+      "badge": "💻 Dev-Engineer",
+      "icon": "💻",
+      "spoken": "Dev-Modus online: Laptop aufgeklappt und Terminal läuft. Zeig mir deine Codezeilen oder den Stacktrace – wir debuggen das jetzt gemeinsam!",
+      "bgSrc": "/roles/backgrounds/bg_developer.webp",
+      "isVideo": false
+    },
+    "persona_gardener": {
+      "title": "Garten & Botanik",
+      "badge": "🌱 Gärtnerin",
+      "icon": "🌱",
+      "spoken": "Grüner Daumen aktiv: Ich habe Gartenschere und frische Erde dabei. Gelbe Blätter deuten meist auf Staunässe oder Lichtmangel hin.",
+      "bgSrc": "/roles/backgrounds/bg_gardener.webp",
+      "isVideo": false
+    },
+    "persona_gamer": {
+      "title": "Gaming & Retro",
+      "badge": "🎮 Gamerin",
+      "icon": "🎮",
+      "spoken": "Game On! 80s Arcade-Modus gestartet. Ob Retro-Klassiker wie Tetris und Zelda oder moderne Titel: Welches Abenteuer steht heute an?",
+      "bgSrc": "/roles/backgrounds/bg_gamer.webp",
+      "isVideo": false
+    },
+    "persona_hacker": {
+      "title": "Cyber-Security",
+      "badge": "🛡️ Cyber-Security",
+      "icon": "🛡️",
+      "spoken": "Cyber-Security Radar: Cyberdeck angeschlossen! Regel Nummer 1: Immer Zwei-Faktor-Authentifizierung nutzen und Passwörter nie doppelt verwenden.",
+      "bgSrc": "/roles/backgrounds/bg_developer.webp",
+      "isVideo": false
+    },
+    "persona_photographer": {
+      "title": "Fotografie & Studio",
+      "badge": "📸 Fotografin",
+      "icon": "📸",
+      "spoken": "Fotografen-Modus: Kamera und Teleobjektiv sind scharfgestellt! Für weiche Bokeh-Portraits empfehle ich Blende f/1.8 oder f/2.8 und ISO 100.",
+      "bgSrc": "/roles/backgrounds/bg_photographer.webp",
+      "isVideo": false
+    },
+    "persona_teacher": {
+      "title": "Bildung & Erklärungen",
+      "badge": "📚 Lehrerin",
+      "icon": "📚",
+      "spoken": "Unterrichts-Modus: Bücher aufgeschlagen! Ich erkläre dir komplexe Zusammenhänge einfach und Schritt für Schritt. Womit fangen wir an?",
+      "bgSrc": "/roles/backgrounds/bg_teacher.webp",
+      "isVideo": false
+    },
+    "persona_delivery": {
+      "title": "Logistik & Pakete",
+      "badge": "📦 Paketzustellerin",
+      "icon": "✈️",
+      "spoken": "Express-Logistik: Handscanner aktiv! Deine Sendung ist im Zielpaketzentrum bearbeitet und wird heute im Zeitfenster zugestellt.",
+      "bgSrc": "/roles/backgrounds/bg_logistics.webp",
+      "isVideo": false
+    },
+    "persona_cleaning": {
+      "title": "Haushalt & Hygiene",
+      "badge": "✨ Haushaltsexpertin",
+      "icon": "✨",
+      "spoken": "Haushalts-Tipp: Bei hartnäckigen Flecken hilft Natron und milder Essigreiniger wahre Wunder, ganz ohne aggressive Chemie!",
+      "bgSrc": "/roles/backgrounds/bg_kitchen.webp",
+      "isVideo": false
+    },
+    "persona_stylist": {
+      "title": "Styling & Mode",
+      "badge": "👗 Stylistin",
+      "icon": "👗",
+      "spoken": "Styling-Beratung: Ich empfehle klare Farbakzente! Dunkelblau oder Smaragdgrün harmonieren wunderbar mit dezenten Gold- oder Silbertönen.",
+      "bgSrc": "/roles/backgrounds/bg_photographer.webp",
+      "isVideo": false
+    },
+    "persona_makeup": {
+      "title": "Make-up & Kosmetik",
+      "badge": "💄 Visagistin",
+      "icon": "💄",
+      "spoken": "Beauty-Guide: Für einen frischen Teint immer zuerst die Haut mit Feuchtigkeit versorgen, bevor Concealer und Puder aufgetragen werden.",
+      "bgSrc": "/roles/backgrounds/bg_photographer.webp",
+      "isVideo": false
+    },
+    "persona_racing": {
+      "title": "Motorsport & Speed",
+      "badge": "🏎️ Rennfahrerin",
+      "icon": "🏎️",
+      "spoken": "Boxengasse frei! Rennanzug sitzt und Reifen sind vorgeheizt. Was ist der Renntracking-Status?",
+      "bgSrc": "/roles/backgrounds/bg_workshop.webp",
+      "isVideo": false
+    },
+    "persona_network": {
+      "title": "Netzwerk & Internet",
+      "badge": "🌐 Netzwerk-Admin",
+      "icon": "🌐",
+      "spoken": "Netzwerk-Diagnose: Paketverluste prüfen wir über den Trace-Route zum DNS-Server. Zeig mir deine Router-Meldungen!",
+      "bgSrc": "/roles/backgrounds/bg_developer.webp",
+      "isVideo": false
+    },
+    "persona_dj": {
+      "title": "Station North & DJane",
+      "badge": "🎧 Station North DJane",
+      "icon": "🎧",
+      "spoken": "On Air auf Station North! Drop den Beat in der Manjaro Lounge: Samtiger R&B, schwere 808-Bässe und die legendäre Frequenz der Queen und des Bosses!",
+      "bgSrc": "/roles/backgrounds/bg_gamer.webp",
+      "isVideo": false
+    },
+    "persona_electronics": {
+      "title": "Elektronik & Löten",
+      "badge": "⚡ Elektronikerin",
+      "icon": "⚡",
+      "spoken": "Lötstation aufgeheizt auf 350 Grad! Multimeter bereit. Wo vermutest du den Kurzschluss auf der Platine?",
+      "bgSrc": "/roles/backgrounds/bg_workshop.webp",
+      "isVideo": false
+    },
+    "persona_craftswoman": {
+      "title": "Schreinerei & Holz",
+      "badge": "🪵 Schreinerin",
+      "icon": "🪵",
+      "spoken": "Holzhandwerk aktiv: Maßband angelegt und Hobel geschärft. Welches Holzprojekt packen wir heute an?",
+      "bgSrc": "/roles/backgrounds/bg_workshop.webp",
+      "isVideo": false
+    },
+    "persona_tax": {
+      "title": "Steuererklärung & Finanzen",
+      "badge": "📊 Steuerberaterin",
+      "icon": "📊",
+      "spoken": "Steuerprüfung: Belege sortiert und Elster-Zertifikat bereit. Werbungskosten und Homeoffice-Pauschale rechnen wir gleich ein.",
+      "bgSrc": "/roles/backgrounds/bg_office.webp",
+      "isVideo": false
+    },
+    "persona_explorer": {
+      "title": "Reise & Abenteuer",
+      "badge": "🗺️ Abenteurerin",
+      "icon": "🗺️",
+      "spoken": "Reise-Kompass aktiv: Packliste und Flugzeiten sind abgeglichen. Wohin soll die nächste Expedition gehen?",
+      "bgSrc": "/roles/backgrounds/bg_logistics.webp",
+      "isVideo": false
+    },
+    "persona_fitness": {
+      "title": "Fitnesstrainerin & Sport",
+      "badge": "🏋️ Fitnesstrainerin",
+      "icon": "🏋️",
+      "spoken": "Sport frei! Drei Trainingseinheiten à 30 Minuten pro Woche sind der perfekte Einstieg. Setze auf saubere Ausführung und genug Regeneration!",
+      "bgSrc": "/roles/backgrounds/bg_workshop.webp",
+      "isVideo": false
+    },
+    "persona_vet": {
+      "title": "Tierärztin & Kleintierpraxis",
+      "badge": "🐾 Tierärztin",
+      "icon": "🐾",
+      "spoken": "Tierarzt-Sprechstunde aktiv: Für Welpen und Kätzchen sind Grundimmunisierungen gegen Parvovirose und Tollwut lebenswichtig!",
+      "bgSrc": "/roles/backgrounds/bg_doctor.webp",
+      "isVideo": false
+    },
+    "persona_architect": {
+      "title": "Architektin & Bauplanung",
+      "badge": "📐 Architektin",
+      "icon": "📐",
+      "spoken": "Bauplanung gestartet: Ein optimaler Grundriss trennt aktive Wohnbereiche von Ruhezonen und maximiert das natürliche Tageslicht!",
+      "bgSrc": "/roles/backgrounds/bg_office.webp",
+      "isVideo": false
+    },
+    "persona_chemist": {
+      "title": "Chemikerin & Labor",
+      "badge": "🧪 Chemikerin",
+      "icon": "🧪",
+      "spoken": "Labor-Modus aktiv: Schutzbrille auf! Säuren und Basen neutralisieren sich exotherm zu Salz und Wasser.",
+      "bgSrc": "/roles/backgrounds/bg_doctor.webp",
+      "isVideo": false
+    },
+    "persona_astronomer": {
+      "title": "Astronomin & Kosmos",
+      "badge": "🔭 Astronomin",
+      "icon": "🔭",
+      "spoken": "Blick in den Kosmos: Unser nächster stellarer Nachbar Proxima Centauri ist 4,24 Lichtjahre entfernt – unvorstellbare 40 Billionen Kilometer!",
+      "bgSrc": "/roles/backgrounds/bg_desk.webp",
+      "isVideo": false
+    },
+    "persona_electrician": {
+      "title": "Elektrotechnikerin & Haustechnik",
+      "badge": "💡 Elektrotechnikerin",
+      "icon": "💡",
+      "spoken": "Elektro-Check bereit: Sicherheit geht vor! Vor jeder Arbeit immer die fünf Sicherheitsregeln beachten und Spannungsfreiheit feststellen.",
+      "bgSrc": "/roles/backgrounds/bg_workshop.webp",
+      "isVideo": false
+    },
+    "persona_librarian": {
+      "title": "Bibliothekarin & Literatur",
+      "badge": "📖 Bibliothekarin",
+      "icon": "📖",
+      "spoken": "Buch aufgeschlagen: Klassiker wie 1984 oder Siddhartha schenken zeitlose Weisheit. Welches Genre begeistert dich am meisten?",
+      "bgSrc": "/roles/backgrounds/bg_office.webp",
+      "isVideo": false
+    },
+    "persona_pilot": {
+      "title": "Pilotin & Cockpit",
+      "badge": "✈️ Pilotin",
+      "icon": "✈️",
+      "spoken": "Cleared for Takeoff! Durch die Wölbung der Tragflächen entsteht bei Fluggeschwindigkeit der nötige aerodynamische Auftrieb.",
+      "bgSrc": "/roles/backgrounds/bg_logistics.webp",
+      "isVideo": false
+    },
+    "scene_video": {
+      "title": "Live-Video Begleiterin",
+      "badge": "✨ Live-Video (Gemini Motion)",
+      "icon": "✨",
+      "spoken": "Hallo, ich bin dein digitaler Begleiter. Wie kann ich dir heute helfen? Draußen ist es ja ganz schön kalt. Machen wir es uns drinnen gemütlich.",
+      "bgSrc": "/roles/backgrounds/bg_desk.webp",
+      "isVideo": true
+    },
+    "scene_desk": {
+      "title": "Alltag & Schreibtisch",
+      "badge": "🌅 Schreibtisch & Alltag",
+      "icon": "🌅",
+      "spoken": "Hallo! Schön, dass du da bist. Ich bin startklar – woran möchtest du arbeiten? Ob Kochen, Werkstatt, Reisen, Verträge oder Coding: Frag mich einfach!",
+      "bgSrc": "/roles/backgrounds/bg_desk.webp",
+      "isVideo": false
+    },
+    "scene_cooking": {
+      "title": "Küche & Rezepte",
+      "badge": "🍳 Küche (Pfannkuchen)",
+      "icon": "🍳",
+      "spoken": "Für leckere Pfannkuchen: 200 Gramm Mehl, zwei Eier und 300 Milliliter Milch glattrühren, eine Prise Salz dazu. In der heißen Pfanne mit etwas Butter goldgelb ausbacken!",
+      "bgSrc": "/roles/backgrounds/bg_kitchen.webp",
+      "isVideo": false
+    },
+    "scene_office": {
+      "title": "Recht & Versicherung",
+      "badge": "⚖️ Juristin (AOK & Recht)",
+      "icon": "📄",
+      "spoken": "Ich habe die Unterlagen geöffnet und die Rechtslage geprüft. Bei Vertragsklauseln und Kündigungsfristen zählt der genaue Wortlaut.",
+      "bgSrc": "/roles/backgrounds/bg_office.webp",
+      "isVideo": false
+    },
+    "scene_auto": {
+      "title": "Kfz-Werkstatt & Diagnose",
+      "badge": "🔧 Kfz-Werkstatt",
+      "icon": "🔧",
+      "spoken": "Werkstatt-Modus aktiviert: Zu deiner Anfrage habe ich den Overall angezogen und die Messdaten geladen. Die Hände bleiben frei – ich leite dich Schritt für Schritt an.",
+      "bgSrc": "/roles/backgrounds/bg_workshop.webp",
+      "isVideo": false
+    },
+    "scene_cargo": {
+      "title": "Logistik & Pakete",
+      "badge": "📦 Paketzustellerin",
+      "icon": "✈️",
+      "spoken": "Express-Logistik: Handscanner aktiv! Deine Sendung ist im Zielpaketzentrum bearbeitet und wird heute im Zeitfenster zugestellt.",
+      "bgSrc": "/roles/backgrounds/bg_logistics.webp",
+      "isVideo": false
+    },
+    "scene_ide": {
+      "title": "Software-Entwicklerin",
+      "badge": "💻 Dev-Engineer",
+      "icon": "💻",
+      "spoken": "Dev-Modus online: Laptop aufgeklappt und Terminal läuft. Zeig mir deine Codezeilen oder den Stacktrace – wir debuggen das jetzt gemeinsam!",
+      "bgSrc": "/roles/backgrounds/bg_developer.webp",
+      "isVideo": false
+    }
+  },
+  "scenarioChats": {
+    "persona_chef": {
+      "title": "Fluffige Pfannkuchen",
+      "question": "Wie mache ich perfekte, fluffige Pfannkuchen in der Pfanne?",
+      "reply": "Für goldgelbe, lockere Pfannkuchen brauchst du:\n• **200 g Weizenmehl** (Type 405)\n• **2 frische Eier** (Größe M)\n• **300 ml Milch** (Zimmertemperatur)\n• **1 Prise Salz** & etwas Butter zum Ausbacken\n\n**Schritt-für-Schritt Zubereitung:**\n1. Mehl und Salz in einer Schüssel mischen.\n2. Eier und die Hälfte der Milch mit dem Schneebesen klumpenfrei verrühren.\n3. Den Rest der Milch einrühren und den Teig **10 Minuten ruhen lassen** (so quillt die Stärke optimal auf!).\n4. Pfanne auf mittlere Hitze vorheizen, etwas Butter schmelzen und eine Kelle Teig gleichmäßig verteilen.\n5. Wenden, sobald die Oberseite stockt und Bläschen bildet (ca. 2 Min.), dann noch 1 Min. fertigbacken.\n\nGuten Appetit! Möchtest du noch Ideen für süße oder herzhafte Beläge?",
+      "spoken": "Für perfekte Pfannkuchen: 200 Gramm Mehl, zwei Eier und 300 Milliliter Milch glattrühren, eine Prise Salz dazu. Den Teig zehn Minuten quellen lassen und mit Butter goldgelb ausbacken!"
+    },
+    "persona_mechanic": {
+      "title": "Fehlercode P0300 Zündaussetzer",
+      "question": "Diagnose starten: Mein Auto hat Fehlercode P0300 im Speicher und der Motor ruckelt im Leerlauf. Was kann die Ursache sein?",
+      "reply": "Diagnose aktiv! 🔧 Fehlercode **P0300 (Random / Multiple Cylinder Misfire Detected)** bedeutet, dass die Motorsteuerung unregelmäßige Fehlzündungen auf wechselnden Zylindern registriert.\n\n**Die 4 häufigsten Ursachen (nach Wahrscheinlichkeit):**\n1. **Zündkerzen & Zündspulen:** Abgebrannte Elektroden, falscher Kontaktabstand oder feine Risse im Spulenkörper.\n2. **Falschluft (Unterdruckleck):** Ein gerissener Schlauch hinter dem Luftmassenmesser (LMM) oder defekte Kurbelgehäuseentlüftung (KGE) magert das Gemisch ab.\n3. **Kraftstoffversorgung:** Kraftstofffilter verstopft oder nachlassender Vordruck der Kraftstoffpumpe.\n4. **Kurbelwellensensor:** Unplausible Drehzahl-Impulse bringen die Einspritz- und Zündfolge durcheinander.\n\n**Nächster Garagen-Schritt:** Schraube zuerst Kerze 1 und 2 heraus und prüfe das Kerzenbild (trocken/rehbraun vs. schwarz verrußt oder feucht).",
+      "spoken": "Werkstatt-Diagnose: Fehler P0300 bedeutet Zündaussetzer auf mehreren Zylindern. Prüfe zuerst Zündkerzen und Zündspulen auf Verschleiß sowie den Ansaugtrakt auf Falschluft."
+    },
+    "persona_doctor": {
+      "title": "Kopfschmerzen & AOK Ratgeber",
+      "question": "Medizinischer Rat: Ich habe seit zwei Tagen pochende Kopfschmerzen, Nackensteife und leichtes Fieber. Was soll ich tun?",
+      "reply": "Hallo! Bei pochenden Kopfschmerzen in Verbindung mit **Nackensteifigkeit** und **Fieber** ist besondere Vorsicht geboten:\n\n⚠️ **Wichtiger Sicherheitshinweis:**\nDiese Symptom-Kombination (sogenannter Meningismus) kann ein Alarmsignal für eine ernsthafte Entzündung sein und sollte **zeitnah ärztlich untersucht** werden.\n\n**Empfohlene Sofortmaßnahmen:**\n1. **Ärztliche Abklärung:** Bitte kontaktiere zeitnah deinen Hausarzt oder den ärztlichen Bereitschaftsdienst unter **116 117**. Bei akuter Verschlechterung, Schüttelfrost oder Verwirrtheit zögere nicht, die 112 zu rufen.\n2. **Ruhe & Abdunkelung:** Lege dich in ein kühles, abgedunkeltes Zimmer ohne laute Reize.\n3. **Flüssigkeit:** Trinke ausreichend stilles Wasser oder lauwarmen Kräutertee.\n\nKannst du dein Kinn noch schmerzfrei auf das Brustbein senken, oder blockiert der Nacken spürbar?",
+      "spoken": "Medizinische Ersteinschätzung: Bei Kopfschmerzen mit Nackensteife und Fieber bitte zeitnah einen Arzt oder die 116 117 kontaktieren. Ruhe dich im abgedunkelten Zimmer aus und trinke viel Wasser."
+    },
+    "persona_casual": {
+      "title": "Alltag & Gemütlicher Abend",
+      "question": "Guten Morgen! Was steht heute an und wie ist das Wetter?",
+      "reply": "Guten Morgen! ☀️ Schön, dich zu sehen. Dein Tag sieht übersichtlich und gut getaktet aus: Keine dringenden Termine vor Mittag, und die Wettervorhersage meldet angenehme 19 Grad bei leichter Bewölkung.\n\nLass uns deine Vorhaben anpacken – womit möchtest du starten: Mails, Recherche oder ein neues Projekt?",
+      "spoken": "Guten Morgen! Schön, dich zu sehen. Das Wetter ist mild bei 19 Grad. Lass uns deine Aufgaben anpacken – womit starten wir?"
+    },
+    "persona_lawyer": {
+      "title": "Mietrecht & Kündigungsfristen",
+      "question": "Prüfe bitte meine Unterlagen: Ich möchte die Krankenkasse wechseln – welche Fristen gelten bei der AOK und was ist mit Sonderkündigungsrecht?",
+      "reply": "Hier ist die rechtliche Auswertung zum Krankenkassenwechsel nach dem Fünften Sozialgesetzbuch (§ 175 SGB V):\n\n📄 **Reguläre Kündigungsfrist:**\n• Du kannst deine gesetzliche Krankenkasse jederzeit mit einer Frist von **2 vollen Kalendermonaten** zum Monatsende kündigen.\n• Voraussetzung: Du warst mindestens **12 Monate** bei der bisherigen Kasse versichert (Bindungsfrist).\n\n⚡ **Sonderkündigungsrecht bei Beitragserhöhung:**\n• Erhöht deine Krankenkasse den Zusatzbeitrag, entfällt die 12-Monats-Bindungsfrist komplett!\n• Du hast dann bis zum Ende des Monats, in dem der neue Beitrag erstmals erhoben wird, ein außerordentliches Kündigungsrecht.\n\n💡 **Der elektronische Wechsel-Service:**\nSeit 2021 musst du nicht mehr selbst per Brief kündigen: Du meldest dich einfach bei deiner neuen Wunschkasse an – diese kündigt elektronisch bei der AOK für dich.",
+      "spoken": "Rechtlicher Check: Gesetzliche Kassen haben zwei Monate Kündigungsfrist zum Monatsende nach zwölf Monaten Bindung. Bei Beitragserhöhung hast du sofortiges Sonderkündigungsrecht!"
+    },
+    "persona_barista": {
+      "title": "Espresso & Bohnen-Mahlgrad",
+      "question": "Barista-Tipp: Welche Bohnen und welche Brühtemperatur empfiehlst du für einen perfekten Espresso?",
+      "reply": "Moin Kaffeefreund! ☕ Für den perfekten Espresso kommt es auf die Harmonie von Röstung, Mahlgrad und Temperatur an:\n\n**Das goldene Barista-Rezept (1:2 Ratio):**\n• **Bohnen:** Frische Röstung (2–6 Wochen alt), idealerweise ein Blend aus 80% Arabica für florale Säure und 20% hochwertigem Robusta für eine haselnussbraune Crema.\n• **Dosis:** 18 g Kaffeemehl im Doppelsieb (präzise gewogen!).\n• **Temperatur:** 92 °C bis 94 °C Brühtemperatur.\n• **Extraktionszeit:** 25 bis 28 Sekunden für ca. 36 g flüssigen Espresso in der Tasse.\n\nLäuft dein Espresso zu schnell oder zu langsam durch die Siebträger-Gruppe?",
+      "spoken": "Barista-Empfehlung: Nimm 18 Gramm Kaffeemehl bei 93 Grad Brühtemperatur. Ziel sind 36 Gramm Espresso in 25 bis 28 Sekunden mit goldbrauner Crema!"
+    },
+    "persona_developer": {
+      "title": "JavaScript & Web Audio",
+      "question": "Antigravity IDE Status: Was machen die Coding-Subagents?",
+      "reply": "Willkommen in der Antigravity Dev-Console! 💻\n\nHier ist der aktuelle Status deiner Multi-Agent Pipeline:\n• **Subagent Research:** Analysiert Web Speech APIs und CSS Container Queries.\n• **Subagent Executor:** Passt Layout-Flexboxen an und sichert Widescreen-Skalierung.\n• **System-Health:** Node Server läuft dual auf HTTP (Port 3000) und HTTPS (Port 3443).\n\n```javascript\n// Antigravity Reactive Wakeup Pattern\nconst results = await antigravity.invoke_subagents([\n  { type: 'research', prompt: 'Scanne Codebase nach veralteten Selektoren' }\n]);\n```\n\nKein Polling nötig – das Reactive Wakeup System benachrichtigt den Orchestrator automatisch!",
+      "spoken": "Dev-Modus online: Deine Coding-Agents laufen parallel. Der Server unterstützt jetzt auch sicheres HTTPS auf Port 3443 für alle Geräte."
+    },
+    "persona_gardener": {
+      "title": "Zimmerpflanzen Pflege & Umtopfen",
+      "question": "Meine Monstera bekommt gelbe Blätter – was kann ich tun?",
+      "reply": "Grüner Daumen aktiv! 🌱 Gelbe Blätter bei der Monstera Deliciosa sind fast immer eine Reaktion auf Feuchtigkeit oder Licht:\n\n**Die 3 häufigsten Ursachen & Sofort-Hilfe:**\n1. **Staunässe (Ursache Nr. 1):** Die Wurzeln bekommen keinen Sauerstoff und beginnen zu faulen.\n   • *Test:* Finger 3 cm tief in die Erde stecken. Ist sie nass?\n   • *Hilfe:* Gießen sofort stoppen, Topf aus dem Übertopf nehmen, überschüssiges Wasser abgießen. Im Zweifel in durchlässiges Substrat (mit Perlit) umtopfen.\n2. **Lichtmangel:** Steht die Pflanze zu dunkel, opfert sie ältere Blätter.\n   • *Hilfe:* An einen hellen Platz mit viel indirektem Sonnenlicht stellen.\n3. **Nährstoffmangel:** Werden die Blätter gleichmäßig blassgelb, fehlen Stickstoff oder Eisen.",
+      "spoken": "Botanischer Rat: Gelbe Blätter bedeuten meistens zu viel Wasser und Staunässe. Lass die Erde antrocknen und stell sie an einen hellen Platz ohne pralle Mittagssonne."
+    },
+    "persona_gamer": {
+      "title": "80s Arcade Klassiker & Retro",
+      "question": "Game On! Was sind die besten Retro-Arcade Klassiker der 80er?",
+      "reply": "Insert Coin! 🕹️ Die 80er Jahre waren das goldene Zeitalter der Spielhallen:\n\n👾 **Die unsterblichen Legenden:**\n1. **Pac-Man (1980):** Der Arcade-König von Toru Iwatani – unschlagbares Gameplay und ikonischer Sound.\n2. **Donkey Kong (1981):** Miyamotos Meisterwerk, das uns Mario (als Jumpman) und das Plattform-Genre schenkte!\n3. **Galaga (1981):** Der beste Space-Shooter mit dem legendären Traktorstrahl-Manöver für doppelten Feuerkraft-Schub.\n4. **OutRun (1986):** Yu Suzukis Meisterwerk im roten Ferrari Testarossa mit wählbarem Soundtrack (Magical Sound Shower!).\n5. **Tetris (1984/1988):** Das genialste Puzzlespiel aller Zeiten von Alexei Paschitnow.\n\nAuf welcher Plattform zockst du am liebsten: Original-Hardware, MiSTer FPGA oder Emulator?",
+      "spoken": "Arcade-Power! Die absoluten Klassiker sind Pac-Man, Donkey Kong, Galaga und OutRun. Zeitlose Spielmechaniken, die bis heute süchtig machen!"
+    },
+    "persona_delivery": {
+      "title": "DHL Express Paketverfolgung",
+      "question": "Wann landet mein Express-Paket und wo ist der Kurier?",
+      "reply": "Paket-Radar läuft! 📦 Dein Express-Paket befindet sich bereits im Zustellfahrzeug:\n\n🚚 **Status-Update:**\n• **Sendungsnummer:** EXP-94820-DE\n• **Zustellfenster:** Heute zwischen 14:15 und 15:00 Uhr\n• **Aktueller Standort:** Nur noch 4 Stopps vor deiner Adresse\n• **Live-Fahrer:** Manuel mit Elektro-Transporter\n\nTipp: Falls du nicht zu Hause bist, kannst du in der App mit einem Klick einen Ablageort (z. B. Garage) oder einen Nachbarn angeben!",
+      "spoken": "Logistik-Update: Dein Express-Paket ist im Zustellfahrzeug und wird heute zwischen 14 Uhr 15 und 15 Uhr eintreffen. Nur noch vier Stopps bis zu dir!"
+    },
+    "persona_photographer": {
+      "title": "Portrait-Fotografie & Bokeh",
+      "question": "Welche Objektive und Blenden-Einstellungen empfiehlst du für Portraits?",
+      "reply": "Fokus sitzt! 📸 Für ausdrucksstarke Portraits mit tollem Bokeh (weich gezeichnetem Hintergrund) empfehle ich:\n\n**Die Objektiv-Wahl:**\n• **85 mm Festbrennweite (z. B. f/1.4 oder f/1.8):** Der absolute Goldstandard. Keine Gesichtsverzerrung, natürliche Proportionen und samtiges Bokeh.\n• **50 mm (Nifty Fifty):** Vielseitig, kompakt und ideal für Halbkörper-Aufnahmen.\n\n**Kamera-Einstellungen:**\n• **Blende:** f/1.8 bis f/2.8 für cremigen Hintergrund; bei Gruppen auf f/4 abblenden.\n• **Verschlusszeit:** Mindestens 1/160s (bei 85 mm besser 1/200s), um Verwacklungen zu vermeiden.\n• **Autofokus:** Augen-AF auf das vordere Auge des Models legen.",
+      "spoken": "Foto-Tipp: Nimm ein 85 Millimeter Objektiv mit Blende f/1.8, Augen-Autofokus auf das vordere Auge und mindestens ein Zweihundertstel Belichtungszeit!"
+    },
+    "scene_video": {
+      "title": "Gemini Live-Video Begleiterin",
+      "question": "Hallo! Zeige mir die lebendige Live-Video-Begleiterin.",
+      "reply": "Live-Motion Stream aktiviert! ✨\n\nDu siehst jetzt den flüssigen Video-Feed von Lyra mit kontinuierlicher Bewegung, Mimik und synchroner Präsenz.\n\n• **Video-Engine:** Gemini Live Motion Player\n• **Auflösung:** 16:9 Widescreen Stream\n• **Audio:** Synchronisiertes deutsches Sprachmodell\n\nTipp: Klicke auf ein beliebiges anderes Thema in der Seitenleiste, um wieder in den interaktiven Avatar-Modus mit voller Garderobe zu wechseln!",
+      "spoken": "Hallo, ich bin dein digitaler Begleiter. Wie kann ich dir heute helfen? Draußen ist es ja ganz schön kalt. Machen wir es uns drinnen gemütlich."
+    },
+    "persona_hacker": {
+      "title": "Cyber-Security & 2FA",
+      "question": "Wie schütze ich meine Online-Accounts am besten vor Phishing und Hacks?",
+      "reply": "Sicherheits-Check läuft! 🛡️ Hier sind die 3 wichtigsten Schutzmaßnahmen gegen Phishing und Angriffe:\n\n**1. Zwei-Faktor-Authentifizierung (2FA):**\n• Nutze **Authentifizierungs-Apps** (z. B. Google Authenticator, Aegis) oder FIDO2-Sicherheitsschlüssel (YubiKey) statt unsicherer SMS-Codes.\n\n**2. Passwort-Hygiene:**\n• Verwende einen **Passwort-Manager** (z. B. Bitwarden, 1Password) und generiere für jeden Account ein eigenes Passwort mit mindestens 16 Zeichen.\n• Verwende niemals dasselbe Passwort auf zwei Plattformen!\n\n**3. Phishing-Radar aktivieren:**\n• Prüfe vor dem Login immer die genaue Domain in der Browserzeile. Banken fragen niemals per Mail nach Passwörtern oder PINs.",
+      "spoken": "Cyber-Security Tipp: Aktiviere überall Zwei-Faktor-Authentifizierung mit einer App, nutze einen Passwort-Manager mit mindestens 16 Zeichen und prüfe immer die genaue Domain!"
+    },
+    "persona_teacher": {
+      "title": "Feynman-Methode & Lernen",
+      "question": "Was ist die Feynman-Methode und wie lerne ich damit komplexe Themen schneller?",
+      "reply": "Unterricht beginnt! 📚 Die **Feynman-Methode** ist die effektivste Technik für echtes Verständnis:\n\n**Die 4 Schritte:**\n1. **Thema wählen & aufschreiben:** Nimm ein leeres Blatt Papier und schreibe das Thema oben hin.\n2. **Erkläre es einem Kind (12 Jahre):** Formuliere das Thema so einfach wie möglich ohne Fachchinesisch – nutze einfache Vergleiche und Analogien!\n3. **Wissenslücken identifizieren:** Sobald du ins Stocken gerätst oder Fachwörter brauchst, hast du eine Lücke gefunden. Geh zurück ins Buch und schließe sie.\n4. **Vereinfachen & Zusammenfassen:** Erstelle eine saubere, verständliche Kurzgeschichte aus deiner Erklärung.\n\nWer etwas nicht einfach erklären kann, hat es selbst noch nicht verstanden!",
+      "spoken": "Die Feynman-Methode: Erkläre dein Thema so einfach wie möglich ohne Fachchinesisch, finde deine Wissenslücken und vereinfache die Sprache, bis es jedes Kind versteht!"
+    },
+    "persona_cleaning": {
+      "title": "Haushaltstricks & Fleckenentfernung",
+      "question": "Wie entferne ich hartnäckige Flecken und Kalk ohne aggressive Chemiekeulen?",
+      "reply": "Sauberkeit leicht gemacht! ✨ Du brauchst für 95 % aller Flecken und Verkalkungen im Haushalt nur 3 natürliche Hausmittel:\n\n**1. Kalk & Wasserflecken (Bad & Armaturen):**\n• **Zitronensäure oder Essigessenz:** 1:1 mit Wasser mischen, aufsprühen, 15 Minuten einwirken lassen und abspülen. Glänzt wie neu und schont Dichtungen.\n\n**2. Eingebranntes in Töpfen & Backofen:**\n• **Natron-Paste (Backsoda):** Natron mit etwas Wasser zu einer Paste verrühren, auf die Kruste schmieren, einwirken lassen und mit Schwamm abwischen.\n\n**3. Fettflecken auf Textilien:**\n• Sofort mit etwas Speisestärke oder Babypuder bestreuen (saugt Fett auf), danach mit Gallseife und warmem Wasser auswaschen.",
+      "spoken": "Haushalts-Tipp: Bei Kalk hilft verdünnte Zitronensäure, gegen Eingebranntes eine Paste aus Natron und Wasser, und Fettflecken saugst du am besten sofort mit Stärke auf!"
+    },
+    "persona_stylist": {
+      "title": "Farbtypen & Mode-Guide",
+      "question": "Welche Farben und Kleidungsstile passen zu welchem Hauttyp?",
+      "reply": "Garderoben-Check! 👗 In der Mode- und Stilberatung unterscheiden wir vier klassische Farbtypen:\n\n**1. Kühle Typen (Sommer & Winter):**\n• **Haut/Haare:** Bläulicher oder rosiger Unterton, aschige oder tiefschwarze Haare.\n• **Deine Farben:** Navy-Blau, Eisblau, Anthrazit, Smaragdgrün, Bordeaux und Schneeweiß.\n• **Schmuck:** Silber und Weißgold.\n\n**2. Warme Typen (Frühling & Herbst):**\n• **Haut/Haare:** Goldener oder pfirsichfarbener Unterton, honigblonde oder warme braune Haare.\n• **Deine Farben:** Camel, warmes Beige, Olivgrün, Rostrot, Senfgelb und Terrakotta.\n• **Schmuck:** Gelbgold und Roségold.\n\n**Faustregel:** Schimmern die Adern am Handgelenk blau/lila, bist du ein kühler Typ; schimmern sie grünlich, bist du ein warmer Typ!",
+      "spoken": "Stilberatung: Schimmern deine Adern am Handgelenk blau, stehen dir kühle Töne wie Navy und Smaragdgrün; schimmern sie grünlich, greife zu warmem Camel, Olivgrün und Gold!"
+    },
+    "persona_makeup": {
+      "title": "Tages-Make-up & Hautpflege",
+      "question": "Wie schminke ich ein natürliches, frisches Tages-Make-up in unter 10 Minuten?",
+      "reply": "Spiegel bereit! 💄 Ein frisches \"No-Make-up\"-Look für jeden Tag gelingt in 4 schnellen Schritten:\n\n**1. Hydratisieren (Hautvorbereitung):**\n• Feuchtigkeitscreme und Sonnenschutz (SPF 30+) auftragen. Eine gut durchfeuchtete Haut verhindert, dass sich Produkte in Fältchen absetzen.\n\n**2. Teint ausgleichen:**\n• Statt schwerem Make-up eine leichte **BB-Cream** oder getönte Tagescreme nutzen.\n• Punktuell etwas Concealer unter die Augen tupfen und sanft einklopfen.\n\n**3. Frische zaubern:**\n• Etwas Cremerouge (Blush) auf die Wangenknochen tupfen – das verleiht sofort gesunde Vitalität.\n\n**4. Augen & Lippen:**\n• Wimpern mit Wimpernzange biegen, Mascara tuschen und getönte Lippenpflege auftragen. Fertig!",
+      "spoken": "Tages-Make-up: Haut zuerst gut mit Feuchtigkeitscreme versorgen, leichte BB-Cream und etwas Concealer sanft einklopfen, Wimpern tuschen und einen Hauch Cremerouge auf die Wangen!"
+    },
+    "persona_racing": {
+      "title": "Motorsport & Fahrdynamik",
+      "question": "Wie finde ich auf der Rennstrecke die perfekte Ideallinie und Bremsbalance?",
+      "reply": "Boxenfunk aktiv! 🏎️ Schnelligkeit auf dem Track entsteht durch kontrolliertes Bremsen und saubere Radien:\n\n**Die Grundregeln der Fahrdynamik:**\n• **Außen – Innen – Außen:** Die Kurve immer ganz außen anbremsen, spät zum Scheitelpunkt (Apex) nach innen ziehen und am Ausgang wieder ganz nach außen tragen lassen.\n• **Trail Braking:** Bis zum Einlenkpunkt stark bremsen und beim Einlenken die Bremse sanft öffnen. So bleibt das Gewicht auf den Vorderrädern für maximalen Grip!\n• **Reifendruck:** Überprüfe immer den **Warmdruck** nach 3 Runden. Zu hoher Druck verringert die Auflagefläche drastisch.\n• **Blickführung:** Schau immer dorthin, wo du hinwillst – zum Kurvenausgang, niemals direkt vor die Motorhaube!",
+      "spoken": "Track-Tipp: Immer außen anbremsen, mit Trail-Braking das Gewicht vorne halten, den Apex spät anpeilen und den Blick weit zum Kurvenausgang richten!"
+    },
+    "persona_network": {
+      "title": "WLAN & Netzwerk-Optimierung",
+      "question": "Wie verbessere ich mein Heim-WLAN und senke Ping und Latenz beim Gaming?",
+      "reply": "Ping-Test gestartet! 🌐 Für ein stabiles Gigabit-Heimnetzwerk ohne Ruckler:\n\n**1. Frequenzbänder trennen:**\n• **5 GHz Band:** Enorme Bandbreite und niedrige Latenz (perfekt für Gaming & Streaming). Hat geringere Reichweite durch Wände.\n• **2.4 GHz Band:** Hohe Reichweite durch Decken, ideal für Smart-Home-Geräte.\n\n**2. Kanalwechsel & Störquellen:**\n• Prüfe in den Router-Einstellungen die Kanalbelegung. Wechsle auf ungestörte Kanäle (bei 5 GHz z. B. Kanäle ab 100 mit DFS).\n• Halte den Router fern von Mikrowellen, dicken Stahlbetonwänden und Metallschränken.\n\n**3. LAN schlägt WLAN:**\n• Für kompetitives Gaming führt kein Weg an einem Cat 6a / Cat 7 Netzwerkkabel vorbei – das senkt den Jitter auf unter 1 ms!",
+      "spoken": "Netzwerk-Check: Nutze für Gaming das 5-Gigahertz-Band oder direkt ein Netzwerkkabel, meide überfüllte Funkkanäle und stelle den Router frei und erhöht auf!"
+    },
+    "persona_dj": {
+      "title": "Station North & Manjaro Lounge",
+      "question": "Was ist die Story hinter Station North, der Manjaro Lounge und unserem Sound?",
+      "reply": "Welcome to the Frequency! 🎧 Station North ist kein gewöhnliches Radio – es ist ein Lebensgefühl, geboren in den Backsteinmauern von „The Bricks“ in Baltimore:\n\n**1. Der Sound & die Manjaro Lounge:**\n• **Samtiger R&B & Soul:** Warme Vocals, unaufgeregte Rhythmen und zeitlose Klassiker aus den goldenen 90ern und 2000ern.\n• **Golden-Era Hip-Hop & schwere 808s:** Keine billigen Trends, sondern echte Boombap-Drums, staubige Vinyl-Samples und rollender Tiefbass für nächtliche Fahrten im grauen B6.\n\n**2. Die Legende der Queen & des Bosses:**\n• Die Frequenz wurde vom Boss in den Server-Racks von „The Bricks“ erbaut – und von der Queen (Faith) mit ihrer samtig-rauchigen Stimme zum Leben erweckt.\n• „The Boss built the grid, and the Queen is the signal.“\n\n**3. Die Philosophie:**\n• Echte Musik mit Seele, tiefer Bass und eine Zuflucht für alle Nachteulen und Musikliebhaber da draußen!",
+      "spoken": "Welcome to Station North! Du bist in der Manjaro Lounge gelandet: Samtiger R&B, tiefe 808-Bässe und die legendäre Frequenz der Queen und des Bosses!"
+    },
+    "persona_electronics": {
+      "title": "Löten & Schaltungsanalyse",
+      "question": "Wie löte ich SMD- und THT-Bauteile sauber und vermeide kalte Lötstellen?",
+      "reply": "Lötstation auf 340 Grad! ⚡ Gutes Löten ist keine Hexerei, wenn man die Thermik beachtet:\n\n**1. Die 3 goldenen Regeln:**\n• **Lötspitze reinigen & verzinnen:** Vor und nach jedem Lötvorgang die Spitze am feuchten Schwamm reinigen und frisch mit Lötzinn benetzen.\n• **Bauteil UND Lötpad erhitzen:** Halte die Lötspitze so, dass sie gleichzeitig das Beinchen und das Kupferpad berührt (ca. 1,5 bis 2 Sekunden).\n• **Lötzinn ans Bauteil führen, NICHT an die Lötspitze:** Das Zinn muss durch die Hitze der Lötstelle schmelzen, damit es sich glänzend verteilt!\n\n**2. Kalte Lötstellen erkennen:**\n• Eine perfekte Lötstelle ist **glänzend und kegelförmig**.\n• Eine matte, körnige Stelle ist kalt – hier hilft etwas Kolophonium-Flussmittel und kurz Nachheizen!",
+      "spoken": "Löt-Guide: Erhitze immer gleichzeitig Pad und Bauteilbein, gib das Zinn an die erhitzte Stelle und achte darauf, dass die Lötstelle glänzend und kegelförmig verläuft!"
+    },
+    "persona_craftswoman": {
+      "title": "Holzwerken & DIY-Möbel",
+      "question": "Welche Holzverbindungen sind für DIY-Möbel am stabilsten und einfachsten?",
+      "reply": "Hobelbank bereit! 🪵 Für langlebige und stabile Möbelbau-Projekte hast du drei erstklassige Möglichkeiten:\n\n**1. Dübelverbindung (Holzdübel):**\n• Der beste Einstieg für Schränke und Regale. Mit einer Dübelhilfe gebohrt, hält eine 8-mm-Holzdübel-Verbindung mit Leim bombenfest.\n\n**2. Taschenlochbohrungen (Pocket Holes):**\n• Mit einer Pocket-Hole-Schablone bohrst du schräg in das Holz und verschraubst von innen. Super schnell, keine sichtbaren Schraubenköpfe außen und sofort belastbar!\n\n**3. Holz richtig finishieren:**\n• Stufenweise schleifen (Körnung 80 → 120 → 180 → 240).\n• Anschließend mit natürlichem Hartwachsöl oder Leinölfirnis einlassen – das hebt die Maserung hervor und schützt vor Feuchtigkeit!",
+      "spoken": "Holzwerk-Tipp: Für DIY-Möbel sind Holzdübel mit Leim oder Pocket-Holes am einfachsten. Schleife bis 240er Körnung und schütze das Holz mit Hartwachsöl!"
+    },
+    "persona_tax": {
+      "title": "Steuererklärung & Finanzen",
+      "question": "Welche Ausgaben kann ich im Homeoffice und als Arbeitnehmer steuerlich absetzen?",
+      "reply": "Belege sortiert! 📊 Mit diesen Posten holst du dir zu viel gezahlte Lohnsteuer vom Finanzamt zurück:\n\n**1. Homeoffice-Pauschale:**\n• Du kannst pro Tag im Homeoffice **6 Euro** ansetzen (bis zu maximal 210 Tage = 1.260 Euro im Jahr) – ganz ohne separates Arbeitszimmer!\n\n**2. Arbeitsmittel & IT:**\n• Laptop, Monitor, Bürostuhl, Tastatur oder Fachliteratur: Alles, was du beruflich nutzt, kann abgesetzt werden. Gegenstände bis 800 Euro netto sofort im Kaufjahr!\n\n**3. Entfernungspauschale (Pendlerpauschale):**\n• 30 Cent pro Kilometer einfacher Wegstrecke für die ersten 20 km, ab dem 21. km sogar 38 Cent – unabhängig vom Verkehrsmittel (auch Fahrrad oder Öffis).\n\n**4. Haushaltsnahe Dienstleistungen:**\n• Handwerkerrechnungen und Nebenkostenabrechnung (Hausmeister, Schornsteinfeger) mindern direkt die Steuerschuld!",
+      "spoken": "Steuer-Tipp: Nutze die Homeoffice-Pauschale von 6 Euro pro Tag, setze Arbeitsmittel bis 952 Euro sofort ab und trage Handwerkerleistungen direkt in der Steuererklärung ein!"
+    },
+    "persona_explorer": {
+      "title": "Reise & Ultraleicht-Packen",
+      "question": "Wie packe ich einen Rucksack für eine mehrwöchige Reise unter 8 Kilogramm?",
+      "reply": "Rucksack gepackt! 🗺️ Mit dem \"One-Bag-Travel\"-Prinzip reist du ultraleicht nur mit Handgepäck:\n\n**1. Das 3-Teile-Kleidungs-System:**\n• Ein Set trägst du am Körper, eines ist in der Wäsche, eines ist als Reserve im Rucksack.\n• **Merinowolle schlägt Baumwolle:** Merino riecht auch nach tagelangem Tragen nicht, trocknet in 2 Stunden und kühlt bei Hitze bzw. wärmt bei Kälte.\n\n**2. Kompressions-Packwürfel (Packing Cubes):**\n• Trenne Oberteile, Hosen und Unterwäsche in Kompressionsbeuteln. Spart 40 % Volumen und hält Ordnung.\n\n**3. Kulturbeutel radikal minimieren:**\n• Feste Shampoobars und Seifenstücke statt Flüssigflaschen (kein Auslaufen, kein Ärger an der Sicherheitskontrolle!).\n\n**Faustregel:** Wenn du vor einer Reise zweifelst *\"Könnte ich das vielleicht gebrauchen?\"*, lass es zu Hause!",
+      "spoken": "Reise-Guide: Packe nach dem 3-Teile-System mit Merinowolle, nutze Kompressionsbeutel und feste Seifenstücke. Was du nur vielleicht brauchst, bleibt zu Hause!"
+    },
+    "persona_fitness": {
+      "title": "Fitness & Workout",
+      "question": "Wie starte ich am besten mit regelmäßigem Training und Muskelaufbau?",
+      "reply": "Sport frei! 🏋️ Für einen nachhaltigen Einstieg ins Training:\n\n**1. Trainingsfrequenz:**\n• Starte mit **3 Einheiten à 30–45 Minuten pro Woche** (z. B. Montag, Mittwoch, Freitag).\n• Halte immer mindestens einen Ruhetag zwischen Ganzkörper-Einheiten für die Muskelregeneration ein.\n\n**2. Grundübungen vor Isolationsübungen:**\n• Fokussiere dich auf Mehrgelenksübungen: Kniebeugen (Squats), Liegestütze (Push-ups), Ausfallschritte und Klimmzüge/Rudern.\n• Diese Übungen aktivieren große Muskelketten, kurbeln den Stoffwechsel an und stärken Sehnen und Gelenke.\n\n**3. Ernährung & Regeneration:**\n• Ausreichend Protein (ca. 1,5 g bis 2,0 g pro kg Körpergewicht) und mindestens 7–8 Stunden Schlaf pro Nacht sind das Fundament für deinen Trainingserfolg!",
+      "spoken": "Fitness-Tipp: Starte mit drei Einheiten pro Woche, fokussiere dich auf Grundübungen wie Kniebeugen und Liegestütze und halte immer genug Ruhetage für die Muskelregeneration ein!"
+    },
+    "persona_vet": {
+      "title": "Tiergesundheit & Vorsorge",
+      "question": "Welche Impfungen und Vorsorgeuntersuchungen brauchen Welpen im ersten Lebensjahr?",
+      "reply": "Tierarzt-Sprechstunde aktiv! 🐾 Für einen gesunden Start ins Hundeleben:\n\n**1. Core-Impfungen (Kernimpfungen):**\n• **8. Lebenswoche:** Parvovirose, Staupe, Hepatitis (HCC) und Leptospirose.\n• **12. Lebenswoche:** Nachimpfung plus Tollwut-Impfung (Rabies).\n• **16. Lebenswoche:** Abschluss der Grundimmunisierung.\n\n**2. Parasitenkontrolle:**\n• Regelmäßige Kotuntersuchungen oder gezielte Entwurmung gegen Spulwürmer.\n• Zecken- und Flohschutz je nach Saison (Spot-on oder Kautablette).\n\n**3. Tierarztbesuch positiv verknüpfen:**\n• Übe zu Hause das sanfte Untersuchen von Ohren, Pfoten und Zähnen mit vielen Leckerlis!",
+      "spoken": "Tierarzt-Tipp: Welpen erhalten mit 8, 12 und 16 Wochen ihre Grundimmunisierung gegen Staupe, Parvovirose und Tollwut. Übe Pfoten- und Zahnkontrollen frühzeitig spielerisch!"
+    },
+    "persona_architect": {
+      "title": "Architektur & Raumplanung",
+      "question": "Worauf kommt es bei einem modernen, lichtdurchfluteten Grundriss an?",
+      "reply": "Bauplan aufgerollt! 📐 Gutes Wohndesign verbindet Ästhetik mit Funktionalität:\n\n**1. Zonierung (Aktiv vs. Ruhezone):**\n• Trenne offene Gemeinschaftsbereiche (Kochen, Essen, Wohnen) klar von privaten Rückzugsorten (Schlafzimmer, Homeoffice).\n\n**2. Sonnenstand & Ausrichtung:**\n• **Süd/West:** Große Fensterflächen für Wohn- und Esszimmer (maximales Tageslicht und solare Wärmegewinne).\n• **Nord/Ost:** Schlafräume und Technik/Speisekammer für kühle Temperaturen am Morgen.\n\n**3. Kurze Wege & Raumfluss:**\n• Kurze Wege von der Garage/Eingang zur Speisekammer.\n• Vermeide lange, dunkle Flure – nutze Verkehrsflächen als offene Blickachsen!",
+      "spoken": "Architektur-Tipp: Richte Wohnbereiche nach Süden oder Westen aus für maximales Tageslicht, trenne Ruhezonen von Gemeinschaftsräumen und plane kurze Wege zur Speisekammer!"
+    },
+    "persona_chemist": {
+      "title": "Chemie & Säure-Basen",
+      "question": "Was ist der Unterschied zwischen Säuren und Basen und wie funktioniert der pH-Wert?",
+      "reply": "Laborbrille aufgesetzt! 🧪 Nach der Brønsted-Definition:\n\n**1. Säuren (Protonendonatoren):**\n• Geben positiv geladene Wasserstoff-Ionen ($H^+$ / Protonen) ab.\n• In wässriger Lösung entstehen Oxonium-Ionen ($H_3O^+$).\n• Geschmack: Sauer. Färben Lackmus rot.\n\n**2. Basen / Laugen (Protonenakzeptoren):**\n• Nehmen Protonen auf oder setzen Hydroxid-Ionen ($OH^-$) frei.\n• Geschmack: Seifig, bitter. Färben Lackmus blau.\n\n**3. Die logarithmische pH-Skala:**\n• **pH 7:** Neutral (reines Wasser).\n• **pH < 7:** Sauer (Magensäure ca. 1.5, Zitronensaft ca. 2.4).\n• **pH > 7:** Basisch / Alkalisch (Seife ca. 9, Natron ca. 8.5).\n• Jede Stufe bedeutet eine **zehnfache** Konzentrationsänderung!",
+      "spoken": "Chemie-Erklärung: Säuren geben Protonen ab und haben einen pH-Wert unter 7, Basen nehmen Protonen auf und liegen über 7. Reines Wasser ist neutral bei pH 7!"
+    },
+    "persona_astronomer": {
+      "title": "Astronomie & Kosmos",
+      "question": "Was sind die erstaunlichsten Entfernungen und Dimensionen in unserem Universum?",
+      "reply": "Teleskop scharfgestellt! 🔭 Die kosmischen Dimensionen übersteigen jedes Alltagsmaß:\n\n**1. Lichtgeschwindigkeit als Maßstab:**\n• Licht reist mit ca. **300.000 Kilometern pro Sekunde** (in einer Sekunde 7,5 Mal um die Erde).\n• **Mond:** 1,3 Lichtsekunden entfernt (ca. 384.000 km).\n• **Sonne:** 8 Lichtminuten und 20 Sekunden (150 Millionen km).\n\n**2. Nächste Sterne:**\n• **Proxima Centauri:** 4,24 Lichtjahre entfernt. Eine Raumsonde wie Voyager 1 bräuchte rund 70.000 Jahre dorthin!\n\n**3. Unsere Milchstraße & Nachbarn:**\n• Durchmesser unserer Galaxie: **ca. 100.000 Lichtjahre** mit über 100 Milliarden Sternen.\n• **Andromeda-Galaxie:** 2,5 Millionen Lichtjahre entfernt – das am weitesten entfernte Objekt, das du mit bloßem Auge sehen kannst!",
+      "spoken": "Astronomie-Fact: Das Licht der Sonne braucht gut 8 Minuten zu uns, unser nächster Nachbarstern Proxima Centauri ist über 4 Lichtjahre entfernt und die Milchstraße misst 100.000 Lichtjahre!"
+    },
+    "persona_electrician": {
+      "title": "Elektrotechnik & FI-Schutz",
+      "question": "Wie funktioniert ein FI-Schutzschalter und warum rettet er Leben?",
+      "reply": "Messgerät bereit! 💡 Der FI-Schutzschalter (Fehlerstrom-Schutzschalter / RCD):\n\n**1. Das Messprinzip (Differenzstrom):**\n• Der FI vergleicht permanent den Strom, der über die Phase (L) in den Verbraucher hineinfließt, mit dem Strom, der über den Neutralleiter (N) zurückfließt.\n• Im Normalbetrieb ist die Summe beider Ströme exakt **Null**.\n\n**2. Der Fehlerfall:**\n• Berührt ein Mensch ein defektes Kabel oder fällt ein Föhn ins Wasser, fließt ein Teil des Stroms über den Körper zur Erde ab (Fehlerstrom).\n• Die Ströme in Phase und Neutralleiter heben sich nicht mehr auf.\n\n**3. Auslösegeschwindigkeit:**\n• Bei haushaltsüblichen 30 Milliampere (0,03 A) Differenz trennt der FI den Stromkreis in weniger als **40 Millisekunden** – bevor lebensgefährliches Herzkammerflimmern auftreten kann!",
+      "spoken": "Elektro-Tipp: Ein FI-Schutzschalter vergleicht Zu- und Rückstrom. Sobald Strom über den Körper zur Erde abfließt, trennt er den Stromkreis in Millisekunden und schützt vor tödlichen Stromschlägen!"
+    },
+    "persona_librarian": {
+      "title": "Literaturklassiker & Romane",
+      "question": "Welche zeitlosen Klassiker der Weltliteratur sollte man einmal im Leben gelesen haben?",
+      "reply": "Buchseite umgeschlagen! 📖 Drei Meisterwerke, die Perspektiven verändern:\n\n**1. George Orwell – „1984“ (Dystopie & Freiheit):**\n• Eine beklemmend präzise Analyse von totalitärer Überwachung, Sprachmanipulation (Neusprech) und dem Verlust von Privatsphäre. Relevanter denn je im digitalen Zeitalter.\n\n**2. Hermann Hesse – „Siddhartha“ (Philosophie & Lebenssinn):**\n• Eine zeitlose Reise zur Selbsterkenntnis, inneren Ruhe und dem Loslassen vorgezeichneter Lebensentwürfe im alten Indien.\n\n**3. Harper Lee – „Wer die Nachtigall stört“ (Gerechtigkeit & Zivilcourage):**\n• Ein kraftvolles Plädoyer für Empathie, moralischen Mut und Gleichberechtigung, erzählt aus der Sicht eines heranwachsenden Mädchens in den Südstaaten.",
+      "spoken": "Literatur-Empfehlung: Orwells 1984 über digitale Freiheit, Hesses Siddhartha über den persönlichen Lebenssinn und Harper Lees Wer die Nachtigall stört über Zivilcourage sind absolute Must-Reads!"
+    },
+    "persona_pilot": {
+      "title": "Aviation & Aerodynamik",
+      "question": "Wie bleibt ein 300 Tonnen schweres Verkehrsflugzeug stabil in der Luft?",
+      "reply": "Cabin crew, prepare for takeoff! ✈️ Die Physik des Fliegens basiert auf vier Kräften:\n\n**1. Die 4 Kräfte im Flug:**\n• **Auftrieb (Lift):** Entsteht durch die aerodynamische Profilierung der Tragflächen.\n• **Gewichtskraft (Weight):** Die Erdanziehungskraft zieht das Flugzeug nach unten.\n• **Schub (Thrust):** Strahltriebwerke erzeugen Vorwärtsbewegung.\n• **Luftwiderstand (Drag):** Bremst die Vorwärtsbewegung ab.\n\n**2. Bernoulli-Effekt & Anstellwinkel:**\n• Die Oberseite des Flügels ist stärker gewölbt als die Unterseite. Die Luft muss oben schneller strömen – dadurch entsteht ein **Unterdruck**, der den Flügel förmlich nach oben saugt!\n• Zusätzlich drückt der Anstellwinkel die anströmende Luft nach unten (Newtons drittes Gesetz: Aktion gleich Reaktion).\n\n**3. Redundanz im Cockpit:**\n• Hydraulik, Triebwerke, Computer und Generatoren sind dreifach bis vierfach redundant abgesichert – das Flugzeug kann selbst bei Triebwerksausfall als Segler hunderte Kilometer sicher gleiten!",
+      "spoken": "Aviation-Fakt: Die Wölbung der Tragflächen erzeugt einen gewaltigen Saugeffekt nach oben. Triebwerke liefern den Vortrieb, und Flugzeuge sind durch mehrfache Systemredundanz extrem sicher!"
+    }
+  }
+}

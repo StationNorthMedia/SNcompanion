@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Lyra Companion AI (v4.0)</title>
   <link rel="manifest" href="/manifest.json">
-  <link rel="icon" type="image/png" href="/assets/icon-192.png">
+  <link rel="icon" type="image/png" href="/ui/icon-192.png">
   <meta name="theme-color" content="#2E3440">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="/styles.css?v=4.5.3">
-  <link rel="preload" as="image" href="/assets/scene_desk.webp">
-  <link rel="preload" as="image" href="/assets/scene_cooking.webp">
-  <link rel="preload" as="image" href="/assets/scene_office.webp">
+  <link rel="stylesheet" href="/css/styles.css?v=5.0">
+  <link rel="preload" as="image" href="/ui/scene_desk.webp">
+  <link rel="preload" as="image" href="/ui/scene_cooking.webp">
+  <link rel="preload" as="image" href="/ui/scene_office.webp">
 </head>
 <body>
   <div class="app-workspace" id="appWorkspace">
@@ -23,7 +23,7 @@
     <header class="app-header">
       <div class="header-left">
         <div class="companion-brand" id="brandPackageToggle" title="Companion-Paket: Station North">
-          <img src="/sn_logo.png" alt="Station North Logo" class="brand-logo-img">
+          <img src="/ui/sn_logo.png" alt="Station North Logo" class="brand-logo-img">
           <div class="brand-text-group">
             <div class="brand-headline">
               <span class="brand-title" id="activeCompanionName">Lyra North</span>
@@ -113,7 +113,7 @@
       <aside class="companion-pane" id="companionPane">
         <div class="companion-stage" id="companionStage">
           <canvas id="companionCanvas" width="1376" height="768"></canvas>
-          <video id="companionVideo" src="/assets/lyra_live_video.mp4" playsinline preload="auto"></video>
+          <video id="companionVideo" src="/ui/lyra_live_video.mp4" playsinline preload="auto"></video>
 
           <!-- SIGNAL & WAVE HUD OVERLAY (Zwischen Absenden/Sprechen und Sprachstart) -->
           <div class="signal-wave-overlay" id="signalWaveOverlay" aria-live="polite">
@@ -360,6 +360,6 @@
     </div>
   </div>
 
-  <script src="/companion.js?v=4.5.3"></script>
+  <script src="/js/companion.js?v=5.0"></script>
 </body>
 </html>

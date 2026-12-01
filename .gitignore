@@ -2,7 +2,8 @@
 config.json
 .env
 
-# Logs
+# Runtime storage & caches
+storage/
 logs/
 *.log
 *.jsonl

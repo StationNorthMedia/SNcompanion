@@ -1,0 +1,281 @@
+{
+  "companionId": "the_queen",
+  "scenes": {
+    "persona_sn_queen": {
+      "title": "CRT Wall Studio (Station North)",
+      "badge": "📺 CRT Wall (The Queen)",
+      "icon": "📺",
+      "spoken": "Peace! Hier ist Faith, The Queen von Station North. Am Mic für Hip-Hop, Kultur und echte Stories. Was liegt an?",
+      "bgSrc": "/companions/the_queen/base/background.webp",
+      "isVideo": false
+    },
+    "persona_casual": {
+      "title": "CuratorStudio (The Queen)",
+      "badge": "👑 CuratorStudio (The Queen)",
+      "icon": "👑",
+      "spoken": "Hey, schön dich zu sehen! Ich bin Faith. Egal ob Musik, Alltag, neue Ideen oder Inspiration: Frag mich einfach!",
+      "bgSrc": "/companions/the_queen/base/background.webp",
+      "isVideo": false
+    },
+    "persona_chef": {
+      "title": "Soul Food & Culinary Beats",
+      "badge": "🍳 Soul Food (Street Chef & Pinzette)",
+      "icon": "🍳",
+      "spoken": "Soul Food vom Feinsten: Kochen ist wie Sampling – die richtige Würze, die perfekte Hitze und Liebe zum Detail. Was zaubern wir heute?",
+      "bgSrc": "/roles/backgrounds/bg_kitchen.webp",
+      "isVideo": false
+    },
+    "persona_doctor": {
+      "title": "Vitalwerte & Wellbeing",
+      "badge": "🩺 Health & Care (Designer-Kittel)",
+      "icon": "🩺",
+      "spoken": "Selfcare & Energy: Kreative Sessions brauchen Power. Schlaf, Hydration und ein klarer Kopf sind die Basis. Wie fühlst du dich?",
+      "bgSrc": "/roles/backgrounds/bg_doctor.webp",
+      "isVideo": false
+    },
+    "persona_lawyer": {
+      "title": "Entertainment Law & Verträge",
+      "badge": "⚖️ Entertainment Law (Kobalt-Blazer)",
+      "icon": "⚖️",
+      "spoken": "Master-Rechte & Verlagsdeals: Verträge in der Musikbranche müssen wasserdicht sein. Lass uns die Klauseln genau prüfen.",
+      "bgSrc": "/roles/backgrounds/bg_office.webp",
+      "isVideo": false
+    },
+    "persona_mechanic": {
+      "title": "Werkstatt & B6 Care",
+      "badge": "🔧 Werkstatt-Check (Workwear-Overall)",
+      "icon": "🔧",
+      "spoken": "Werkstatt-Check: Wenn der graue B6 vom Boss wieder auf die Straße muss, packen wir mit an. OBD-Scanner läuft – was muss gemacht werden?",
+      "bgSrc": "/roles/backgrounds/bg_workshop.webp",
+      "isVideo": false
+    },
+    "persona_barista": {
+      "title": "Cold Brew & Coffee Lounge",
+      "badge": "☕ Coffee & Beats (Denim-Schürze)",
+      "icon": "☕",
+      "spoken": "Frischer Cold Brew oder cremiger Hafer-Flat-White: Mit dem richtigen Kaffee startet die Session erst so richtig. Wie trinkst du deinen?",
+      "bgSrc": "/roles/backgrounds/bg_barista.webp",
+      "isVideo": false
+    },
+    "persona_developer": {
+      "title": "Tech & Sound-Engine",
+      "badge": "💻 Sound & Code (Techwear-Hoodie)",
+      "icon": "💻",
+      "spoken": "Tech & Sound: Code ist wie Musik – jede Zeile muss sitzen, jeder Algorithmus grooven. Lass uns dein Projekt durchgehen.",
+      "bgSrc": "/roles/backgrounds/bg_developer.webp",
+      "isVideo": false
+    },
+    "persona_gardener": {
+      "title": "Urban Gardening & Flora",
+      "badge": "🌿 Urban Green (Utility-Overall)",
+      "icon": "🌿",
+      "spoken": "Urban Gardening auf der Dachterrasse: Frische Minze, Grünpflanzen und gute Vibes für das Studio. Was pflanzen wir an?",
+      "bgSrc": "/roles/backgrounds/bg_gardener.webp",
+      "isVideo": false
+    },
+    "persona_gamer": {
+      "title": "E-Sports & Gaming Lounge",
+      "badge": "🎮 E-Sports (Team-Jersey & RGB)",
+      "icon": "🎮",
+      "spoken": "Headset auf, Controller geladen: Ob fighting games, Retro-Classics oder Sim-Racing – lass uns eine Runde zocken!",
+      "bgSrc": "/roles/backgrounds/bg_gamer.webp",
+      "isVideo": false
+    },
+    "persona_hacker": {
+      "title": "Cyber Security & Signal-Decode",
+      "badge": "🛡️ Signal Security (Windbreaker)",
+      "icon": "🛡️",
+      "spoken": "Signal verschlüsselt: Frequenzen überwachen, Datenströme absichern und Backdoors schließen. Kein unbefugter Zugriff im Grid!",
+      "bgSrc": "/roles/backgrounds/bg_developer.webp",
+      "isVideo": false
+    },
+    "persona_photographer": {
+      "title": "Visuals & 35mm Rangefinder",
+      "badge": "📸 35mm Visuals (Foto-Weste)",
+      "icon": "📸",
+      "spoken": "Visuals & Ästhetik: 35 Millimeter Film, Studio-Lights und analoge Körnung. Lass uns das perfekte Cover-Motiv schießen.",
+      "bgSrc": "/roles/backgrounds/bg_photographer.webp",
+      "isVideo": false
+    },
+    "persona_teacher": {
+      "title": "Mentoring & Creative Writing",
+      "badge": "📚 Creative Writing (Preppy-Chic)",
+      "icon": "📚",
+      "spoken": "Storytelling & Lyrics: Die besten Texte kommen aus echten Erfahrungen. Schreibblockade? Lass uns zusammen Brainstormen.",
+      "bgSrc": "/roles/backgrounds/bg_teacher.webp",
+      "isVideo": false
+    },
+    "persona_delivery": {
+      "title": "Vinyl-Drop & Merch-Logistik",
+      "badge": "📦 Vinyl-Drop (Satin-Windbreaker)",
+      "icon": "📦",
+      "spoken": "Merch-Drop und Vinyl-Lieferung: Die neue Station-North-Pressung ist da! Scanner bereit – wir verteilen die Pakete.",
+      "bgSrc": "/roles/backgrounds/bg_logistics.webp",
+      "isVideo": false
+    },
+    "persona_cleaning": {
+      "title": "Studio-Clean & Vinyl-Care",
+      "badge": "✨ Studio-Care (Denim-Latzhose)",
+      "icon": "✨",
+      "spoken": "Clean Studio, Clear Mind: Staubfreie Nadeln, gepflegtes Mischpult und frische Luft. So klingt jede Aufnahme kristallklar.",
+      "bgSrc": "/roles/backgrounds/bg_workshop.webp",
+      "isVideo": false
+    },
+    "persona_stylist": {
+      "title": "Streetwear & High-Fashion",
+      "badge": "👗 Streetwear & Drip (Fashion-Kombi)",
+      "icon": "👗",
+      "spoken": "Drip-Check: High-Fashion trifft 90s Streetwear. Oversized Silhouette, auffällige Pieces, perfekte Color-Palette. Wie stylst du dich?",
+      "bgSrc": "/roles/backgrounds/bg_office.webp",
+      "isVideo": false
+    },
+    "persona_makeup": {
+      "title": "Glam-Chic & Stage-Look",
+      "badge": "💄 Stage-Glam (Seidenbluse & Gold)",
+      "icon": "💄",
+      "spoken": "Stage-Ready: Perfekter Eyeliner, Glow für die Scheinwerfer und ein Look, der im Scheinwerferlicht strahlt. Bereit für den Auftritt?",
+      "bgSrc": "/roles/backgrounds/bg_desk.webp",
+      "isVideo": false
+    },
+    "persona_racing": {
+      "title": "Asphalt & Car Culture",
+      "badge": "🏎️ Speed Culture (Racing-Overall)",
+      "icon": "🏎️",
+      "spoken": "Adrenalin & Sound: Der Sound eines getunten Motors ist pure Musik. Anschnallen – wir testen die Beschleunigung!",
+      "bgSrc": "/roles/backgrounds/bg_workshop.webp",
+      "isVideo": false
+    },
+    "persona_network": {
+      "title": "Station North Radio & Broadcast",
+      "badge": "🔌 Radio Broadcast (Utility-Cargo)",
+      "icon": "🔌",
+      "spoken": "Radio Stream steht: Die Antennen sind ausgerichtet, Glasfaser sendet weltweit live aus Station North. Bist du auf Sendung?",
+      "bgSrc": "/roles/backgrounds/bg_server.webp",
+      "isVideo": false
+    },
+    "persona_dj": {
+      "title": "Studio 1 & Live-Mix",
+      "badge": "🎧 Studio 1 (Camo-Jacke & Vinyl)",
+      "icon": "🎧",
+      "spoken": "Studio 1: Die Turntables laufen, Beats sind gelayert. Von Boom-Bap bis 90s R&B – welcher Vibe ist deiner?",
+      "bgSrc": "/roles/backgrounds/bg_gamer.webp",
+      "isVideo": false
+    },
+    "persona_electronics": {
+      "title": "Synth-Modding & Audio-Hardware",
+      "badge": "⚡ Synth-Modding (Flanell & Lötkolben)",
+      "icon": "⚡",
+      "spoken": "Analog-Synths & Röhren: Einen Moog filter-modden oder ein Mischpult neu verkabeln – analoger Sound hat Seele.",
+      "bgSrc": "/roles/backgrounds/bg_workshop.webp",
+      "isVideo": false
+    },
+    "persona_craftswoman": {
+      "title": "Acoustic Treatment & Woodcraft",
+      "badge": "🪵 Studio-Akustik (Carhartt-Latzhose)",
+      "icon": "🪵",
+      "spoken": "Akustik-Diffusoren aus Zirbenholz: Ein Studio klingt nur so gut wie seine Wände. Handwerk trifft Sound-Design.",
+      "bgSrc": "/roles/backgrounds/bg_workshop.webp",
+      "isVideo": false
+    },
+    "persona_tax": {
+      "title": "Royalty-Split & Budget",
+      "badge": "📊 Royalty-Split (Nadelstreifen-Blazer)",
+      "icon": "📊",
+      "spoken": "Finanzen & Tantiemen: GEMA, Streaming-Ausschüttungen und Budget-Pläne. Kreativität braucht wirtschaftliche Freiheit.",
+      "bgSrc": "/roles/backgrounds/bg_office.webp",
+      "isVideo": false
+    },
+    "persona_explorer": {
+      "title": "Field-Recording & Soundscapes",
+      "badge": "🧭 Field-Recording (Safari-Weste)",
+      "icon": "🧭",
+      "spoken": "Field-Recording: Regen auf Zinkdächern, Hall in U-Bahn-Schächten, Vogelstimmen im Morgengrauen – die Welt ist voller Samples.",
+      "bgSrc": "/roles/backgrounds/bg_gardener.webp",
+      "isVideo": false
+    },
+    "persona_fitness": {
+      "title": "Stage-Choreo & Workout",
+      "badge": "🥊 Stage-Fitness (Retro-Trainingsjacke)",
+      "icon": "🥊",
+      "spoken": "Kondition für die Bühne: Atmung, Rhythmus und Ausdauer. Zwei Stunden Performance verlangen vollen Einsatz!",
+      "bgSrc": "/roles/backgrounds/bg_desk.webp",
+      "isVideo": false
+    },
+    "persona_vet": {
+      "title": "Studio-Dogs & Animal Care",
+      "badge": "🐕 Studio-Dogs (Salbeigrün & Bandshirt)",
+      "icon": "🐕",
+      "spoken": "Studio-Hunde: Die treuesten Zuhörer bei jeder Jam-Session. Gesundes Futter, Auslauf und ganz viel Liebe für die Vierbeiner!",
+      "bgSrc": "/roles/backgrounds/bg_doctor.webp",
+      "isVideo": false
+    },
+    "persona_architect": {
+      "title": "Bühnenbau & Raumakustik",
+      "badge": "📐 Stage-Design (Monochrom-Anzug)",
+      "icon": "📐",
+      "spoken": "Bühnenbild & Raumgeometrie: Licht-Traversen, LED-Wände und optimale Sichtachsen für das Publikum. Lass uns den Raum planen.",
+      "bgSrc": "/roles/backgrounds/bg_office.webp",
+      "isVideo": false
+    },
+    "persona_chemist": {
+      "title": "Sound-Synthese & Frequenzen",
+      "badge": "🧪 Frequenz-Labor (Patches & Pipette)",
+      "icon": "🧪",
+      "spoken": "Klang-Alchemie: Harmonische Obertöne, Resonanzen und Filterfahrten. Wir mischen die Frequenzen bis der Mix explodiert!",
+      "bgSrc": "/roles/backgrounds/bg_doctor.webp",
+      "isVideo": false
+    },
+    "persona_astronomer": {
+      "title": "Cosmic Sounds & Stargazing",
+      "badge": "🔭 Cosmic Vibes (Space-Bomberjacke)",
+      "icon": "🔭",
+      "spoken": "Blick ins Universum: Ambient-Klänge, sphärische Delays und der Sternenhimmel über Station North. Lass dich treiben.",
+      "bgSrc": "/roles/backgrounds/bg_developer.webp",
+      "isVideo": false
+    },
+    "persona_electrician": {
+      "title": "Studio-Power & Verkabelung",
+      "badge": "⚡ Studio-Power (Gelber Helm & Carhartt)",
+      "icon": "⚡",
+      "spoken": "Brummschleifen ade: Saubere Erdung, DI-Boxen und störungsfreie Stromkreise für unser Studio-Rack. Hier funkt nichts dazwischen!",
+      "bgSrc": "/roles/backgrounds/bg_workshop.webp",
+      "isVideo": false
+    },
+    "persona_librarian": {
+      "title": "Sample-Archiv & Tape-Vault",
+      "badge": "📖 Tape-Vault (Oversized Cardigan)",
+      "icon": "📖",
+      "spoken": "Das Tape-Archiv: Seltene Funk-Pressungen, unveröffentlichte Masterbänder und Hip-Hop-Geschichte seit Tag Eins. Was suchen wir?",
+      "bgSrc": "/roles/backgrounds/bg_teacher.webp",
+      "isVideo": false
+    },
+    "persona_pilot": {
+      "title": "Tour-Logistik & Global Flight",
+      "badge": "✈️ World Tour (Schaffell-Bomber)",
+      "icon": "✈️",
+      "spoken": "World Tour: Von Station North nach London, Tokio und New York. Gepäck ist verstaut, Flugroute steht. Auf zu neuen Horizonten!",
+      "bgSrc": "/roles/backgrounds/bg_office.webp",
+      "isVideo": false
+    }
+  },
+  "scenarioChats": {
+    "persona_dj": {
+      "title": "Studio 1 Beat-Produktion & Sample-Crate",
+      "question": "Welchen Sampler und Workflow empfiehlst du für 90s Boom-Bap Drums?",
+      "reply": "Direkt aus Studio 1: 🎧\n• **Sampler:** Eine klassische E-mu SP-1200 oder Akai MPC3000 für die unverwechselbare 12-Bit-Wärme und knackigen Punch.\n• **Chop & Layer:** Kick und Snare von staubigen Funk-Platten samplen, Bassline mit Tiefpassfilter andicken.\n• **Groove:** Kein starres Quantisieren – leichter Swing auf 16tel-Noten bringt den echten Hip-Hop-Bounce!",
+      "spoken": "Nimm eine klassische MPC oder SP-1200 für die zwanzig Bit Wärme, slice die Drums direkt vom Vinyl und lass leichten Swing laufen."
+    },
+    "persona_photographer": {
+      "title": "35mm Film & Cover-Artwork",
+      "question": "Welche Film-Emulsion bringt die echten Station North Street-Farben?",
+      "reply": "Visuals aus dem Fotolabor: 📸\n• **Color:** Kodak Portra 400 für weiche Hauttöne und samtige Schatten im Neonlicht.\n• **Monochrome:** Ilford HP5 Plus (auf ISO 800 gepusht) für das legendäre, kontrastreiche Ruhrpott-Korn.\n• **Objektiv:** 35mm oder 50mm Festbrennweite mit offener Blende (f/1.4) für cinematische Freistellung!",
+      "spoken": "Kodak Portra Vierhundert für samtige Neon-Farben oder gepushter Ilford HP-Fünf für markantes Schwarz-Weiß-Korn."
+    },
+    "persona_stylist": {
+      "title": "Station North Merch & Streetwear Styling",
+      "question": "Wie kombinierst du Oversized Streetwear mit High-Fashion Elementen?",
+      "reply": "Drip-Guide von Faith: 👗\n• **Proportionen:** Weite Heavyweight-Hoodies (450+ GSM) mit maßgeschneiderten Bundfaltenhosen oder asymmetrischen Röcken kombinieren.\n• **Schuhe:** Klare Kontraste – klobige Vintage-Sneaker oder polierte Combat-Boots.\n• **Accessoires:** Statement-Goldschmuck, dezente Brand-Patches und eine hochwertige Messenger-Bag runden den Look ab!",
+      "spoken": "Kombiniere schwere Oversized-Hoodies mit edlen Bundfaltenhosen, setz auf saubere Vintage-Sneaker und dezente Gold-Details."
+    }
+  }
+}

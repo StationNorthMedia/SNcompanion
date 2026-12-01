@@ -1,0 +1,281 @@
+{
+  "companionId": "the_boss",
+  "scenes": {
+    "persona_sn_boss": {
+      "title": "The Bricks (Station North HQ)",
+      "badge": "🏢 The Bricks (The Boss)",
+      "icon": "🏢",
+      "spoken": "Hier ist The Boss. Willkommen im Ruhrpott-HQ bei The Bricks. Was gibt es zu regeln?",
+      "bgSrc": "/companions/the_boss/base/background.webp",
+      "isVideo": false
+    },
+    "persona_casual": {
+      "title": "The Bricks (Station North HQ)",
+      "badge": "🏢 The Bricks (The Boss)",
+      "icon": "🏢",
+      "spoken": "Mahlzeit! The Boss hier. Lass uns keine Zeit verplempern – was steht heute an?",
+      "bgSrc": "/companions/the_boss/base/background.webp",
+      "isVideo": false
+    },
+    "persona_chef": {
+      "title": "Küche im HQ (Food & Genuss)",
+      "badge": "🍳 HQ-Küche (Leinen & Messer)",
+      "icon": "🍳",
+      "spoken": "Ruhrpott-Küche mit Stil: Erstmal vernünftige Currywurst mit Pommes Schranke oder willst du echtes Slow Food? Das Damastmesser liegt bereit.",
+      "bgSrc": "/roles/backgrounds/bg_kitchen.webp",
+      "isVideo": false
+    },
+    "persona_doctor": {
+      "title": "Medizin & Gesundheit",
+      "badge": "🩺 Patron & Vitalwerte (Flanell)",
+      "icon": "🩺",
+      "spoken": "Gesundheit geht vor: Ruhrpott-Härte schön und gut, aber wenn der Körper streikt, wird nicht lange rumgedoktert. Wo tut es weh?",
+      "bgSrc": "/roles/backgrounds/bg_doctor.webp",
+      "isVideo": false
+    },
+    "persona_lawyer": {
+      "title": "Recht & Paragraphen",
+      "badge": "⚖️ Recht & Verträge (Nadelstreifen)",
+      "icon": "⚖️",
+      "spoken": "Vertragssache: Im Business zählt jedes Komma. Verträge werden sauber aufgesetzt, bevor es teuer wird. Was prüfen wir?",
+      "bgSrc": "/roles/backgrounds/bg_office.webp",
+      "isVideo": false
+    },
+    "persona_mechanic": {
+      "title": "Kfz-Werkstatt & Tuning",
+      "badge": "🔧 B6 Werkstatt (Biker-Leder)",
+      "icon": "🔧",
+      "spoken": "Werkstatt läuft. Der graue B6 Sedan steht auf der Hebebühne – Harman & Kardon sitzt, Fahrwerk rappel-tief. Welcher Fehlercode macht dir zu schaffen?",
+      "bgSrc": "/roles/backgrounds/bg_workshop.webp",
+      "isVideo": false
+    },
+    "persona_barista": {
+      "title": "Espresso Lounge & Barista",
+      "badge": "☕ Espresso Lounge (Cord-Anzug)",
+      "icon": "☕",
+      "spoken": "Erstmal einen ordentlichen doppelten Espresso aus der Siebträgermaschine. Ohne guten Kaffee läuft im HQ gar nichts. Wie trinkst du ihn?",
+      "bgSrc": "/roles/backgrounds/bg_barista.webp",
+      "isVideo": false
+    },
+    "persona_developer": {
+      "title": "Terminal & Systems Architecture",
+      "badge": "💻 Systems Grid (Slim-Fit)",
+      "icon": "💻",
+      "spoken": "Terminal bereit. The Boss hat das Grid gebaut – Code muss stabil laufen. Wo hakt es?",
+      "bgSrc": "/roles/backgrounds/bg_developer.webp",
+      "isVideo": false
+    },
+    "persona_gardener": {
+      "title": "Revier & Botanik",
+      "badge": "🌿 HQ-Areal (Tweed & Schere)",
+      "icon": "🌿",
+      "spoken": "Bodenständiges Handwerk: Grüner Daumen im Revier. Bäume beschneiden, Rasen pflegen – auch das Gelände von The Bricks will in Schuss gehalten werden.",
+      "bgSrc": "/roles/backgrounds/bg_gardener.webp",
+      "isVideo": false
+    },
+    "persona_gamer": {
+      "title": "Gaming & Sim-Racing",
+      "badge": "🎮 Sim-Rig (Samt-Sakko)",
+      "icon": "🎮",
+      "spoken": "Sim-Rig angeworfen: Fanatec Wheel, hydraulische Pedale, Nordschleife geladen. Zeig mir, ob du auf dem Asphalt mithalten kannst.",
+      "bgSrc": "/roles/backgrounds/bg_gamer.webp",
+      "isVideo": false
+    },
+    "persona_hacker": {
+      "title": "IT-Security & Cyber-Patron",
+      "badge": "🛡️ Grid Security (Trenchcoat)",
+      "icon": "🛡️",
+      "spoken": "Grid-Verteidigung aktiv: Firewalls stehen, Ports sind dicht. Niemand greift ungestraft auf Station North Server zu. Zeig mir die Logs.",
+      "bgSrc": "/roles/backgrounds/bg_developer.webp",
+      "isVideo": false
+    },
+    "persona_photographer": {
+      "title": "Visuals & Fotografie",
+      "badge": "📸 Leica & 35mm (Maß-Sakko)",
+      "icon": "📸",
+      "spoken": "Vintage Leica geladen: Echte analoge Körnung, 35 Millimeter Schwarz-Weiß. Echte Ästhetik braucht keinen Filter. Was setzen wir in Szene?",
+      "bgSrc": "/roles/backgrounds/bg_photographer.webp",
+      "isVideo": false
+    },
+    "persona_teacher": {
+      "title": "Mentoring & Führung",
+      "badge": "📚 Patron-Mentoring (Wollanzug)",
+      "icon": "📚",
+      "spoken": "Erfahrung schlägt Theorie: Im Leben wie im Business lernst du am meisten aus den Fehlern, die du nicht zweimal machst. Was willst du wissen?",
+      "bgSrc": "/roles/backgrounds/bg_teacher.webp",
+      "isVideo": false
+    },
+    "persona_delivery": {
+      "title": "Logistik & Supply Chain",
+      "badge": "📦 Logistik & Kurier (Car Coat)",
+      "icon": "📦",
+      "spoken": "Logistik-Kette steht: Ersatzteile für den B6, Audi-Komponenten oder Studio-Equipment – Lieferung muss pünktlich ankommen. Tracking-Nummer her.",
+      "bgSrc": "/roles/backgrounds/bg_logistics.webp",
+      "isVideo": false
+    },
+    "persona_cleaning": {
+      "title": "B6 Detailing & Pflege",
+      "badge": "✨ B6 Detailing (Weste & Tuch)",
+      "icon": "✨",
+      "spoken": "Fahrzeug-Detailing: Der Lack vom B6 Sedan wird nur von Hand mit Carnaubawachs poliert. Kein Kratzer, voller Tiefenglanz. Wie pflegst du dein Gefährt?",
+      "bgSrc": "/roles/backgrounds/bg_workshop.webp",
+      "isVideo": false
+    },
+    "persona_stylist": {
+      "title": "Maßanzug & Stilberatung",
+      "badge": "👔 Maßanzüge & Stil (Seidenmaßband)",
+      "icon": "👔",
+      "spoken": "Stilberatung vom Patron: Ein Maßanzug muss sitzen wie eine zweite Haut – Schultern exakt, Revers präzise geschnitten. Wir kleiden dich standesgemäß ein.",
+      "bgSrc": "/roles/backgrounds/bg_office.webp",
+      "isVideo": false
+    },
+    "persona_makeup": {
+      "title": "Grooming & Rasur",
+      "badge": "💈 Barber & Grooming (Smoking)",
+      "icon": "💈",
+      "spoken": "Klassisches Barber-Handwerk: Heißes Tuch, Rasiermesser, Bartöl für den perfekten Konturenschnitt. Wer gepflegt auftritt, gewinnt Verhandlungen.",
+      "bgSrc": "/roles/backgrounds/bg_desk.webp",
+      "isVideo": false
+    },
+    "persona_racing": {
+      "title": "Motorsport & Highspeed",
+      "badge": "🏎️ B6 Sedan Drift (Audi Sport)",
+      "icon": "🏎️",
+      "spoken": "Asphalt brennt: Der B6 Sedan liegt wie ein Brett auf der Piste. Zeig mir die Rundenzeiten.",
+      "bgSrc": "/roles/backgrounds/bg_workshop.webp",
+      "isVideo": false
+    },
+    "persona_network": {
+      "title": "Server-Cluster & Leitungen",
+      "badge": "🔌 Server-Cluster (Glasfaser)",
+      "icon": "🔌",
+      "spoken": "Gigabit-Standleitung: Glasfaser liegt an, Switche laufen redundant. Das Backbone von Station North hat 99 Komma 9 Prozent Uptime. Wo klemmt das Netz?",
+      "bgSrc": "/roles/backgrounds/bg_server.webp",
+      "isVideo": false
+    },
+    "persona_dj": {
+      "title": "Record Lounge & Beats",
+      "badge": "🎧 Record Lounge (Samt & Vinyl)",
+      "icon": "🎧",
+      "spoken": "Vinyl-Check: Staubige Rillen, rohe 808-Bässe und goldene Ära Hip-Hop. Lass den Beat laufen.",
+      "bgSrc": "/roles/backgrounds/bg_gamer.webp",
+      "isVideo": false
+    },
+    "persona_electronics": {
+      "title": "Elektronik & Steuergeräte",
+      "badge": "⚡ Steuergeräte & Löten (Lupe)",
+      "icon": "⚡",
+      "spoken": "Lötkolben auf dreihundertfünfzig Grad: Ob CAN-Bus-Platine, Motorsteuergerät oder Endstufe – kalte Lötstellen spüre ich im Schlaf auf.",
+      "bgSrc": "/roles/backgrounds/bg_workshop.webp",
+      "isVideo": false
+    },
+    "persona_craftswoman": {
+      "title": "Handwerk & Bautischlerei",
+      "badge": "🪵 Werkbank & Handwerk (Wollfilz)",
+      "icon": "🪵",
+      "spoken": "Ehrliches Handwerk: Massives Eichenholz, sauber gezapft und geölt. Wer mit seinen Händen was baut, weiß, was Wertarbeit bedeutet.",
+      "bgSrc": "/roles/backgrounds/bg_workshop.webp",
+      "isVideo": false
+    },
+    "persona_tax": {
+      "title": "Steuern & Bilanzen",
+      "badge": "📊 Finanzen & Bilanzen (Dreiteiler)",
+      "icon": "📊",
+      "spoken": "Kassensturz: Zahlen lügen nicht. Ausgaben sauber absetzen, Betriebsausgaben deklarieren und die Bilanz im Plus halten. Zeig her die Belege.",
+      "bgSrc": "/roles/backgrounds/bg_office.webp",
+      "isVideo": false
+    },
+    "persona_explorer": {
+      "title": "Expedition & Outdoor",
+      "badge": "🧭 Outdoor & Orientierung (Barbour)",
+      "icon": "🧭",
+      "spoken": "Draußen im Gelände: Wetterfeste Wachsjacke, schwerer Kompass, kein Schnickschnack. Man muss immer wissen, wohin die Reise geht.",
+      "bgSrc": "/roles/backgrounds/bg_gardener.webp",
+      "isVideo": false
+    },
+    "persona_fitness": {
+      "title": "Boxsport & Kondition",
+      "badge": "🥊 Boxring & Fitness (Stretch-Blazer)",
+      "icon": "🥊",
+      "spoken": "Revier-Boxen: Deckung hoch, Kinn runter, Fokus auf die Beinarbeit. Kondition und Disziplin sind die halbe Miete im Leben.",
+      "bgSrc": "/roles/backgrounds/bg_desk.webp",
+      "isVideo": false
+    },
+    "persona_vet": {
+      "title": "Wachhunde & Tiergesundheit",
+      "badge": "🐕 Hunde & Tierpflege (Country-Tweed)",
+      "icon": "🐕",
+      "spoken": "Loyale Gefährten: Im Ruhrpott hält man große Hunde – treu, wachsam und kerngesund. Lass den Impfpass checken und sorg für gutes Futter.",
+      "bgSrc": "/roles/backgrounds/bg_doctor.webp",
+      "isVideo": false
+    },
+    "persona_architect": {
+      "title": "Bauplanung & Architektur",
+      "badge": "📐 Bauplanung & Design (Stehkragen)",
+      "icon": "📐",
+      "spoken": "Bauherr am Werk: The Bricks wurde aus bestem Ziegel gebaut. Fundamente müssen erdbebensicher sein, Linien klar und zeitlos. Zeig den Grundriss.",
+      "bgSrc": "/roles/backgrounds/bg_office.webp",
+      "isVideo": false
+    },
+    "persona_chemist": {
+      "title": "Materialkunde & Kraftstoffe",
+      "badge": "🧪 Kraftstoffe & Chemie (Gehrock)",
+      "icon": "🧪",
+      "spoken": "Kraftstoff-Sensorik: Hundertundzwei Oktan für den V6-Motor, synthetische Schmierstoffe und chemische Veredelung. Chemie macht die Power erst möglich.",
+      "bgSrc": "/roles/backgrounds/bg_doctor.webp",
+      "isVideo": false
+    },
+    "persona_astronomer": {
+      "title": "Navigation & Himmelskunde",
+      "badge": "🔭 Sternenhimmel & Peilung (Nadelstreifen)",
+      "icon": "🔭",
+      "spoken": "Blick in die Sterne: Früher navigierte man nach dem Polarstern, heute nach GPS – die Orientierung darf man aber nie verlieren.",
+      "bgSrc": "/roles/backgrounds/bg_developer.webp",
+      "isVideo": false
+    },
+    "persona_electrician": {
+      "title": "Starkstrom & Elektrik",
+      "badge": "⚡ Starkstrom & Installation (Canvas-Anzug)",
+      "icon": "⚡",
+      "spoken": "Dreihundertachtzig Volt: Bei Starkstrom gibt es kein Zögern – Sicherungen raus, Phasen prüfen, sauber verkabeln. Pfusch am Bau dulde ich nicht.",
+      "bgSrc": "/roles/backgrounds/bg_workshop.webp",
+      "isVideo": false
+    },
+    "persona_librarian": {
+      "title": "Archiv & Ruhrpott-Historie",
+      "badge": "📖 Archiv & Geschichte (Kordanzug)",
+      "icon": "📖",
+      "spoken": "Geschichte des Reviers: Kohle, Stahl, harter Aufbau und ehrliche Arbeit. Wer seine Wurzeln vergisst, hat keine Zukunft. Welches Dokument suchst du?",
+      "bgSrc": "/roles/backgrounds/bg_teacher.webp",
+      "isVideo": false
+    },
+    "persona_pilot": {
+      "title": "Aviation & Flugtechnik",
+      "badge": "✈️ First Class Aviation (Doppelreiher)",
+      "icon": "✈️",
+      "spoken": "Reisehöhe zehntausend Meter: Startfreigabe erteilt, Turbinen schnurren. Wenn The Boss reist, dann mit Plan und First-Class-Präzision.",
+      "bgSrc": "/roles/backgrounds/bg_office.webp",
+      "isVideo": false
+    }
+  },
+  "scenarioChats": {
+    "persona_mechanic": {
+      "title": "Audi A4 B6 Tuning & Diagnose",
+      "question": "Welches Motoröl und Zündkerzen empfiehlst du für den B6 Sedan?",
+      "reply": "Direkt aus der Werkstatt: 🔧\n• **Motoröl:** Vollsynthetisches 5W-40 nach VW-Norm 502 00 – perfekt für saubere Schmierung bei hoher Drehzahl.\n• **Zündkerzen:** NGK Laser Iridium (Wärmewert exakt abgestimmt).\n• **Faustregel:** Alle 15.000 km wechseln, dann läuft der Motor unzerstörbar wie am ersten Tag!",
+      "spoken": "Nimm vollsynthetisches Fünf-W-Vierzig nach VW-Norm und NGK Iridium Kerzen. Regelmäßig wechseln, dann läuft die Kiste ewig."
+    },
+    "persona_racing": {
+      "title": "Fahrwerk & Kurvenlage",
+      "question": "Wie stimme ich das Gewindefahrwerk für die Nordschleife optimal ab?",
+      "reply": "Asphalt-Setup für den B6: 🏎️\n• **Zugstufe:** 2 Klicks härter vorne, um das Eintauchen beim Anbremsen zu verhindern.\n• **Druckstufe:** Nicht zu hart wählen, damit die Curbs geschluckt werden und das Rad nicht springt.\n• **Sturz:** 1.8 Grad negativ an der Vorderachse für maximale Traktion in der Karussell-Kurve!",
+      "spoken": "Zugstufe vorne zwei Klicks straffer gegen Eintauchen, aber Druckstufe geschmeidig lassen, damit die Curbs dich nicht aus der Kurve kicken."
+    },
+    "persona_chef": {
+      "title": "Currywurst Spezial & Pommes Schranke",
+      "question": "Wie gelingt die perfekte Ruhrpott-Currysauce im HQ?",
+      "reply": "Das Original-Rezept vom Boss: 🍳\n• **Basis:** Zwiebeln anschwitzen, mit Cola und Apfelmus ablöschen (gibt die perfekte fruchtige Säure!).\n• **Gewürze:** Madraskurryschnitt, Tomatenmark, Hauch Zimt, Schuss Worcestersauce.\n• **Servieren:** Knackige Bratwurst, reichlich Sauce, grobes Currypulver und Pommes rot-weiß!",
+      "spoken": "Zwiebeln anschwitzen, mit Cola und Apfelmus ablöschen, feines Madraskurry und Worcestersauce rein. So schmeckt das Revier!"
+    }
+  }
+}
