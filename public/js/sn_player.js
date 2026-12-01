@@ -5,6 +5,8 @@
       this.channels = [];
       this.currentChannel = null;
       this.isPlaying = false;
+      this.isMinimized = false;
+      this.userPaused = false;
       this.targetVolume = 0.85;
       this.duckSources = { mic: false, tts: false };
       this.hls = null;
@@ -12,6 +14,7 @@
       this.audioEl = null;
       this.videoEl = null;
       this._fadeTimer = null;
+      this._watchdogTimer = null;
     }
 
     async ensureChannels() {
@@ -47,6 +50,7 @@
             <span id="snDuckBadge" class="sn-duck-badge" style="display:none;">🔉 Ducking</span>
           </div>
           <div class="sn-player-win-btns">
+            <button type="button" id="snPlayerMinBtn" title="Minimieren / Wiederherstellen">➖</button>
             <button type="button" id="snPlayerCloseBtn" title="Schließen & Aus">✕</button>
           </div>
         </div>
@@ -69,6 +73,7 @@
       this.audioEl = new Audio();
       this.audioEl.crossOrigin = 'anonymous';
 
+      el.querySelector('#snPlayerMinBtn').addEventListener('click', () => this.toggleMinimize());
       el.querySelector('#snPlayerCloseBtn').addEventListener('click', () => this.stop());
       el.querySelector('#snStopBtn').addEventListener('click', () => this.stop());
       el.querySelector('#snVolumeSlider').addEventListener('input', (e) => {
@@ -79,8 +84,23 @@
         this.playById(e.target.value);
       });
 
+      this.videoEl.addEventListener('playing', () => { this.userPaused = false; });
+      this.videoEl.addEventListener('waiting', () => {
+        if (this.isPlaying && this.hls) {
+          try { this.hls.startLoad(); } catch (e) {}
+        }
+      });
+
       this.enableDrag(el, el.querySelector('.sn-player-header'));
       return el;
+    }
+
+    toggleMinimize(forceState = null) {
+      if (!this.popupEl) return;
+      this.isMinimized = forceState !== null ? Boolean(forceState) : !this.isMinimized;
+      this.popupEl.classList.toggle('minimized', this.isMinimized);
+      const minBtn = this.popupEl.querySelector('#snPlayerMinBtn');
+      if (minBtn) minBtn.textContent = this.isMinimized ? '🔼' : '➖';
     }
 
     enableDrag(popup, handle) {
@@ -179,13 +199,16 @@
             this.hls = new window.Hls({
               enableWorker: true,
               lowLatencyMode: false,
-              liveSyncDurationCount: 3,
-              liveMaxLatencyDurationCount: 8,
-              maxBufferLength: 30,
-              maxMaxBufferLength: 60,
-              fragLoadingMaxRetry: 6,
-              manifestLoadingMaxRetry: 6,
-              levelLoadingMaxRetry: 6
+              liveSyncDurationCount: 4,
+              liveMaxLatencyDurationCount: 10,
+              maxBufferLength: 35,
+              maxMaxBufferLength: 70,
+              maxBufferHole: 2.5,
+              nudgeOffset: 0.5,
+              nudgeMaxRetry: 10,
+              fragLoadingMaxRetry: 8,
+              manifestLoadingMaxRetry: 8,
+              levelLoadingMaxRetry: 8
             });
             this.hls.loadSource(ch.url);
             this.hls.attachMedia(this.videoEl);
@@ -211,6 +234,7 @@
             this.videoEl.play().catch(() => {});
           }
         }
+        this.startTvWatchdog();
       } else {
         this.videoEl.style.display = 'none';
         radioVis.style.display = 'flex';
@@ -222,7 +246,21 @@
       return ch;
     }
 
+    startTvWatchdog() {
+      if (this._watchdogTimer) clearInterval(this._watchdogTimer);
+      this._watchdogTimer = setInterval(() => {
+        if (!this.isPlaying || this.currentChannel?.type !== 'tv' || !this.videoEl) return;
+        if (this.videoEl.paused && !this.userPaused) {
+          this.videoEl.play().catch(() => {});
+        }
+      }, 1500);
+    }
+
     stopMediaElements() {
+      if (this._watchdogTimer) {
+        clearInterval(this._watchdogTimer);
+        this._watchdogTimer = null;
+      }
       if (this.hls) {
         try { this.hls.destroy(); } catch (e) {}
         this.hls = null;

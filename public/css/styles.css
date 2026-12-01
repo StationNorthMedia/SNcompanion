@@ -2200,3 +2200,17 @@ html, body {
   padding: 4px 8px;
   cursor: pointer;
 }
+
+.sn-player-popup.minimized {
+  width: auto;
+  min-width: 210px;
+}
+.sn-player-popup.minimized .sn-player-stage,
+.sn-player-popup.minimized .sn-player-controls {
+  display: none !important;
+}
+.sn-player-win-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
