@@ -143,7 +143,8 @@ class CompanionEngine {
     this.currentSessionId = null;
     const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
     const urlLang = urlParams ? urlParams.get('lang') : null;
-    this.currentLanguage = urlLang || localStorage.getItem('lyra_language') || 'en';
+    const browserDefaultLang = (typeof navigator !== 'undefined' && (navigator.language || '').toLowerCase().startsWith('en')) ? 'en' : 'de';
+    this.currentLanguage = urlLang || localStorage.getItem('lyra_language') || browserDefaultLang;
     this.i18nData = {};
     this.showDemoChats = localStorage.getItem('lyra_show_demo_chats') !== 'false';
 
