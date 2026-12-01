@@ -256,6 +256,14 @@
       "spoken": "Reisehöhe zehntausend Meter: Startfreigabe erteilt, Turbinen schnurren. Wenn The Boss reist, dann mit Plan und First-Class-Präzision.",
       "bgSrc": "/roles/backgrounds/bg_office.webp",
       "isVideo": false
+    },
+    "persona_shopping": {
+      "title": "Einkauf & Shopping",
+      "badge": "🛍️ Einkauf & Shopping",
+      "icon": "🛍️",
+      "spoken": "Einkaufsmodus steht. Sag mir, was auf die Liste muss, dann haken wir das effizient ab.",
+      "bgSrc": "/roles/backgrounds/bg_desk.webp",
+      "isVideo": false
     }
   },
   "scenarioChats": {

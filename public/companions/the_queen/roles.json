@@ -256,6 +256,14 @@
       "spoken": "World Tour: Von Station North nach London, Tokio und New York. Gepäck ist verstaut, Flugroute steht. Auf zu neuen Horizonten!",
       "bgSrc": "/roles/backgrounds/bg_office.webp",
       "isVideo": false
+    },
+    "persona_shopping": {
+      "title": "Einkauf & Shopping",
+      "badge": "🛍️ Einkauf & Shopping",
+      "icon": "🛍️",
+      "spoken": "Shopping-Zeit! Ich helfe dir gern dabei, alles Wichtige für deinen Einkauf zu organisieren.",
+      "bgSrc": "/roles/backgrounds/bg_desk.webp",
+      "isVideo": false
     }
   },
   "scenarioChats": {

@@ -893,5 +893,27 @@
       "question_en": "What vaccinations does my dog or cat need?",
       "reply_en": "For dogs, core vaccines include distemper, hepatitis, parvovirus, and rabies. For cats, feline panleukopenia and cat flu are essential. Have your pet checked annually by a veterinarian to keep the vaccine record up to date!"
     }
+  },
+  "persona_shopping": {
+    "id": "persona_shopping",
+    "name": "Shopping-Beraterin",
+    "title_de": "Einkauf & Shopping",
+    "title_en": "Shopping & Groceries",
+    "category": "Alltag & Genuss",
+    "badge": "🛍️ Einkauf & Shopping",
+    "icon": "🛍️",
+    "keywords": [
+      "einkauf",
+      "einkaufen",
+      "einkaufsliste",
+      "supermarkt",
+      "shopping",
+      "besorgungen",
+      "laden",
+      "wocheneinkauf",
+      "drogerie"
+    ],
+    "background": "/roles/backgrounds/bg_desk.webp",
+    "scenario": null
   }
 }

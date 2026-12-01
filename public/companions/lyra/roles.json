@@ -304,6 +304,14 @@
       "spoken": "Dev-Modus online: Laptop aufgeklappt und Terminal läuft. Zeig mir deine Codezeilen oder den Stacktrace – wir debuggen das jetzt gemeinsam!",
       "bgSrc": "/roles/backgrounds/bg_developer.webp",
       "isVideo": false
+    },
+    "persona_shopping": {
+      "title": "Einkauf & Shopping",
+      "badge": "🛍️ Einkauf & Shopping",
+      "icon": "🛍️",
+      "spoken": "Einkaufsmodus aktiviert! Lass uns deine Einkaufsliste durchgehen und schauen, was wir alles besorgen müssen.",
+      "bgSrc": "/roles/backgrounds/bg_desk.webp",
+      "isVideo": false
     }
   },
   "scenarioChats": {
