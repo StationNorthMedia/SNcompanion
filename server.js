@@ -13,8 +13,10 @@ const { handleMemoryRoutes, getMemoryPromptBlock } = require('./src/routes/memor
 const { handleTasksRoutes } = require('./src/routes/tasks');
 const { handleMediaRoutes, readUploadedMedia } = require('./src/routes/media');
 const { handleStationNorthStreamRoutes } = require('./src/plugins/station_north_stream');
+const { handleIntegrationsRoutes, getIntegrationContextForChat } = require('./src/routes/integrations');
 const { CacheManager } = require('./src/services/cache_manager');
 const { SessionKeyStore } = require('./src/services/session_keys');
+const { TaskScheduler } = require('./src/services/task_scheduler');
 
 const PORT = Number(process.env.PORT) || 3000;
 const HTTPS_PORT = Number(process.env.HTTPS_PORT) || 3443;
@@ -38,6 +40,9 @@ try {
     serverConfig = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8'));
   }
 } catch (e) {}
+
+const taskScheduler = new TaskScheduler({ storageDir: STORAGE_DIR, serverConfig, sessionKeys });
+taskScheduler.start();
 
 // Station North Master Lexicon (Lore, Chronicles, Quotes & 4,400+ Artists)
 const LEXICON_FILE = path.join(__dirname, 'data/station_north_lexicon.json');
@@ -629,8 +634,9 @@ function getLocalScenarioResponse(prompt, companion = 'lyra') {
   // Phase 2 Routen: Setup-Wizard, Langzeit-Gedächtnis, persistente Tasks, Medien-Upload
   if (handleSetupRoutes(req, res, { storageDir: STORAGE_DIR, dataDir: DATA_DIR, configFile: CONFIG_FILE, serverConfig, sessionKeys })) return;
   if (handleMemoryRoutes(req, res, STORAGE_DIR)) return;
-  if (handleTasksRoutes(req, res, STORAGE_DIR)) return;
+  if (handleTasksRoutes(req, res, { storageDir: STORAGE_DIR, sessionKeys, taskScheduler })) return;
   if (handleMediaRoutes(req, res, STORAGE_DIR)) return;
+  if (await handleIntegrationsRoutes(req, res, { storageDir: STORAGE_DIR, sessionKeys })) return;
   if (await handleStationNorthStreamRoutes(req, res)) return;
 
   // Endpoint: POST /api/stt (Universelle Spracherkennung via Gemini für Vivaldi, Firefox & alle Browser)
@@ -848,7 +854,7 @@ function getLocalScenarioResponse(prompt, companion = 'lyra') {
   if (req.url === '/api/chat' && req.method === 'POST') {
     let body = '';
     req.on('data', chunk => { body += chunk; });
-    req.on('end', () => {
+    req.on('end', async () => {
       try {
         const payload = JSON.parse(body || '{}');
         const prompt = payload.prompt || '';
@@ -946,7 +952,8 @@ WICHTIG FÜR STATION NORTH & DIE FIGUREN:
 MERKE: Wenn die Frage nicht ganz eindeutig zu einem Spezialgebiet gehört, wähle IMMER [SCENE:persona_casual].`;
 
           const snMatch = findStationNorthMatch(prompt);
-          let dynamicInstruction = systemInstruction + getMemoryPromptBlock(STORAGE_DIR);
+          const integrationCtx = await getIntegrationContextForChat(STORAGE_DIR, sessionKeys.getSessionId(req) || 'default', prompt);
+          let dynamicInstruction = systemInstruction + getMemoryPromptBlock(STORAGE_DIR) + integrationCtx;
           if (snMatch) {
             dynamicInstruction += `\n\n[AUTHENTISCHES HINTERGRUNDWISSEN AUS DEM STATION NORTH MASTER-LEXIKON:\nTyp: ${snMatch.type}\nTitel: ${snMatch.title}\nInhalt: ${snMatch.text.slice(0, 600)}\nVerwende diese Details sehr gerne in deiner Antwort, um Lyras tiefes Insider-Wissen über Station North, Manjaro Lounge und die Musik zu zeigen!]`;
           }

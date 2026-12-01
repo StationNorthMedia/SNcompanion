@@ -1,33 +1,36 @@
-const fs = require('fs');
-const path = require('path');
+const { readTasks, writeTasks } = require('../services/task_scheduler');
 
-function getTasksFile(storageDir) {
-  const dir = path.join(storageDir, 'tasks');
-  fs.mkdirSync(dir, { recursive: true });
-  return path.join(dir, 'tasks.json');
-}
-
-function readTasks(storageDir) {
-  const file = getTasksFile(storageDir);
-  if (!fs.existsSync(file)) return [];
-  try {
-    return JSON.parse(fs.readFileSync(file, 'utf8'));
-  } catch (e) {
-    return [];
+function computeInitialTargetTime(payload) {
+  if (payload.type === 'checklist') return null;
+  if (payload.timeOfDay && /^\d{2}:\d{2}$/.test(payload.timeOfDay)) {
+    const [hh, mm] = payload.timeOfDay.split(':').map(Number);
+    const d = new Date();
+    d.setHours(hh, mm, 0, 0);
+    if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1);
+    if (payload.repeat === 'weekdays') {
+      while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+    }
+    return d.getTime();
   }
+  return payload.targetTime || (Date.now() + 10 * 60000);
 }
 
-function writeTasks(storageDir, tasks) {
-  fs.writeFileSync(getTasksFile(storageDir), JSON.stringify(tasks, null, 2), 'utf8');
-}
-
-function handleTasksRoutes(req, res, storageDir) {
+function handleTasksRoutes(req, res, { storageDir, sessionKeys, taskScheduler }) {
   const urlObj = new URL(req.url, 'http://localhost');
+
+  if (urlObj.pathname === '/api/tasks/stream' && req.method === 'GET') {
+    const sid = sessionKeys ? sessionKeys.getSessionId(req) : 'default';
+    taskScheduler.addSseClient(res, sid);
+    return true;
+  }
+
   if (urlObj.pathname !== '/api/tasks') return false;
 
   if (req.method === 'GET') {
+    const sid = sessionKeys ? (sessionKeys.getSessionId(req) || 'default') : 'default';
+    const tasks = readTasks(storageDir).filter(t => !t.sessionId || t.sessionId === sid || sid === 'default');
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
-    res.end(JSON.stringify({ tasks: readTasks(storageDir) }));
+    res.end(JSON.stringify({ tasks }));
     return true;
   }
 
@@ -36,25 +39,35 @@ function handleTasksRoutes(req, res, storageDir) {
     req.on('data', chunk => { body += chunk; });
     req.on('end', () => {
       try {
+        const sid = sessionKeys ? sessionKeys.ensureSessionId(req, res) : 'default';
         const payload = JSON.parse(body || '{}');
-        if (Array.isArray(payload.tasks)) {
-          writeTasks(storageDir, payload.tasks);
-          res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
-          res.end(JSON.stringify({ status: 'ok', tasks: payload.tasks }));
+        const tasks = readTasks(storageDir);
+
+        if (payload.action === 'toggle' && payload.id) {
+          const t = tasks.find(x => x.id === payload.id);
+          if (t) t.done = !t.done;
+          writeTasks(storageDir, tasks);
+          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+          res.end(JSON.stringify({ status: 'ok', tasks }));
           return;
         }
-        const tasks = readTasks(storageDir);
+
         const task = {
           id: payload.id || `task_${Date.now()}`,
           title: String(payload.title || '').trim(),
+          type: payload.type || 'reminder', // 'reminder' | 'checklist' | 'prompt'
+          repeat: payload.repeat || 'once',   // 'once' | 'daily' | 'weekdays' | 'weekly'
+          timeOfDay: payload.timeOfDay || '',
+          prompt: String(payload.prompt || '').trim(),
           sceneKey: payload.sceneKey || 'persona_casual',
-          targetTime: payload.targetTime || Date.now() + 60000,
+          targetTime: computeInitialTargetTime(payload),
+          sessionId: sid,
           done: Boolean(payload.done)
         };
         if (!task.title) throw new Error('Task title required');
         tasks.push(task);
         writeTasks(storageDir, tasks);
-        res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
         res.end(JSON.stringify({ status: 'ok', task, tasks }));
       } catch (err) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
@@ -68,7 +81,7 @@ function handleTasksRoutes(req, res, storageDir) {
     const id = urlObj.searchParams.get('id');
     const tasks = readTasks(storageDir).filter(t => t.id !== id);
     writeTasks(storageDir, tasks);
-    res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
     res.end(JSON.stringify({ status: 'ok', tasks }));
     return true;
   }

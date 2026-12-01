@@ -230,24 +230,45 @@
       </div>
       <div class="modal-body">
         <div class="form-group">
-          <label for="taskTitleInput" data-i18n="label_task_title">Woran soll Lyra dich erinnern?</label>
+          <label for="taskTypeSelect">Aufgaben-Typ:</label>
+          <select id="taskTypeSelect">
+            <option value="reminder">⏰ Erinnerung / Wecker</option>
+            <option value="prompt">🧠 Geplanter KI-Prompt / Briefing</option>
+            <option value="checklist">✅ Checkliste / To-Do (ohne Timer)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="taskTitleInput" data-i18n="label_task_title">Titel / Woran erinnern?</label>
           <input 
             type="text" 
             id="taskTitleInput" 
-            placeholder="z.B. Ofen ausstellen, Paket prüfen, Pause machen"
+            placeholder="z.B. Morgen-Briefing, Ofen ausstellen, Milch kaufen"
             autocomplete="off"
           >
         </div>
-        <div class="form-group">
-          <label data-i18n="label_task_timer">Dauer / Countdown:</label>
+        <div class="form-group" id="taskPromptGroup" style="display:none;">
+          <label for="taskPromptInput">KI-Prompt zur Ausführung:</label>
+          <input type="text" id="taskPromptInput" placeholder="z.B. Gib mir Wetter, Termine und 3 neue Vokabeln">
+        </div>
+        <div class="form-group" id="taskTimingGroup">
+          <label data-i18n="label_task_timer">Zeitplan &amp; Wiederholung:</label>
           <div class="task-preset-row">
-            <button class="preset-btn" data-min="5">5 Min</button>
-            <button class="preset-btn active" data-min="10">10 Min</button>
-            <button class="preset-btn" data-min="15">15 Min</button>
-            <button class="preset-btn" data-min="30">30 Min</button>
-            <button class="preset-btn" data-min="60">1 Std</button>
+            <button type="button" class="preset-btn" data-min="5">5 Min</button>
+            <button type="button" class="preset-btn active" data-min="10">10 Min</button>
+            <button type="button" class="preset-btn" data-min="15">15 Min</button>
+            <button type="button" class="preset-btn" data-min="30">30 Min</button>
+            <button type="button" class="preset-btn" data-min="60">1 Std</button>
           </div>
-          <input type="number" id="taskCustomMinutes" value="10" min="1" max="1440" style="margin-top:8px;" placeholder="Minuten">
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <input type="number" id="taskCustomMinutes" value="10" min="1" max="1440" style="width:90px;" placeholder="Min">
+            <input type="time" id="taskTimeInput" title="Oder feste Uhrzeit" style="flex:1;">
+            <select id="taskRepeatSelect" style="flex:1;">
+              <option value="once">Einmalig</option>
+              <option value="daily">Täglich</option>
+              <option value="weekdays">Werktags (Mo–Fr)</option>
+              <option value="weekly">Wöchentlich</option>
+            </select>
+          </div>
         </div>
         <div class="form-group">
           <label for="taskContextSelect" data-i18n="label_task_persona">Passendes Outfit für Lyra:</label>
@@ -366,6 +387,61 @@
           </div>
           <div id="importCompanionStatus" class="api-key-test-feedback"></div>
         </div>
+        <details class="form-group integrations-accordion" id="integrationsAccordion" style="border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:10px 12px;">
+          <summary style="cursor:pointer; font-weight:600;">🔌 Erweitert: Offene Integrationen (Wetter, iCal, HA, Navidrome, Jellyfin, Push)</summary>
+          <div style="margin-top:12px; display:flex; flex-direction:column; gap:10px;">
+            <div>
+              <label>☀️ Wetter-Stadt (Open-Meteo, kein Key):</label>
+              <div class="api-key-input-row">
+                <input type="text" id="intWeatherCity" placeholder="z.B. Berlin, Dortmund, London" style="flex:1;">
+                <button type="button" class="api-key-test-btn int-test-btn" data-int="weather">Test</button>
+              </div>
+            </div>
+            <div>
+              <label>📅 iCal / .ics Kalender-URL (Google, Nextcloud, iCloud):</label>
+              <div class="api-key-input-row">
+                <input type="text" id="intIcalUrl" placeholder="https://.../basic.ics" style="flex:1;">
+                <button type="button" class="api-key-test-btn int-test-btn" data-int="ical">Test</button>
+              </div>
+            </div>
+            <div>
+              <label>🏠 Home Assistant (URL &amp; Long-Lived Token):</label>
+              <div class="api-key-input-row">
+                <input type="text" id="intHaUrl" placeholder="http://homeassistant.local:8123" style="flex:1;">
+                <input type="password" id="intHaToken" placeholder="Token" style="flex:1;">
+                <button type="button" class="api-key-test-btn int-test-btn" data-int="homeAssistant">Test</button>
+              </div>
+            </div>
+            <div>
+              <label>🎵 Navidrome / Subsonic (URL, User, Passwort):</label>
+              <div class="api-key-input-row">
+                <input type="text" id="intNavUrl" placeholder="https://music.example.com" style="flex:1;">
+                <input type="text" id="intNavUser" placeholder="User" style="width:90px;">
+                <input type="password" id="intNavPass" placeholder="Pass" style="width:90px;">
+                <button type="button" class="api-key-test-btn int-test-btn" data-int="navidrome">Test</button>
+              </div>
+            </div>
+            <div>
+              <label>🎬 Jellyfin (URL &amp; API-Key):</label>
+              <div class="api-key-input-row">
+                <input type="text" id="intJfUrl" placeholder="https://jellyfin.example.com" style="flex:1;">
+                <input type="password" id="intJfKey" placeholder="API-Key" style="flex:1;">
+                <button type="button" class="api-key-test-btn int-test-btn" data-int="jellyfin">Test</button>
+              </div>
+            </div>
+            <div>
+              <label>🔔 Handy-Push / Webhook (ntfy.sh, Discord, n8n):</label>
+              <div class="api-key-input-row">
+                <input type="text" id="intWebhookUrl" placeholder="https://ntfy.sh/mein-topic" style="flex:1;">
+                <button type="button" class="api-key-test-btn int-test-btn" data-int="webhook">Test</button>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <button type="button" id="saveIntegrationsBtn" class="btn-primary" style="padding:8px 14px;">💾 Integrationen speichern</button>
+              <span id="integrationsStatus" style="font-size:0.82rem;"></span>
+            </div>
+          </div>
+        </details>
         <div class="form-actions">
           <button id="saveSettingsBtn" class="btn-primary" data-i18n="btn_save_settings">Speichern & Übernehmen</button>
         </div>
@@ -374,6 +450,7 @@
   </div>
 
   <script src="/js/sn_player.js?v=5.0"></script>
+  <script src="/js/integrations_ui.js?v=5.0"></script>
   <script src="/js/onboarding_wizard.js?v=5.0"></script>
   <script src="/js/companion.js?v=5.0"></script>
 </body>
