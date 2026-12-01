@@ -9,11 +9,14 @@
 </p>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/Status-Project%20in%20Progress-f59e0b?style=for-the-badge" alt="Project in Progress">
   <img src="https://img.shields.io/badge/Docker-Ready%20(Alpine%20%2B%20FFmpeg)-2496ED?logo=docker&logoColor=white" alt="Docker Ready">
   <img src="https://img.shields.io/badge/Backend-Zero--Dependency%20Node.js-68a063?logo=node.js&logoColor=white" alt="Node.js">
   <img src="https://img.shields.io/badge/Privacy-BYOK%20Per--Session%20Cookies-a3be8c" alt="BYOK Privacy">
   <img src="https://img.shields.io/badge/Companions-Modular%20.zip%20Packages-b48ead" alt="Modular Companions">
 </p>
+
+> **🚧 Project in Progress:** This project is actively being developed and tested. Features, UI layouts, and plugin APIs are evolving rapidly as new integrations and companion personas are added.
 
 ---
 
@@ -69,7 +72,11 @@ Each companion has its own voice profile, system prompt (`persona.md`), calibrat
 - **🔊 Neural Cloud TTS + SHA-256 Cache:** Sentence-by-sentence voice output synced with mouth visemes, natural blinking, breathing, and server-side audio caching (`storage/cache/tts/`) to eliminate duplicate API calls.
 - **📻 Integrated Live Radio & TV Pop-up:** Say or type *"Turn on the music"*, *"Turn on TV"*, or *"Turn off the music"* to launch the floating player (`play.m3u` HLS + MP3) with automatic voice ducking.
 - **➕ Multimodal Uploads:** Click the **`+`** button next to the input box to attach images (`PNG`, `JPG`, `WEBP`) or audio files (`MP3`, `WAV`, `OGG`) for AI analysis.
-- **🧠 Long-Term Memory & Proactive Tasks:** Remembers user facts (`storage/memory/`) and triggers scheduled reminders with chime and voice alerts.
+- **🧠 Long-Term Memory & Unified Task/List Card:** Remembers user facts (`storage/memory/`) and includes a unified task modal for scheduled reminders, recurring timers, AI prompt jobs, and interactive checkable to-do/shopping lists.
+- **🔌 Modular Plugin Architecture (`src/plugins/`):** Self-contained backend plugins for external services (`jellyfin`, `navidrome`, `weather`, `ical`, `station_north_stream`) so each integration can be updated or debugged independently.
+- **🎬 Jellyfin Media Server Integration:** Live library browsing with folder filtering (`ParentId`), genre matching, keyword search (`SearchTerm`), and a built-in HTTP `Range`-capable video stream proxy (triggered naturally via chat or `[PLAY_JELLYFIN:<Title>]`).
+- **🎵 Navidrome / Subsonic Music Integration:** Supports both Subsonic MD5 token auth and Navidrome `nds_...` API keys, live artist/album/song search (`search3.view`), `byGenre` filtering, and an audio stream proxy (`[PLAY_NAVIDROME:<Query>]`).
+- **🌦️ Live Weather, Calendar & Webhooks:** Open-Meteo weather summaries, iCal schedule lookups, Home Assistant API check, and ntfy/Discord webhook notifications.
 - **📦 1-Click Companion `.zip` Import:** Upload new custom companions directly in **Settings** (at the bottom of the left sidebar `☰`).
 
 ---
