@@ -895,23 +895,28 @@ class CompanionEngine {
   }
 
   getCompanionGreeting(companionId = this.currentCompanionId) {
+    const isEn = this.currentLanguage === 'en';
+    const tourDe = `\n\n**✨ Kurz-Tour – Was hier alles geht:**\n• **🎭 31 Outfits & Themen:** Ich passe Kleidung & Hintergrund automatisch an (z. B. *„Wie mache ich Pfannkuchen?“*, *„Mein Audi B6 ruckelt“*, *„Prüf diesen Vertrag“*).\n• **📻 Station North Live Radio & TV:** Sag oder schreib einfach *„Mach Musik an“*, *„Mach Fernseher an“* oder *„Mach Musik aus“* – der Player öffnet sich als verschiebbares Pop-up und regelt beim Sprechen automatisch leiser.\n• **🎙️ Sprache & ➕ Medien-Upload:** Unten über **🎙️** direkt reinsprechen, über **＋** Bilder oder MP3s zur Analyse anhängen.\n• **⏰ Aufgaben & Chats (☰):** Links im Menü findest du Timer/Aufgaben sowie fertige Demo-Szenarien.\n• **⚙️ Einstellungen (oben rechts):** Eigenen Gemini API-Key hinterlegen/ändern, Stimme & Sprache wählen oder eigene **Companions als .zip** importieren!`;
+    const tourEn = `\n\n**✨ Quick Tour – What you can do here:**\n• **🎭 31 Outfits & Roles:** My outfit and background adapt automatically to your topic (cooking, garage, law, coding, DJ, etc.).\n• **📻 Station North Live Radio & TV:** Just say or type *"Turn on the music"*, *"Turn on TV"*, or *"Turn off the music"* – the floating player auto-ducks whenever we talk.\n• **🎙️ Voice & ➕ Media Upload:** Tap **🎙️** to speak or **＋** to attach images or MP3 files.\n• **⏰ Tasks & Chats (☰):** Open the left sidebar for reminders and ready-made demo chats.\n• **⚙️ Settings (top right):** Manage your own Gemini API key (BYOK), voice, language, or import custom **Companion .zip packages**!`;
+    const tour = isEn ? tourEn : tourDe;
+
     if (companionId === 'the_boss') {
       return {
-        text: 'Mahlzeit! Hier ist The Boss von Station North. Was gibt es heute zu regeln?',
-        spoken: 'Mahlzeit! Hier ist The Boss von Station North. Was gibt es heute zu regeln?',
+        text: (isEn ? 'Hey! This is The Boss from Station North. What are we tackling today?' : 'Mahlzeit! Hier ist The Boss von Station North. Was gibt es heute zu regeln?') + tour,
+        spoken: isEn ? 'Hey! This is The Boss from Station North. What are we tackling today?' : 'Mahlzeit! Hier ist The Boss von Station North. Was gibt es heute zu regeln?',
         sceneKey: 'persona_sn_boss'
       };
     }
     if (companionId === 'the_queen') {
       return {
-        text: 'Peace! Hier ist Faith, The Queen von Station North. Am Mic für Musik, Kultur und echte Stories. Wie kann ich dir heute helfen?',
-        spoken: 'Peace! Hier ist Faith, The Queen von Station North. Wie kann ich dir heute helfen?',
+        text: (isEn ? 'Peace! This is Faith, The Queen of Station North – live from the Manjaro Lounge. How can I help you today?' : 'Peace! Hier ist Faith, The Queen von Station North. Am Mic für Musik, Kultur und echte Stories. Wie kann ich dir heute helfen?') + tour,
+        spoken: isEn ? 'Peace! This is Faith, The Queen of Station North. How can I help you today?' : 'Peace! Hier ist Faith, The Queen von Station North. Wie kann ich dir heute helfen?',
         sceneKey: 'persona_sn_queen'
       };
     }
     return {
-      text: 'Hallo! Ich bin deine Visual Companion Begleiterin Lyra. Wie kann ich dir heute helfen? Frag mich einfach alles, was du wissen möchtest!',
-      spoken: 'Hallo! Ich bin deine Visual Companion Begleiterin Lyra. Wie kann ich dir heute helfen?',
+      text: (isEn ? 'Hi! I am Lyra, your Visual Companion. Welcome to Station North AI!' : 'Hallo! Ich bin deine Visual Companion Begleiterin **Lyra**. Schön, dass du da bist!') + tour,
+      spoken: isEn ? 'Hi! I am Lyra, your Visual Companion. Welcome to Station North AI!' : 'Hallo! Ich bin deine Visual Companion Begleiterin Lyra. Schön, dass du da bist!',
       sceneKey: 'persona_casual'
     };
   }
