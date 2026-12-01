@@ -2036,23 +2036,53 @@ class CompanionEngine {
   async handleStationNorthMediaCommand(text, currentSession, timeStr) {
     if (!window.snPlayer) return false;
     const t = text.toLowerCase();
-    const isOff = /(ausmachen|ausschalten|abstellen|abschalten|stoppen|beenden|turn\s*off|switch\s*off|stop\s+(the\s+)?(music|radio|tv|television)|\baus\b|\bstopp\b|\bstop\b)/i.test(t) && !/(anmachen|anschalten|einschalten|turn\s*on|\ban\b|\bein\b|\bstart)/i.test(t);
-    const isOn = /(anmachen|anschalten|einschalten|anstellen|starten|hören|schauen|gucken|sehen|abspielen|turn\s*on|switch\s*on|play\s+(some\s+|the\s+)?(music|radio|tv)|listen\s+to|\ban\b|\bein\b|\bstart|\bmach|\bschalt|\bspiel|\bmöchte|\bwill\b)/i.test(t);
+    const isOff = /(ausmachen|ausschalten|abstellen|abschalten|stoppen|beenden|turn\s*off|switch\s*off|stop\s+(the\s+)?(music|radio|tv|television|film|video)|\baus\b|\bstopp\b|\bstop\b)/i.test(t) && !/(anmachen|anschalten|einschalten|turn\s*on|\ban\b|\bein\b|\bstart)/i.test(t);
+    const isOn = /(anmachen|anschalten|einschalten|anstellen|starten|hören|schauen|gucken|sehen|abspielen|turn\s*on|switch\s*on|play\s+(some\s+|the\s+)?(music|radio|tv|movie|film)|listen\s+to|\ban\b|\bein\b|\bstart|\bmach|\bschalt|\bspiel|\bmöchte|\bwill\b)/i.test(t);
+    const mentionsJellyfin = /(jellyfin|jelly\s*film|\bfilm\b|\bmovie\b)/i.test(t);
+    const mentionsNavidrome = /(navidrome|subsonic|musikbibliothek)/i.test(t);
     const mentionsTv = /(fernseher|fernsehen|television|\btv\b|glucke|station north tv)/i.test(t);
     const mentionsRadio = /(musik|music|radio|manjaro|devran|mucke|sender)/i.test(t);
 
-    if (!mentionsTv && !mentionsRadio) return false;
+    if (!mentionsTv && !mentionsRadio && !mentionsJellyfin && !mentionsNavidrome) return false;
     if (!isOff && !isOn) return false;
 
     const isEn = this.currentLanguage === 'en';
     let reply = '';
     if (isOff) {
-      if (mentionsTv) {
-        window.snPlayer.stop('tv');
-        reply = isEn ? 'Got it, I turned off Station North TV.' : 'Alles klar, ich habe Station North TV ausgeschaltet.';
+      if (mentionsTv || mentionsJellyfin) {
+        window.snPlayer.stop();
+        reply = isEn ? 'Got it, I turned off the video.' : 'Alles klar, ich habe das Video ausgeschaltet.';
       } else {
         window.snPlayer.stop('radio');
         reply = isEn ? 'Got it, the music is off.' : 'Alles klar, die Musik ist aus.';
+      }
+    } else if (mentionsJellyfin) {
+      try {
+        const res = await fetch('/api/integrations/jellyfin/search');
+        const data = await res.json();
+        const item = data.items && data.items[0];
+        if (!item) {
+          reply = isEn ? 'No movies found in Jellyfin (or Jellyfin not configured yet in Settings).' : 'Ich habe keinen Film in deinem Jellyfin gefunden (oder Jellyfin ist noch nicht in den Einstellungen gespeichert).';
+        } else {
+          await window.snPlayer.playChannel({ id: `jf_${item.id}`, name: `🎬 ${item.name}`, type: 'video', url: item.streamUrl });
+          reply = isEn ? `Starting "${item.name}" from your Jellyfin server!` : `Alles klar, ich starte „${item.name}“ direkt aus deinem Jellyfin!`;
+        }
+      } catch (e) {
+        reply = isEn ? 'Could not reach Jellyfin.' : 'Ich konnte deinen Jellyfin-Server gerade nicht erreichen.';
+      }
+    } else if (mentionsNavidrome) {
+      try {
+        const res = await fetch('/api/integrations/navidrome/search?q=');
+        const data = await res.json();
+        const song = data.songs && data.songs[0];
+        if (!song) {
+          reply = isEn ? 'No songs found in Navidrome (check Settings).' : 'Keine Songs in Navidrome gefunden (prüfe die Einstellungen).';
+        } else {
+          await window.snPlayer.playChannel({ id: `nav_${song.id}`, name: `🎵 ${song.artist ? song.artist + ' – ' : ''}${song.title}`, type: 'radio', url: song.streamUrl });
+          reply = isEn ? `Playing "${song.title}" from Navidrome.` : `Ich spiele „${song.title}“ aus deinem Navidrome!`;
+        }
+      } catch (e) {
+        reply = isEn ? 'Could not reach Navidrome.' : 'Ich konnte Navidrome nicht erreichen.';
       }
     } else if (mentionsTv) {
       const ch = await window.snPlayer.playType('tv', 'sn-tv');

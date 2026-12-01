@@ -272,6 +272,58 @@ async function handleIntegrationsRoutes(req, res, { storageDir, sessionKeys }) {
     return true;
   }
 
+  // Jellyfin Suche & Stream-Proxy (Authorization-Header & Range-Forwarding)
+  if (urlObj.pathname === '/api/integrations/jellyfin/search' && req.method === 'GET') {
+    const sid = sessionKeys.getSessionId(req) || 'default';
+    const cfg = getUserIntegrations(storageDir, sid);
+    if (!cfg.jellyfinUrl || !cfg.jellyfinApiKey) return sendJson(res, 400, { error: 'Jellyfin nicht konfiguriert' }), true;
+    const q = (urlObj.searchParams.get('q') || '').trim();
+    try {
+      const endpoint = q
+        ? `${cfg.jellyfinUrl}/Items?Recursive=true&IncludeItemTypes=Movie,Episode&SearchTerm=${encodeURIComponent(q)}&Limit=8`
+        : `${cfg.jellyfinUrl}/Items?Recursive=true&IncludeItemTypes=Movie&SortBy=Random&Limit=8`;
+      const r = await requestUrl(endpoint, {
+        headers: { Authorization: `MediaBrowser Token="${cfg.jellyfinApiKey}"` }
+      });
+      const parsed = JSON.parse(r.body || '{}');
+      const items = (parsed.Items || []).map(it => ({
+        id: it.Id,
+        name: it.Name,
+        type: it.Type,
+        container: it.Container || 'mp4',
+        streamUrl: `/api/integrations/jellyfin/stream?id=${encodeURIComponent(it.Id)}`
+      }));
+      return sendJson(res, 200, { items }), true;
+    } catch (e) {
+      return sendJson(res, 500, { error: e.message }), true;
+    }
+  }
+
+  if (urlObj.pathname === '/api/integrations/jellyfin/stream' && req.method === 'GET') {
+    const sid = sessionKeys.getSessionId(req) || 'default';
+    const cfg = getUserIntegrations(storageDir, sid);
+    const id = urlObj.searchParams.get('id') || '';
+    if (!cfg.jellyfinUrl || !cfg.jellyfinApiKey || !id) { res.writeHead(404); res.end('Not configured'); return true; }
+    const target = new URL(`${cfg.jellyfinUrl}/Videos/${encodeURIComponent(id)}/stream?static=true`);
+    const lib = target.protocol === 'https:' ? https : http;
+    const fwdHeaders = { Authorization: `MediaBrowser Token="${cfg.jellyfinApiKey}"` };
+    if (req.headers.range) fwdHeaders.Range = req.headers.range;
+    const pReq = lib.request(target, { headers: fwdHeaders }, (proxyRes) => {
+      const outHeaders = {
+        'Content-Type': proxyRes.headers['content-type'] || 'video/mp4',
+        'Accept-Ranges': proxyRes.headers['accept-ranges'] || 'bytes',
+        'Access-Control-Allow-Origin': '*'
+      };
+      if (proxyRes.headers['content-length']) outHeaders['Content-Length'] = proxyRes.headers['content-length'];
+      if (proxyRes.headers['content-range']) outHeaders['Content-Range'] = proxyRes.headers['content-range'];
+      res.writeHead(proxyRes.statusCode || 200, outHeaders);
+      proxyRes.pipe(res);
+    });
+    pReq.on('error', () => { res.writeHead(502); res.end('Jellyfin Stream error'); });
+    pReq.end();
+    return true;
+  }
+
   return false;
 }
 

@@ -189,7 +189,14 @@
       this.popupEl.style.display = 'flex';
 
       const radioVis = this.popupEl.querySelector('#snRadioVisual');
-      if (ch.type === 'tv') {
+      if (ch.type === 'video') {
+        radioVis.style.display = 'none';
+        this.videoEl.style.display = 'block';
+        this.popupEl.querySelector('#snPlayerTitle').textContent = ch.name || 'Jellyfin';
+        this.applyVolume(true);
+        this.videoEl.src = ch.url;
+        this.videoEl.play().catch(() => {});
+      } else if (ch.type === 'tv') {
         radioVis.style.display = 'none';
         this.videoEl.style.display = 'block';
         this.applyVolume(true);
