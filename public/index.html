@@ -191,8 +191,13 @@
         ☰
       </button>
 
-      <!-- Eingabefeld mit Reinschnacken & Senden -->
+      <!-- Eingabefeld mit Reinschnacken, Medien-Upload & Senden -->
       <div class="input-card">
+        <div id="mediaPreviewBar" class="media-preview-bar" style="display:none;"></div>
+        <button id="attachMediaBtn" class="input-btn attach-btn" title="Bild oder Audio anhängen" aria-label="Medien anhängen">
+          ＋
+        </button>
+        <input type="file" id="mediaFileInput" accept="image/png,image/jpeg,image/webp,audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/webm" hidden>
         <textarea 
           id="userInput" 
           placeholder="Schreib oder sprich mit deinem Companion..." 
@@ -353,6 +358,14 @@
           <label for="voiceSelect" data-i18n="label_voice">Stimme (Google Cloud Voice):</label>
           <select id="voiceSelect"></select>
         </div>
+        <div class="form-group">
+          <label for="companionZipInput">Neues Companion-Paket (.zip) importieren:</label>
+          <div class="api-key-input-row">
+            <input type="file" id="companionZipInput" accept=".zip,application/zip" style="flex:1;">
+            <button type="button" id="importCompanionBtn" class="api-key-test-btn">📦 Importieren</button>
+          </div>
+          <div id="importCompanionStatus" class="api-key-test-feedback"></div>
+        </div>
         <div class="form-actions">
           <button id="saveSettingsBtn" class="btn-primary" data-i18n="btn_save_settings">Speichern & Übernehmen</button>
         </div>
@@ -360,6 +373,7 @@
     </div>
   </div>
 
+  <script src="/js/onboarding_wizard.js?v=5.0"></script>
   <script src="/js/companion.js?v=5.0"></script>
 </body>
 </html>

@@ -1,5 +1,7 @@
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
+const { execFile } = require('child_process');
 
 function sendJson(res, status, data) {
   res.writeHead(status, {
@@ -82,6 +84,54 @@ function handleCompanionsRoutes(req, res, publicDir) {
     } catch (err) {
       sendJson(res, 500, { error: err.message });
     }
+    return true;
+  }
+
+  // ZIP-Import: POST /api/companions/import
+  if (req.url === '/api/companions/import' && req.method === 'POST') {
+    let body = '';
+    let aborted = false;
+    const MAX_ZIP_B64 = 68 * 1024 * 1024;
+    req.on('data', chunk => {
+      if (body.length + chunk.length > MAX_ZIP_B64) {
+        aborted = true;
+        sendJson(res, 413, { error: 'ZIP-Paket zu groß (max. 50 MB)' });
+        req.destroy();
+        return;
+      }
+      body += chunk;
+    });
+    req.on('end', () => {
+      if (aborted) return;
+      try {
+        const payload = JSON.parse(body || '{}');
+        const rawB64 = String(payload.dataBase64 || '').replace(/^data:[^;]+;base64,/, '');
+        const buf = Buffer.from(rawB64, 'base64');
+        if (!buf.length) return sendJson(res, 400, { error: 'Leere ZIP-Datei' });
+
+        const tmpDir = path.join(publicDir, '..', 'storage', 'uploads_temp');
+        fs.mkdirSync(tmpDir, { recursive: true });
+        const zipFile = path.join(tmpDir, `import_${crypto.randomBytes(4).toString('hex')}.zip`);
+        fs.writeFileSync(zipFile, buf);
+
+        const pyScript = path.join(publicDir, '..', 'tools', 'import_companion_zip.py');
+        const companionsRoot = path.join(publicDir, 'companions');
+        execFile('python3', [pyScript, zipFile, companionsRoot], { timeout: 15000 }, (err, stdout, stderr) => {
+          try { fs.unlinkSync(zipFile); } catch (e) {}
+          if (err) {
+            return sendJson(res, 400, { error: (stderr || err.message || 'ZIP-Import fehlgeschlagen').trim() });
+          }
+          try {
+            const info = JSON.parse(stdout.trim());
+            sendJson(res, 200, { status: 'ok', ...info });
+          } catch (e) {
+            sendJson(res, 200, { status: 'ok' });
+          }
+        });
+      } catch (err) {
+        sendJson(res, 400, { error: err.message });
+      }
+    });
     return true;
   }
 

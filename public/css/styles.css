@@ -2023,3 +2023,71 @@ html, body {
   }
 }
 
+
+/* Phase 2: Multimodal Upload & Onboarding Wizard */
+.input-card {
+  position: relative;
+}
+.attach-btn {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #a3be8c;
+  background: rgba(163, 190, 140, 0.12);
+  border-radius: 10px;
+}
+.attach-btn:hover {
+  background: rgba(163, 190, 140, 0.25);
+}
+.media-preview-bar {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(24, 28, 36, 0.96);
+  border: 1px solid rgba(136, 192, 208, 0.35);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+  color: #eceff4;
+  z-index: 20;
+}
+.media-chip-remove {
+  background: none;
+  border: none;
+  color: #bf616a;
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0 4px;
+}
+.onboarding-card {
+  max-width: 460px;
+}
+.wizard-step-pill {
+  font-size: 0.78rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(136, 192, 208, 0.18);
+  color: #88c0d0;
+}
+.wizard-hint {
+  font-size: 0.82rem;
+  color: #9aa5b1;
+  margin-top: 0;
+}
+.wizard-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px 18px;
+  gap: 10px;
+}
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: #eceff4;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  padding: 9px 16px;
+  cursor: pointer;
+}

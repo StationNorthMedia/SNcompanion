@@ -6,10 +6,18 @@ const path = require('path');
 const os = require('os');
 const { handleCompanionsRoutes } = require('./src/routes/companions');
 const { handleCapabilitiesRoute } = require('./src/routes/capabilities');
+const { handleSetupRoutes } = require('./src/routes/setup');
+const { handleMemoryRoutes, getMemoryPromptBlock } = require('./src/routes/memory');
+const { handleTasksRoutes } = require('./src/routes/tasks');
+const { handleMediaRoutes, readUploadedMedia } = require('./src/routes/media');
+const { CacheManager } = require('./src/services/cache_manager');
 
 const PORT = 3000;
 const HTTPS_PORT = 3443;
 const PUBLIC_DIR = path.join(__dirname, 'public');
+const STORAGE_DIR = path.join(__dirname, 'storage');
+const DATA_DIR = path.join(__dirname, 'data');
+const cacheManager = new CacheManager(STORAGE_DIR);
 
 const LOGS_DIR = path.join(__dirname, 'logs');
 if (!fs.existsSync(LOGS_DIR)) {
@@ -253,6 +261,20 @@ const requestHandler = (req, res) => {
         else voiceName = 'Aoede';
       }
 
+      // 0. Check TTS Cache (SHA-256)
+      const cachedTts = cacheManager.getTts(companion, voiceName, lang, cleanText);
+      if (cachedTts) {
+        res.writeHead(200, {
+          'Content-Type': cachedTts.contentType,
+          'Content-Length': cachedTts.buffer.length,
+          'X-Cache': 'HIT',
+          'Cache-Control': 'public, max-age=86400',
+          'Access-Control-Allow-Origin': '*'
+        });
+        res.end(cachedTts.buffer);
+        return;
+      }
+
       // If API key is available, use Gemini Native Neural TTS (Studio Quality!)
       if (apiKey) {
         const postData = JSON.stringify({
@@ -286,9 +308,11 @@ const requestHandler = (req, res) => {
                 if (inline && inline.data) {
                   const rawBuf = Buffer.from(inline.data, 'base64');
                   const wav = (rawBuf.subarray(0, 4).toString() === 'RIFF') ? rawBuf : pcmToWav(rawBuf, 24000, 1, 16);
+                  cacheManager.setTts(companion, voiceName, lang, cleanText, wav, 'audio/wav');
                   res.writeHead(200, {
                     'Content-Type': 'audio/wav',
                     'Content-Length': wav.length,
+                    'X-Cache': 'MISS',
                     'Cache-Control': 'public, max-age=86400',
                     'Access-Control-Allow-Origin': '*'
                   });
@@ -597,6 +621,12 @@ function getLocalScenarioResponse(prompt, companion = 'lyra') {
   // Endpoint: GET /api/capabilities (Prüft API-Key-Rechte ohne Key-Leak)
   if (handleCapabilitiesRoute(req, res, serverConfig)) return;
 
+  // Phase 2 Routen: Setup-Wizard, Langzeit-Gedächtnis, persistente Tasks, Medien-Upload
+  if (handleSetupRoutes(req, res, { storageDir: STORAGE_DIR, dataDir: DATA_DIR, configFile: CONFIG_FILE, serverConfig })) return;
+  if (handleMemoryRoutes(req, res, STORAGE_DIR)) return;
+  if (handleTasksRoutes(req, res, STORAGE_DIR)) return;
+  if (handleMediaRoutes(req, res, STORAGE_DIR)) return;
+
   // Endpoint: GET /api/config (Liefert Status & Modell – NIEMALS den API-Key!)
   if (req.url === '/api/config' && req.method === 'GET') {
     const hasKey = Boolean(serverConfig.apiKey || process.env.GEMINI_API_KEY);
@@ -807,7 +837,7 @@ WICHTIG FÜR STATION NORTH & DIE FIGUREN:
 MERKE: Wenn die Frage nicht ganz eindeutig zu einem Spezialgebiet gehört, wähle IMMER [SCENE:persona_casual].`;
 
           const snMatch = findStationNorthMatch(prompt);
-          let dynamicInstruction = systemInstruction;
+          let dynamicInstruction = systemInstruction + getMemoryPromptBlock(STORAGE_DIR);
           if (snMatch) {
             dynamicInstruction += `\n\n[AUTHENTISCHES HINTERGRUNDWISSEN AUS DEM STATION NORTH MASTER-LEXIKON:\nTyp: ${snMatch.type}\nTitel: ${snMatch.title}\nInhalt: ${snMatch.text.slice(0, 600)}\nVerwende diese Details sehr gerne in deiner Antwort, um Lyras tiefes Insider-Wissen über Station North, Manjaro Lounge und die Musik zu zeigen!]`;
           }
@@ -820,9 +850,16 @@ MERKE: Wenn die Frage nicht ganz eindeutig zu einem Spezialgebiet gehört, wähl
               parts: [{ text: msg.text }]
             });
           });
+          const userParts = [{ text: prompt }];
+          if (payload.mediaId) {
+            const media = readUploadedMedia(STORAGE_DIR, payload.mediaId);
+            if (media) {
+              userParts.push({ inlineData: { mimeType: media.mimeType, data: media.dataBase64 } });
+            }
+          }
           contents.push({
             role: 'user',
-            parts: [{ text: prompt }]
+            parts: userParts
           });
 
           let targetModel = model || 'gemini-3.5-flash-lite';

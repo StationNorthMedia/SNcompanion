@@ -1,0 +1,26 @@
+[
+  {
+    "id": "demo_werkstatt",
+    "companion": "the_boss",
+    "sceneKey": "persona_mechanic",
+    "title": "B6 Werkstatt-Check",
+    "question": "Mein Audi A4 B6 ruckelt im Leerlauf leicht. Worauf sollte ich zuerst schauen?",
+    "reply": "Ganz ruhig: Beim B6 sind im Leerlauf meistens Unterdruckschläuche, die Kurbelgehäuseentlüftung oder eine Zündspule fällig. Ich habe schon den Drehmomentschlüssel geholt – lass uns zuerst den Fehlerspeicher auslesen."
+  },
+  {
+    "id": "demo_kueche",
+    "companion": "lyra",
+    "sceneKey": "persona_chef",
+    "title": "Schnelle Küche (Pfannkuchen)",
+    "question": "Wie mache ich perfekte, fluffige Pfannkuchen?",
+    "reply": "200 g Mehl, 2 Eier, 300 ml Milch und eine Prise Salz glattrühren, 10 Minuten quellen lassen und in guter Butter goldgelb ausbacken!"
+  },
+  {
+    "id": "demo_studio",
+    "companion": "the_queen",
+    "sceneKey": "persona_dj",
+    "title": "Studio 1 Vinyl-Session",
+    "question": "Welchen Sound legen wir heute Abend in der Manjaro Lounge auf?",
+    "reply": "Wir starten warm mit klassischem 90s Boom-Bap auf 12-Zoll-Vinyl und gleiten danach in späte Soul-Grooves. Setz dich hin und fühl die Frequenz."
+  }
+]

@@ -333,18 +333,24 @@ class CompanionEngine {
     this.loadTasks();
     this.loadSessions();
     this.setupUI();
+    this.setupMediaAndImport();
     
-    // Server-Status & Modell abrufen (Keys bleiben ausschließlich auf dem Server)
-    fetch('/api/config').then(r => r.json()).then(cfg => {
-      if (cfg) {
-        this.serverConfigured = Boolean(cfg.configured);
-        if (cfg.model) {
-          this.model = cfg.model;
+    // Server-Status, Capabilities & Modell abrufen (Keys bleiben ausschließlich auf dem Server)
+    fetch('/api/capabilities').then(r => r.json()).then(cap => {
+      if (cap) {
+        this.capabilities = cap.capabilities || {};
+        this.serverConfigured = Boolean(cap.configured);
+        if (cap.model) {
+          this.model = cap.model;
           localStorage.setItem('gemini_model', this.model);
         }
         this.updateModelStatus(this.serverConfigured);
       }
     }).catch(() => {});
+
+    if (window.OnboardingWizard) {
+      new window.OnboardingWizard(this).checkAndRun();
+    }
 
     this.setupSpeech();
     this.applyLanguage(this.currentLanguage);
@@ -1887,6 +1893,117 @@ class CompanionEngine {
     this.updateModelStatus();
   }
 
+  setupMediaAndImport() {
+    this.pendingMedia = null;
+    const attachBtn = document.getElementById('attachMediaBtn');
+    const fileInput = document.getElementById('mediaFileInput');
+    const previewBar = document.getElementById('mediaPreviewBar');
+
+    const renderMediaChip = () => {
+      if (!previewBar) return;
+      if (!this.pendingMedia) {
+        previewBar.style.display = 'none';
+        previewBar.innerHTML = '';
+        return;
+      }
+      const icon = this.pendingMedia.mimeType.startsWith('audio/') ? '🎵' : '🖼️';
+      previewBar.style.display = 'flex';
+      previewBar.innerHTML = `<span>${icon} ${this.pendingMedia.filename}</span><button type="button" class="media-chip-remove" title="Entfernen">✕</button>`;
+      previewBar.querySelector('.media-chip-remove')?.addEventListener('click', () => {
+        this.pendingMedia = null;
+        renderMediaChip();
+      });
+    };
+
+    if (attachBtn && fileInput) {
+      attachBtn.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', async () => {
+        const file = fileInput.files?.[0];
+        fileInput.value = '';
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const res = await fetch('/api/media/upload', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                filename: file.name,
+                mimeType: file.type || 'application/octet-stream',
+                dataBase64: reader.result
+              })
+            });
+            const data = await res.json();
+            if (res.ok && data.mediaId) {
+              this.pendingMedia = data;
+              renderMediaChip();
+            } else {
+              alert(data.error || 'Upload fehlgeschlagen');
+            }
+          } catch (err) {
+            alert('Upload-Fehler: ' + err.message);
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    this._clearPendingMedia = () => {
+      this.pendingMedia = null;
+      renderMediaChip();
+    };
+
+    // ZIP-Import für neue Companions in den Einstellungen
+    const zipInput = document.getElementById('companionZipInput');
+    const importBtn = document.getElementById('importCompanionBtn');
+    const importStatus = document.getElementById('importCompanionStatus');
+    if (importBtn && zipInput) {
+      importBtn.addEventListener('click', () => {
+        const file = zipInput.files?.[0];
+        if (!file) {
+          if (importStatus) {
+            importStatus.style.display = 'block';
+            importStatus.className = 'api-key-test-feedback error';
+            importStatus.textContent = 'Bitte zuerst eine .zip-Datei auswählen.';
+          }
+          return;
+        }
+        importBtn.disabled = true;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const res = await fetch('/api/companions/import', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ dataBase64: reader.result })
+            });
+            const out = await res.json();
+            if (res.ok) {
+              await this.loadCompanions();
+              await this.loadAssets();
+              if (importStatus) {
+                importStatus.style.display = 'block';
+                importStatus.className = 'api-key-test-feedback success';
+                importStatus.textContent = `✅ Companion "${out.name || out.id}" importiert und bereit!`;
+              }
+              zipInput.value = '';
+            } else {
+              throw new Error(out.error || 'Import fehlgeschlagen');
+            }
+          } catch (err) {
+            if (importStatus) {
+              importStatus.style.display = 'block';
+              importStatus.className = 'api-key-test-feedback error';
+              importStatus.textContent = `❌ ${err.message}`;
+            }
+          } finally {
+            importBtn.disabled = false;
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+  }
+
   updateModelStatus(isValid = null) {
     const statusText = document.getElementById('apiKeyStatusText');
     if (!statusText) return;
@@ -1907,9 +2024,14 @@ class CompanionEngine {
   async handleUserSend() {
     const input = document.getElementById('userInput');
     if (!input) return;
-    const text = input.value.trim();
-    if (!text) return;
+    let text = input.value.trim();
+    const attachedMediaId = this.pendingMedia ? this.pendingMedia.mediaId : null;
+    if (!text && !attachedMediaId) return;
+    if (!text && attachedMediaId) {
+      text = `Analysiere bitte diese angehängte Datei (${this.pendingMedia.filename}).`;
+    }
     input.value = '';
+    if (this._clearPendingMedia) this._clearPendingMedia();
 
     const timeStr = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
     const current = this.sessions.find(s => s.id === this.currentSessionId);
@@ -2021,7 +2143,7 @@ class CompanionEngine {
         body: JSON.stringify({
           prompt: text,
           history: history,
-          apiKey: this.apiKey,
+          mediaId: attachedMediaId,
           model: this.model,
           companion: this.currentCompanionId
         })

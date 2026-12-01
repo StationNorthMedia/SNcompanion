@@ -1,0 +1,26 @@
+[
+  {
+    "id": "demo_workshop",
+    "companion": "the_boss",
+    "sceneKey": "persona_mechanic",
+    "title": "B6 Garage Check",
+    "question": "My Audi A4 B6 has a slight rough idle. Where should I look first?",
+    "reply": "Stay calm: on a B6, a rough idle usually points to vacuum hoses, the PCV valve, or an aging ignition coil. Grab the torque wrench and let's scan the fault codes first."
+  },
+  {
+    "id": "demo_kitchen",
+    "companion": "lyra",
+    "sceneKey": "persona_chef",
+    "title": "Quick Kitchen (Pancakes)",
+    "question": "How do I make fluffy golden pancakes?",
+    "reply": "Whisk 200 g flour, 2 eggs, 300 ml milk, and a pinch of salt until smooth, let the batter rest 10 minutes, and fry in butter until golden!"
+  },
+  {
+    "id": "demo_studio",
+    "companion": "the_queen",
+    "sceneKey": "persona_dj",
+    "title": "Studio 1 Vinyl Session",
+    "question": "What vibe are we spinning tonight in the Manjaro Lounge?",
+    "reply": "We're kicking off warm with classic 90s boom-bap on 12-inch vinyl before drifting into late-night soul grooves. Lean back and feel the frequency."
+  }
+]
