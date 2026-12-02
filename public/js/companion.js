@@ -821,15 +821,34 @@ class CompanionEngine {
   }
 
   // Erkennung natürlicher Sprache für Timer und Erinnerungen
+  guessTaskSceneKey(combinedText) {
+    const combined = String(combinedText || '').toLowerCase();
+    if (/ofen|kochen|pizza|nudeln|kuchen|essen|tee|kaffee|suppe|herd|backen/i.test(combined)) {
+      return 'persona_chef';
+    }
+    if (/paket|päckchen|dhl|lieferung|kurier|post/i.test(combined)) {
+      return 'persona_delivery';
+    }
+    if (/auto|werkstatt|öl|reifen|motor|p0300|bremse|felge/i.test(combined)) {
+      return 'persona_mechanic';
+    }
+    if (/arzt|medizin|tablette|pille|gesundheit|kopfschmerz/i.test(combined)) {
+      return 'persona_doctor';
+    }
+    if (/code|bug|server|terminal|deploy|git/i.test(combined)) {
+      return 'persona_developer';
+    }
+    if (/einkauf|supermarkt|shopping|besorgen/i.test(combined)) {
+      return 'persona_shopping';
+    }
+    return 'persona_casual';
+  }
+
   parseTaskCommand(text) {
     if (!text) return null;
     const lower = text.toLowerCase().trim();
 
-    // Regex für natürliche deutsche Formulierungen:
-    // "Erinnere mich in 10 Minuten an den Ofen"
-    // "Sag mir in 5 Min Bescheid, dass ich den Ofen ausstellen muss"
-    // "Stell einen Timer auf 15 Minuten für die Pizza"
-    // "Timer 10 Minuten Ofen"
+    // 1. Relative Zeitangaben ("Erinnere mich in 10 Minuten an den Ofen", "Timer 15 Min Pizza")
     const pattern = /(?:erinner(?:e|n)?\s+(?:mich\s+)?|sag\s+(?:mir\s+)?|stell(?:e)?\s+(?:einen?\s+)?timer\s+(?:auf\s+)?|timer\s+)(?:in\s+|auf\s+)?(\d+)\s*(?:minuten?|min|m|stunden?|h|sekunden?|sek|s)?\s*(?:bescheid,?\s*(?:dass\s+ich\s+)?)?(?:an|für|wegen|dass)?\s*(.*)/i;
     const match = lower.match(pattern);
 
@@ -852,22 +871,38 @@ class CompanionEngine {
       if (!title) title = 'Erinnerung';
       title = title.charAt(0).toUpperCase() + title.slice(1);
 
-      // Passendes Outfit automatisch erraten
-      let sceneKey = 'persona_casual';
-      const combined = (title + ' ' + lower);
-      if (/ofen|kochen|pizza|nudeln|kuchen|essen|tee|kaffee|suppe|herd|backen/i.test(combined)) {
-        sceneKey = 'persona_chef';
-      } else if (/paket|päckchen|dhl|lieferung|kurier|post/i.test(combined)) {
-        sceneKey = 'persona_delivery';
-      } else if (/auto|werkstatt|öl|reifen|motor|p0300|bremse/i.test(combined)) {
-        sceneKey = 'persona_mechanic';
-      } else if (/arzt|medizin|tablette|pille|termin|gesundheit|kopfschmerz/i.test(combined)) {
-        sceneKey = 'persona_doctor';
-      } else if (/code|bug|server|terminal|deploy|git/i.test(combined)) {
-        sceneKey = 'persona_developer';
-      }
+      return { title, minutes, sceneKey: this.guessTaskSceneKey(`${title} ${lower}`) };
+    }
 
-      return { title, minutes, sceneKey };
+    // 2. Absolute Uhrzeiten ("um 10 Uhr muss ich beim Reifen wechseln ... musst du mich daran erinnern")
+    const hasReminderCue = /(erinner|bescheid|termin|wecker|timer|aufgabe|merk(?:e|st)?\s+dir)/i.test(lower);
+    const timeMatch = lower.match(/\bum\s+(\d{1,2})(?::(\d{2}))?\s*(?:uhr)?\b/i);
+    if (hasReminderCue && timeMatch) {
+      const hour = parseInt(timeMatch[1], 10);
+      const minute = timeMatch[2] ? parseInt(timeMatch[2], 10) : 0;
+      if (hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59) {
+        const now = new Date();
+        const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, minute, 0, 0);
+        if (target.getTime() <= now.getTime()) {
+          target.setDate(target.getDate() + 1);
+        }
+        const minutes = Math.max(1, Math.round((target.getTime() - now.getTime()) / 60000));
+        const clockLabel = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+
+        let title = String(text)
+          .replace(/\bum\s+\d{1,2}(?::\d{2})?\s*(?:uhr)?\b/ig, ' ')
+          .replace(/(?:kannst|musst|sollst|wirst)\s+du\s+mich\s+(?:bitte\s+)?(?:daran\s+)?erinnern\??/ig, ' ')
+          .replace(/(?:erinnere|erinnern)\s+(?:du\s+)?mich\s*(?:bitte\s+)?(?:daran|an|wegen)?/ig, ' ')
+          .replace(/(?:sag|gib)\s+mir\s+(?:bitte\s+)?bescheid(?:\s*,?\s*dass)?/ig, ' ')
+          .replace(/\b(?:muss|soll)\s+ich\b/ig, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .replace(/^[,.\s]+|[,.\s]+$/g, '');
+        if (!title) title = `Termin um ${clockLabel} Uhr`;
+        title = title.charAt(0).toUpperCase() + title.slice(1);
+
+        return { title, minutes, clockLabel, sceneKey: this.guessTaskSceneKey(`${title} ${lower}`) };
+      }
     }
 
     return null;
@@ -2230,8 +2265,14 @@ class CompanionEngine {
       if (taskInfo.sceneKey && this.scenes[taskInfo.sceneKey]) {
         this.switchScene(taskInfo.sceneKey, null);
       }
-      const replyText = `⏱️ **Aufgabe notiert:** "${taskInfo.title}" in **${taskInfo.minutes} Minuten**.\nIch gebe dir lautstark Bescheid, sobald der Timer abgelaufen ist!`;
-      const spokenText = `Alles klar! Ich habe mir die Aufgabe notiert: ${taskInfo.title} in ${taskInfo.minutes} Minuten. Ich gebe dir Bescheid!`;
+      const timeInfoMd = taskInfo.clockLabel
+        ? `um **${taskInfo.clockLabel} Uhr** (in ca. **${taskInfo.minutes} Minuten**)`
+        : `in **${taskInfo.minutes} Minuten**`;
+      const timeInfoSpoken = taskInfo.clockLabel
+        ? `um ${taskInfo.clockLabel} Uhr`
+        : `in ${taskInfo.minutes} Minuten`;
+      const replyText = `⏱️ **Aufgabe notiert:** "${taskInfo.title}" ${timeInfoMd}.\nIch gebe dir lautstark Bescheid, sobald der Termin fällig ist!`;
+      const spokenText = `Alles klar! Ich habe mir die Aufgabe notiert: ${taskInfo.title} ${timeInfoSpoken}. Ich gebe dir Bescheid!`;
       const taskTime = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 
       if (userMsgObj) userMsgObj.sceneKey = taskInfo.sceneKey;
@@ -2259,7 +2300,7 @@ class CompanionEngine {
           companionId: this.currentCompanionId,
           time: taskTime
         });
-        this.saveSessions();
+        this.updateSessionTitleAndScene(current, text, taskInfo.sceneKey);
       }
 
       const ph = document.getElementById('signalChatPlaceholder');
