@@ -8,6 +8,7 @@ const jellyfinPlugin = require('../plugins/jellyfin');
 const navidromePlugin = require('../plugins/navidrome');
 const navigationPlugin = require('../plugins/navigation');
 const websearchPlugin = require('../plugins/websearch');
+const dunsPlugin = require('../plugins/duns_lookup');
 
 const INTEGRATION_PLUGINS = [
   weatherPlugin,
@@ -15,7 +16,8 @@ const INTEGRATION_PLUGINS = [
   jellyfinPlugin,
   navidromePlugin,
   navigationPlugin,
-  websearchPlugin
+  websearchPlugin,
+  dunsPlugin
 ];
 
 function getStoreFile(storageDir) {
