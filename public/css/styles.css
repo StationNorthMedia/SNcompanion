@@ -2406,3 +2406,74 @@ html, body {
   text-decoration: line-through;
   opacity: 0.6;
 }
+
+/* ========================================================
+   10. NAVIGATION OPENSTREETMAP CARD & COPILOT HANDOFF
+   ======================================================== */
+.nav-map-card {
+  margin-top: 10px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(136, 192, 208, 0.3);
+  background: rgba(15, 23, 42, 0.65);
+}
+
+.nav-map-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  border-bottom: 1px solid rgba(136, 192, 208, 0.16);
+}
+
+.nav-map-title {
+  font-weight: 600;
+  color: var(--nord8, #88c0d0);
+}
+
+.nav-map-meta {
+  font-size: 11.5px;
+  color: var(--nord14, #a3be8c);
+  font-weight: 600;
+}
+
+.nav-map-frame {
+  display: block;
+  width: 100%;
+  height: 200px;
+  border: 0;
+  background: #1e293b;
+}
+
+.nav-map-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+}
+
+.nav-map-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.nav-map-btn.primary {
+  background: var(--nord8, #88c0d0);
+  color: #1e2430;
+}
+
+.nav-map-btn.secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e5e9f0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}

@@ -13,7 +13,7 @@ const { handleMemoryRoutes, getMemoryPromptBlock } = require('./src/routes/memor
 const { handleTasksRoutes } = require('./src/routes/tasks');
 const { handleMediaRoutes, readUploadedMedia } = require('./src/routes/media');
 const { handleStationNorthStreamRoutes } = require('./src/plugins/station_north_stream');
-const { handleIntegrationsRoutes, getIntegrationContextForChat } = require('./src/routes/integrations');
+const { handleIntegrationsRoutes, getIntegrationContextForChat, resolveNavigation } = require('./src/routes/integrations');
 const { CacheManager } = require('./src/services/cache_manager');
 const { SessionKeyStore } = require('./src/services/session_keys');
 const { TaskScheduler } = require('./src/services/task_scheduler');
@@ -529,7 +529,7 @@ function getLocalScenarioResponse(prompt, companion = 'lyra') {
             }, (apiRes) => {
               let apiData = '';
               apiRes.on('data', d => { apiData += d; });
-              apiRes.on('end', () => {
+              apiRes.on('end', async () => {
                 try {
                   const json = JSON.parse(apiData);
                   resolve({ success: !json.error, statusCode: apiRes.statusCode, json });
@@ -958,7 +958,7 @@ Wenn der Nutzer dich im Gespräch bittet, einen zuvor besprochenen oder genannte
 - [PLAY_NAVIDROME:<Songtitel oder Künstler>]`;
 
           const snMatch = findStationNorthMatch(prompt);
-          const integrationCtx = await getIntegrationContextForChat(STORAGE_DIR, sessionKeys.getSessionId(req) || 'default', prompt, history);
+          const integrationCtx = await getIntegrationContextForChat(STORAGE_DIR, sessionKeys.getSessionId(req) || 'default', prompt, history, { coords: payload.coords || null });
           let dynamicInstruction = systemInstruction + getMemoryPromptBlock(STORAGE_DIR) + integrationCtx;
           if (snMatch) {
             dynamicInstruction += `\n\n[AUTHENTISCHES HINTERGRUNDWISSEN AUS DEM STATION NORTH MASTER-LEXIKON:\nTyp: ${snMatch.type}\nTitel: ${snMatch.title}\nInhalt: ${snMatch.text.slice(0, 600)}\nVerwende diese Details sehr gerne in deiner Antwort, um Lyras tiefes Insider-Wissen über Station North, Manjaro Lounge und die Musik zu zeigen!]`;
@@ -1017,7 +1017,7 @@ Wenn der Nutzer dich im Gespräch bittet, einen zuvor besprochenen oder genannte
             }, (apiRes) => {
               let apiData = '';
               apiRes.on('data', d => { apiData += d; });
-              apiRes.on('end', () => {
+              apiRes.on('end', async () => {
                 try {
                   const json = JSON.parse(apiData);
                   if (json.error) {
@@ -1080,6 +1080,16 @@ Wenn der Nutzer dich im Gespräch bittet, einen zuvor besprochenen oder genannte
                   rawText = rawText.replace(playMatch[0], '').trim();
                 }
 
+                // Extract optional Navigation tag ([NAVIGATE:...])
+                let navigateAction = null;
+                const navMatch = rawText.match(/\[NAVIGATE:([^\]]+)\]/i);
+                if (navMatch) {
+                  try {
+                    navigateAction = await resolveNavigation(navMatch[1].trim(), payload.coords || null);
+                  } catch (e) {}
+                  rawText = rawText.replace(navMatch[0], '').trim();
+                }
+
                 // Extract Scene tag
                 let scene = 'persona_casual';
                 let reply = rawText;
@@ -1103,12 +1113,12 @@ Wenn der Nutzer dich im Gespräch bittet, einen zuvor besprochenen oder genannte
                   }
                 }
 
-                logEvent('chat', 'gemini_success', { prompt, model, scene, realAI: true, replyLength: reply.length, playAction });
+                logEvent('chat', 'gemini_success', { prompt, model, scene, realAI: true, replyLength: reply.length, playAction, navigateAction: navigateAction ? navigateAction.query : null });
                 res.writeHead(200, {
                   'Content-Type': 'application/json',
                   'Access-Control-Allow-Origin': '*'
                 });
-                res.end(JSON.stringify({ reply, spoken: reply, scene, playAction, model, realAI: true }));
+                res.end(JSON.stringify({ reply, spoken: reply, scene, playAction, navigateAction, model, realAI: true }));
               } catch (parseErr) {
                 res.writeHead(500, { 'Content-Type': 'application/json' });
                 res.end(JSON.stringify({ error: 'Parse Error: ' + parseErr.message }));

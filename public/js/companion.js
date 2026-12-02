@@ -1303,7 +1303,7 @@ class CompanionEngine {
         sceneKey = (msg.role === 'model' && i === 0) ? 'persona_casual' : (this.detectSceneFromText(msg.text) || current.sceneKey || 'persona_casual');
       }
 
-      this.appendMessageToDOM(msg.role, msg.text, msg.time, sceneKey, replyToSpeak, msg.companionId);
+      this.appendMessageToDOM(msg.role, msg.text, msg.time, sceneKey, replyToSpeak, msg.companionId, msg.navigateAction ? { navigateAction: msg.navigateAction } : null);
     }
 
     chatFeed.scrollTop = chatFeed.scrollHeight;
@@ -1321,7 +1321,7 @@ class CompanionEngine {
     return `${icon} ${badgeText}`;
   }
 
-  appendMessageToDOM(role, text, timeStr, sceneKey, spokenText, companionId = this.currentCompanionId) {
+  appendMessageToDOM(role, text, timeStr, sceneKey, spokenText, companionId = this.currentCompanionId, extra = null) {
     const chatFeed = document.getElementById('chatFeed');
     if (!chatFeed) return;
 
@@ -1390,6 +1390,30 @@ class CompanionEngine {
         <div class="msg-body">${this.formatMarkdown(text)}</div>
       `;
 
+      if (extra && extra.navigateAction && extra.navigateAction.osmEmbedUrl) {
+        const nav = extra.navigateAction;
+        const bodyEl = msg.querySelector('.msg-body');
+        if (bodyEl) {
+          const routeMeta = (nav.distanceKm !== null && nav.durationMin !== null)
+            ? `<span class="nav-map-meta">🚗 ${this.escapeHtml(String(nav.distanceKm))} km · ca. ${this.escapeHtml(String(nav.durationMin))} Min.</span>`
+            : '';
+          const card = document.createElement('div');
+          card.className = 'nav-map-card';
+          card.innerHTML = `
+            <div class="nav-map-header">
+              <span class="nav-map-title">📍 ${this.escapeHtml(nav.label || nav.query || 'Ziel')}</span>
+              ${routeMeta}
+            </div>
+            <iframe class="nav-map-frame" src="${this.escapeHtml(nav.osmEmbedUrl)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="OpenStreetMap Zielkarte"></iframe>
+            <div class="nav-map-actions">
+              <a class="nav-map-btn primary" href="${this.escapeHtml(nav.googleMapsUrl)}" target="_blank" rel="noopener">🧭 An Google Maps (Copilot) übergeben</a>
+              <a class="nav-map-btn secondary" href="${this.escapeHtml(nav.osmLinkUrl || nav.osmEmbedUrl)}" target="_blank" rel="noopener">🗺️ OpenStreetMap</a>
+            </div>
+          `;
+          bodyEl.appendChild(card);
+        }
+      }
+
       // 1. Klick auf den Begleiter-Badge: Sofort zu diesem Begleiter wechseln
       const compBadgeEl = msg.querySelector('.msg-companion-tag');
       if (compBadgeEl) {
@@ -1449,7 +1473,7 @@ class CompanionEngine {
       msg.addEventListener('click', (e) => {
         const sel = window.getSelection();
         if (sel && sel.toString().length > 0) return;
-        if (e.target.tagName === 'A' || e.target.tagName === 'BUTTON' || e.target.closest('button') || e.target.closest('.msg-companion-tag') || e.target.closest('.msg-persona-badge')) return;
+        if (e.target.tagName === 'A' || e.target.tagName === 'BUTTON' || e.target.closest('button') || e.target.closest('.msg-companion-tag') || e.target.closest('.msg-persona-badge') || e.target.closest('.nav-map-card')) return;
         replayAction();
       });
 
@@ -2187,6 +2211,64 @@ class CompanionEngine {
   }
 
   // =========================================================================
+  // NAVIGATION (GPS-Standort + Google-Maps-Copilot-Übergabe)
+  // =========================================================================
+  getQuickGeolocation(timeoutMs = 2500) {
+    if (this.lastCoords && (Date.now() - this.lastCoords.ts) < 120000) {
+      return Promise.resolve({ lat: this.lastCoords.lat, lon: this.lastCoords.lon });
+    }
+    if (!navigator.geolocation) return Promise.resolve(null);
+    return new Promise((resolve) => {
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (!settled) { settled = true; resolve(null); }
+      }, timeoutMs);
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          const coords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+          this.lastCoords = { ...coords, ts: Date.now() };
+          resolve(coords);
+        },
+        () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve(null);
+        },
+        { enableHighAccuracy: false, timeout: timeoutMs, maximumAge: 60000 }
+      );
+    });
+  }
+
+  handlePendingNavigationConfirmation(text, currentSession) {
+    if (!this.pendingNavigation) return false;
+    const t = String(text || '').trim().toLowerCase();
+    if (/\b(nein|nicht|abbrechen|stop|stopp|egal|lass)\b/i.test(t)) {
+      this.pendingNavigation = null;
+      return false;
+    }
+    if (!/(^|\b)(ja|jup|klar|gerne|mach|weiterreichen|weiter|kollegen|google|starten|navigier|los|okay|ok)(\b|$)/i.test(t)) {
+      return false;
+    }
+    const nav = this.pendingNavigation;
+    this.pendingNavigation = null;
+    try { window.open(nav.googleMapsUrl, '_blank', 'noopener'); } catch (e) {}
+    const reply = `🧭 Alles klar! Ich übergebe dich an meinen Kollegen von Google Maps (**${nav.query || 'Ziel'}**) – gute Fahrt!`;
+    const spoken = `Alles klar! Ich übergebe dich an meinen Kollegen von Google Maps. Gute Fahrt!`;
+    const replyTime = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    if (currentSession) {
+      currentSession.messages.push({ role: 'model', text: reply, spoken, sceneKey: this.currentSceneKey, companionId: this.currentCompanionId, time: replyTime, navigateAction: nav });
+      this.updateSessionTitleAndScene(currentSession, text, this.currentSceneKey || 'persona_casual');
+    }
+    this.appendMessageToDOM('model', reply, replyTime, this.currentSceneKey, spoken, this.currentCompanionId, { navigateAction: nav });
+    this.speak(spoken);
+    return true;
+  }
+
+  // =========================================================================
   // BENUTZER-EINGABE & ANTWORT-VERARBEITUNG
   // =========================================================================
   async handleUserSend() {
@@ -2227,6 +2309,9 @@ class CompanionEngine {
     // 0. STATION NORTH RADIO & TV STEUERUNG (Mach Musik/Fernseher an/aus)
     const mediaCmdHandled = await this.handleStationNorthMediaCommand(text, current, timeStr);
     if (mediaCmdHandled) return;
+
+    // 0b. NAVIGATION COPILOT BESTÄTIGUNG ("Ja, weiterreichen an Google")
+    if (this.handlePendingNavigationConfirmation(text, current)) return;
 
     // 0. SIGNAL & WAVE HUD OVERLAY AKTIVIEREN
     this.showSignalWaveOverlay('transmit');
@@ -2315,6 +2400,8 @@ class CompanionEngine {
     // 2. Reguläre KI-Antwort über Node Backend /api/chat
     try {
       const history = current ? current.messages.slice(-6) : [];
+      const needsNavGps = /(navigier|navigation|navi\b|route|wegbeschreibung|fahr|bring mich|wie komme ich)/i.test(text);
+      const coords = needsNavGps ? await this.getQuickGeolocation() : null;
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -2322,6 +2409,7 @@ class CompanionEngine {
           prompt: text,
           history: history,
           mediaId: attachedMediaId,
+          coords: coords,
           model: this.model,
           companion: this.currentCompanionId
         })
@@ -2371,6 +2459,10 @@ class CompanionEngine {
         }
       }
 
+      if (data.navigateAction) {
+        this.pendingNavigation = data.navigateAction;
+      }
+
       if (current) {
         current.messages.push({
           role: 'model',
@@ -2378,7 +2470,8 @@ class CompanionEngine {
           spoken: spokenText,
           sceneKey: targetScene,
           companionId: this.currentCompanionId,
-          time: replyTime
+          time: replyTime,
+          navigateAction: data.navigateAction || null
         });
 
         // Automatische Thementitel-Generierung & Garderoben-Speicherung für neue Chats!
@@ -2388,7 +2481,7 @@ class CompanionEngine {
       const ph = document.getElementById('signalChatPlaceholder');
       if (ph) ph.remove();
 
-      this.appendMessageToDOM('model', reply, replyTime, targetScene, spokenText, this.currentCompanionId);
+      this.appendMessageToDOM('model', reply, replyTime, targetScene, spokenText, this.currentCompanionId, data.navigateAction ? { navigateAction: data.navigateAction } : null);
 
       // Passende Garderobe auswählen
       this.switchScene(targetScene, null);

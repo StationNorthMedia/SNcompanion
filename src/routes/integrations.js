@@ -6,12 +6,14 @@ const weatherPlugin = require('../plugins/weather');
 const icalPlugin = require('../plugins/ical');
 const jellyfinPlugin = require('../plugins/jellyfin');
 const navidromePlugin = require('../plugins/navidrome');
+const navigationPlugin = require('../plugins/navigation');
 
 const INTEGRATION_PLUGINS = [
   weatherPlugin,
   icalPlugin,
   jellyfinPlugin,
-  navidromePlugin
+  navidromePlugin,
+  navigationPlugin
 ];
 
 function getStoreFile(storageDir) {
@@ -153,12 +155,12 @@ async function handleIntegrationsRoutes(req, res, { storageDir, sessionKeys }) {
   return false;
 }
 
-async function getIntegrationContextForChat(storageDir, sid, promptText, history = []) {
+async function getIntegrationContextForChat(storageDir, sid, promptText, history = [], extra = {}) {
   const cfg = getUserIntegrations(storageDir, sid);
   const results = await Promise.all(
     INTEGRATION_PLUGINS.map(plugin =>
       typeof plugin.getChatContext === 'function'
-        ? plugin.getChatContext(cfg, promptText, history).catch(() => null)
+        ? plugin.getChatContext(cfg, promptText, history, extra).catch(() => null)
         : Promise.resolve(null)
     )
   );
@@ -172,5 +174,6 @@ module.exports = {
   getUserIntegrations,
   fetchWeatherSummary: weatherPlugin.fetchWeatherSummary,
   fetchCalendarSummary: icalPlugin.fetchCalendarSummary,
+  resolveNavigation: navigationPlugin.resolveNavigation,
   triggerWebhook
 };
