@@ -1486,8 +1486,14 @@ class CompanionEngine {
   formatMarkdown(str) {
     if (!str) return '';
     let html = this.escapeHtml(str);
-    html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a class="chat-link" href="$2" target="_blank" rel="noopener">$1</a>');
-    html = html.replace(/(^|[\s(>])(https?:\/\/[^\s<)]+)/g, '$1<a class="chat-link" href="$2" target="_blank" rel="noopener">$2</a>');
+    html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>"')]+)/g, (match, mdLabel, mdUrl, bareUrl) => {
+      if (mdLabel && mdUrl) {
+        return `<a class="chat-link" href="${mdUrl}" target="_blank" rel="noopener">🔗 ${mdLabel}</a>`;
+      }
+      const cleanUrl = bareUrl.replace(/[.,;:!?]+$/, '');
+      const trail = bareUrl.slice(cleanUrl.length);
+      return `<a class="chat-link" href="${cleanUrl}" target="_blank" rel="noopener">🔗 ${cleanUrl}</a>${trail}`;
+    });
     html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
     html = html.replace(/^\s*•\s+(.*$)/gim, '<li>$1</li>');
     html = html.replace(/^\s*-\s+(.*$)/gim, '<li>$1</li>');

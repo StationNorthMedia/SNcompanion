@@ -2414,8 +2414,9 @@ html, body {
   margin-top: 10px;
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid rgba(136, 192, 208, 0.3);
-  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid #4C566A;
+  background: #2E3440;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
 }
 
 .nav-map-header {
@@ -2424,35 +2425,39 @@ html, body {
   justify-content: space-between;
   align-items: center;
   gap: 6px;
-  padding: 8px 12px;
+  padding: 9px 12px;
   font-size: 12.5px;
-  border-bottom: 1px solid rgba(136, 192, 208, 0.16);
+  background: #3B4252;
+  border-bottom: 1px solid #4C566A;
 }
 
 .nav-map-title {
   font-weight: 600;
-  color: var(--nord8, #88c0d0);
+  color: #88C0D0;
 }
 
 .nav-map-meta {
   font-size: 11.5px;
-  color: var(--nord14, #a3be8c);
+  color: #A3BE8C;
   font-weight: 600;
 }
 
 .nav-map-frame {
   display: block;
   width: 100%;
-  height: 200px;
+  height: 210px;
   border: 0;
-  background: #1e293b;
+  background: #2E3440;
+  filter: invert(90%) hue-rotate(180deg) brightness(94%) contrast(90%) saturate(75%);
 }
 
 .nav-map-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 9px 12px;
+  background: #3B4252;
+  border-top: 1px solid #4C566A;
 }
 
 .nav-map-btn {
@@ -2465,21 +2470,41 @@ html, body {
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.nav-map-btn:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
 }
 
 .nav-map-btn.primary {
-  background: var(--nord8, #88c0d0);
-  color: #1e2430;
+  background: #88C0D0;
+  color: #2E3440;
 }
 
 .nav-map-btn.secondary {
-  background: rgba(255, 255, 255, 0.08);
-  color: #e5e9f0;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #434C5E;
+  color: #ECEFF4;
+  border: 1px solid #4C566A;
 }
 
 .chat-link {
-  color: var(--nord8, #88c0d0);
-  text-decoration: underline;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  margin: 1px 2px;
+  border-radius: 6px;
+  background: rgba(136, 192, 208, 0.14);
+  border: 1px solid rgba(136, 192, 208, 0.35);
+  color: #88C0D0;
+  font-weight: 500;
+  text-decoration: none;
   word-break: break-word;
+}
+
+.chat-link:hover {
+  background: rgba(136, 192, 208, 0.25);
+  color: #ECEFF4;
 }
