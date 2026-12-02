@@ -958,7 +958,8 @@ Wenn der Nutzer dich im Gespräch bittet, einen zuvor besprochenen oder genannte
 - [PLAY_NAVIDROME:<Songtitel oder Künstler>]`;
 
           const snMatch = findStationNorthMatch(prompt);
-          const integrationCtx = await getIntegrationContextForChat(STORAGE_DIR, sessionKeys.getSessionId(req) || 'default', prompt, history, { coords: payload.coords || null });
+          const navExtra = { coords: payload.coords || null, resolvedNav: null };
+          const integrationCtx = await getIntegrationContextForChat(STORAGE_DIR, sessionKeys.getSessionId(req) || 'default', prompt, history, navExtra);
           let dynamicInstruction = systemInstruction + getMemoryPromptBlock(STORAGE_DIR) + integrationCtx;
           if (snMatch) {
             dynamicInstruction += `\n\n[AUTHENTISCHES HINTERGRUNDWISSEN AUS DEM STATION NORTH MASTER-LEXIKON:\nTyp: ${snMatch.type}\nTitel: ${snMatch.title}\nInhalt: ${snMatch.text.slice(0, 600)}\nVerwende diese Details sehr gerne in deiner Antwort, um Lyras tiefes Insider-Wissen über Station North, Manjaro Lounge und die Musik zu zeigen!]`;
@@ -1080,13 +1081,15 @@ Wenn der Nutzer dich im Gespräch bittet, einen zuvor besprochenen oder genannte
                   rawText = rawText.replace(playMatch[0], '').trim();
                 }
 
-                // Extract optional Navigation tag ([NAVIGATE:...])
-                let navigateAction = null;
+                // Extract optional Navigation tag ([NAVIGATE:...]) with fallback to pre-resolved OSM hit
+                let navigateAction = navExtra.resolvedNav || null;
                 const navMatch = rawText.match(/\[NAVIGATE:([^\]]+)\]/i);
                 if (navMatch) {
-                  try {
-                    navigateAction = await resolveNavigation(navMatch[1].trim(), payload.coords || null);
-                  } catch (e) {}
+                  if (!navigateAction) {
+                    try {
+                      navigateAction = await resolveNavigation(navMatch[1].trim(), payload.coords || null);
+                    } catch (e) {}
+                  }
                   rawText = rawText.replace(navMatch[0], '').trim();
                 }
 

@@ -1,29 +1,57 @@
 const { requestUrl, sendJson } = require('../http_client');
 
-const NAV_TRIGGER_RE = /(navigier|navigation|navi\b|route|wegbeschreibung|fahr(?:e|en)?\s+(?:mich\s+)?(?:nach|zu|zum|zur)|bring\s+mich\s+(?:nach|zu|zum|zur)|wie\s+komme\s+ich\s+(?:nach|zu|zum|zur))/i;
+const NAV_TRIGGER_RE = /(navigier|navigation|navi\b|route|wegbeschreibung|(?:fahr(?:e|en)?|bring\s+mich|wie\s+komme\s+ich|möchte\s+(?:gerne\s+)?|will\s+)\s*(?:mich\s+)?(?:nach|zu|zum|zur))/i;
+
+function extractOriginFromText(text) {
+  const m = String(text || '').match(/\bich\s+(?:bin|stehe|sitze|starte)\s+(?:gerade\s+)?in\s+(.+?)(?:\s+und\s+(?:möchte|will|fahr|muss)|[,.!?]|$)/i);
+  if (!m) return null;
+  return m[1].replace(/\b(?:in\s+der|am|an\s+der|auf\s+der)\b/ig, ' ').replace(/\s+/g, ' ').trim();
+}
 
 function extractDestinationQuery(promptText) {
   let q = String(promptText || '').trim();
-  q = q.replace(/^(?:bitte\s+)?(?:navigier(?:e|en)?|fahr(?:e|en)?|bring(?:e|en)?)\s+(?:mich\s+)?(?:bitte\s+)?/i, '');
-  q = q.replace(/^(?:wie\s+komme\s+ich\s+|route\s+|wegbeschreibung\s+)/i, '');
-  q = q.replace(/^(?:nach|zu|zum|zur|in\s+richtung)\s+/i, '');
-  q = q.replace(/\b(?:bitte|mal|jetzt|schnell|als\s+route)\b/ig, ' ');
-  return q.replace(/\s+/g, ' ').trim();
+  const afterGoal = q.match(/(?:möchte|will|fahr(?:e|en)?|bring(?:e|en)?\s+mich|navigier(?:e|en)?\s+mich|wie\s+komme\s+ich)\s+(?:gerade\s+|gerne\s+)?(?:nach|zu|zum|zur)\s+(.+)$/i);
+  if (afterGoal) {
+    q = afterGoal[1];
+  } else {
+    q = q.replace(/^(?:ja|okay|ok|bitte)[,.\s]+/i, '');
+    q = q.replace(/^(?:kannst\s+du\s+mich\s+|bitte\s+)?(?:navigier(?:e|en)?|fahr(?:e|en)?|bring(?:e|en)?)\s+(?:mich\s+)?(?:bitte\s+)?/i, '');
+    q = q.replace(/^(?:wie\s+komme\s+ich\s+|route\s+|wegbeschreibung\s+)/i, '');
+    q = q.replace(/^(?:nach|zu|zum|zur|in\s+richtung)\s+/i, '');
+  }
+  q = q.replace(/\b(?:bitte|mal|jetzt|schnell|als\s+route|navigieren\??)\b/ig, ' ');
+  q = q.replace(/[.!?]+$/g, '').replace(/\s+/g, ' ').trim();
+  if (/^(?:dahin|dorthin|da\s*hin|hin)$/i.test(q) || /\b(?:dahin|dorthin|da\s*hin)\b/i.test(q)) return '';
+  return q;
 }
 
 function buildSearchCandidates(rawQuery) {
-  const cleaned = String(rawQuery || '').replace(/\s+/g, ' ').trim();
+  const cleaned = String(rawQuery || '')
+    .replace(/rewecenter/ig, 'Rewe Center')
+    .replace(/\s+/g, ' ')
+    .trim();
   const candidates = [];
   const push = (v) => {
     const s = String(v || '').replace(/\s+/g, ' ').trim();
     if (s && !candidates.includes(s)) candidates.push(s);
   };
 
-  // Split "Bonn Beuel zum Rewe Center" into place + POI
-  const splitMatch = cleaned.match(/^(.+?)\s+(?:zum|zur|zu|beim|bei|ins|in\s+den|in\s+die|an\s+der)\s+(.+)$/i);
-  if (splitMatch) {
-    const place = splitMatch[1].trim();
-    const poi = splitMatch[2].trim();
+  // Case A: "Bonn Beuel zum Rewe Center" -> place + POI
+  const placeToPoi = cleaned.match(/^(.+?)\s+(?:zum|zur|zu|beim|bei|ins|in\s+den|in\s+die|an\s+der)\s+(.+)$/i);
+  // Case B: "Rewe Center nach Bonn-Beuel" -> POI + place
+  const poiToPlace = cleaned.match(/^(.+?)\s+(?:nach|in)\s+(.+)$/i);
+
+  if (placeToPoi) {
+    const place = placeToPoi[1].trim();
+    const poi = placeToPoi[2].trim();
+    const poiShort = poi.replace(/\b(center|markt|filiale|laden|shop)\b/ig, ' ').replace(/\s+/g, ' ').trim();
+    push(`${poi}, ${place}`);
+    if (poiShort && poiShort !== poi) push(`${poiShort} ${place}`);
+    push(`${place} ${poi}`);
+    push(place);
+  } else if (poiToPlace) {
+    const poi = poiToPlace[1].trim();
+    const place = poiToPlace[2].trim();
     const poiShort = poi.replace(/\b(center|markt|filiale|laden|shop)\b/ig, ' ').replace(/\s+/g, ' ').trim();
     push(`${poi}, ${place}`);
     if (poiShort && poiShort !== poi) push(`${poiShort} ${place}`);
@@ -78,19 +106,25 @@ async function fetchOsrmRoute(origin, dest) {
   }
 }
 
-async function resolveNavigation(query, originCoords = null) {
+async function resolveNavigation(query, originCoords = null, originText = null) {
   const cleanQuery = extractDestinationQuery(query) || String(query || '').trim();
   const geo = await geocodeNominatim(cleanQuery);
   if (!geo) return null;
 
-  const route = await fetchOsrmRoute(originCoords, geo);
+  let effectiveOrigin = originCoords;
+  if ((!effectiveOrigin || !Number.isFinite(effectiveOrigin.lat)) && originText) {
+    const originGeo = await geocodeNominatim(originText).catch(() => null);
+    if (originGeo) effectiveOrigin = { lat: originGeo.lat, lon: originGeo.lon };
+  }
+
+  const route = await fetchOsrmRoute(effectiveOrigin, geo);
   const pad = 0.008;
   const bbox = `${(geo.lon - pad).toFixed(5)},${(geo.lat - pad).toFixed(5)},${(geo.lon + pad).toFixed(5)},${(geo.lat + pad).toFixed(5)}`;
   const osmEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${encodeURIComponent(bbox)}&layer=mapnik&marker=${geo.lat},${geo.lon}`;
   const osmLinkUrl = `https://www.openstreetmap.org/?mlat=${geo.lat}&mlon=${geo.lon}#map=16/${geo.lat}/${geo.lon}`;
 
-  const originParam = (originCoords && Number.isFinite(originCoords.lat) && Number.isFinite(originCoords.lon))
-    ? `&origin=${originCoords.lat},${originCoords.lon}`
+  const originParam = (effectiveOrigin && Number.isFinite(effectiveOrigin.lat) && Number.isFinite(effectiveOrigin.lon))
+    ? `&origin=${effectiveOrigin.lat},${effectiveOrigin.lon}`
     : '';
   const googleMapsUrl = `https://www.google.com/maps/dir/?api=1${originParam}&destination=${geo.lat},${geo.lon}&travelmode=driving`;
 
@@ -126,19 +160,35 @@ async function handleRoutes(req, res, urlObj) {
 }
 
 async function getChatContext(cfg, promptText, history = [], extra = {}) {
-  const t = String(promptText || '').toLowerCase();
-  if (!NAV_TRIGGER_RE.test(t)) return null;
+  const recentHistory = Array.isArray(history) ? history.slice(-4) : [];
+  const historyText = recentHistory.map(m => String(m && m.text ? m.text : '')).join(' ');
+  const isFollowUpNav = NAV_TRIGGER_RE.test(historyText) && /^(?:ja|zum|zur|nach)\b/i.test(String(promptText || '').trim());
 
-  const query = extractDestinationQuery(promptText);
+  if (!NAV_TRIGGER_RE.test(String(promptText || '')) && !isFollowUpNav) return null;
+
+  let query = extractDestinationQuery(promptText);
+  let originText = extractOriginFromText(promptText);
+
+  if (!query || !originText) {
+    for (const m of [...recentHistory].reverse()) {
+      if (m && m.role === 'user' && m.text) {
+        if (!query) query = extractDestinationQuery(m.text);
+        if (!originText) originText = extractOriginFromText(m.text);
+      }
+    }
+  }
   if (!query) return null;
 
   try {
-    const nav = await resolveNavigation(query, extra.coords || null);
+    const nav = await resolveNavigation(query, extra.coords || null, originText);
     if (!nav) {
       return `[NAVIGATION OPENSTREETMAP]: Für "${query}" wurde kein eindeutiger Ort gefunden. Frage den Nutzer kurz nach einer genaueren Adresse oder Stadt.`;
     }
+    if (extra && typeof extra === 'object') {
+      extra.resolvedNav = nav;
+    }
     const routeLine = (nav.distanceKm !== null && nav.durationMin !== null)
-      ? `Entfernung ab aktuellem GPS-Standort: ca. ${nav.distanceKm} km (~${nav.durationMin} Min Fahrt).`
+      ? `Entfernung ab Startpunkt: ca. ${nav.distanceKm} km (~${nav.durationMin} Min Fahrt).`
       : 'Hinweis: Aktueller GPS-Standort lag nicht vor (Ziel wird direkt auf der Karte markiert).';
     return (
       `[NAVIGATION OPENSTREETMAP LIVE]:\n` +
