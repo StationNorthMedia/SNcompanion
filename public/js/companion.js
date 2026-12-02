@@ -1486,6 +1486,8 @@ class CompanionEngine {
   formatMarkdown(str) {
     if (!str) return '';
     let html = this.escapeHtml(str);
+    html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a class="chat-link" href="$2" target="_blank" rel="noopener">$1</a>');
+    html = html.replace(/(^|[\s(>])(https?:\/\/[^\s<)]+)/g, '$1<a class="chat-link" href="$2" target="_blank" rel="noopener">$2</a>');
     html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
     html = html.replace(/^\s*•\s+(.*$)/gim, '<li>$1</li>');
     html = html.replace(/^\s*-\s+(.*$)/gim, '<li>$1</li>');

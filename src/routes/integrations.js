@@ -7,13 +7,15 @@ const icalPlugin = require('../plugins/ical');
 const jellyfinPlugin = require('../plugins/jellyfin');
 const navidromePlugin = require('../plugins/navidrome');
 const navigationPlugin = require('../plugins/navigation');
+const websearchPlugin = require('../plugins/websearch');
 
 const INTEGRATION_PLUGINS = [
   weatherPlugin,
   icalPlugin,
   jellyfinPlugin,
   navidromePlugin,
-  navigationPlugin
+  navigationPlugin,
+  websearchPlugin
 ];
 
 function getStoreFile(storageDir) {
