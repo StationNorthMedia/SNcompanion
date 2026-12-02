@@ -30,8 +30,8 @@ function extractEntityQuery(promptText) {
   let q = String(promptText || '').trim();
   q = q
     .replace(/^(?:kannst\s+du\s+mir\s+|wer\s+ist\s+(?:der\s+|die\s+)?|was\s+ist\s+|bitte\s+|such(?:e|en)?\s+(?:mal\s+)?|prüf(?:e|en)?\s+|check(?:e|en)?\s+)/i, '')
-    .replace(/\b(?:die\s+|den\s+|der\s+|das\s+)?(?:d-?u-?n-?s(?:-?nummer)?|dun\s*&?\s*bradstreet|eintrag|daten|geschäftsführer|boss|leitung|principal|struktur|handelsregister|infos?|nummer)\b/ig, ' ')
-    .replace(/\b(?:mir|mal|bitte|und|von|für|zu|über|bei|raus|raussuchen|herausfinden|nachschlagen|suchen|zeigen|gib)\b/ig, ' ')
+    .replace(/\b(?:die\s+|den\s+|der\s+|das\s+)?(?:d-?u-?n-?s(?:-?nummer)?|dun\s*&?\s*bradstreet|eintrag|daten|geschäftsführer|boss|leitung|principal|behördenstruktur|firmenstruktur|struktur|handelsregister|registerauszug|infos?|nummer)\b/ig, ' ')
+    .replace(/\b(?:mir|mal|bitte|und|oder|von|für|zu|über|bei|raus|raussuchen|herausfinden|nachschlagen|suchen|zeigen|gib)\b/ig, ' ')
     .replace(/[?!.]+$/g, '')
     .replace(/\s+/g, ' ')
     .trim();
@@ -72,53 +72,95 @@ async function queryGleif(entityName) {
   }
 }
 
-// 2. D&B Business Directory + Register-Websuche (ohne API-Key)
+// 2. Wikipedia Infobox Lookup (Leitung, Geschäftsführer, Präsident, Rechtsform, Eigentümer)
+function cleanWikiValue(val) {
+  return String(val || '')
+    .replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '')
+    .replace(/<ref[^>]*\/>/gi, '')
+    .replace(/\[\[(?:[^|\]]*\|)?([^\]]+)\]\]/g, '$1')
+    .replace(/\{\{DEU\}\}/gi, 'Deutschland')
+    .replace(/\{\{[^}]+\}\}/g, '')
+    .replace(/^\s*[*•]\s*/gm, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+async function queryWikipedia(entityName) {
+  try {
+    const searchUrl = `https://de.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(entityName)}&srlimit=1&format=json`;
+    const sRes = await requestUrl(searchUrl, { headers: { 'User-Agent': 'SNCompanion/1.0' } });
+    const hit = JSON.parse(sRes.body || '{}').query?.search?.[0];
+    if (!hit) return null;
+
+    const revUrl = `https://de.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvsection=0&titles=${encodeURIComponent(hit.title)}&format=json`;
+    const rRes = await requestUrl(revUrl, { headers: { 'User-Agent': 'SNCompanion/1.0' } });
+    const pages = JSON.parse(rRes.body || '{}').query?.pages || {};
+    const page = Object.values(pages)[0];
+    const wikitext = page?.revisions?.[0]?.['*'] || '';
+    if (!wikitext) return null;
+
+    const fields = {};
+    const wanted = /^(Name|Rechtsform|Sitz|Leitung|Geschäftsführung|Geschäftsführer|Präsident|Vorstand|Eigentümer|Unternehmensform|Behördenleitung|Mitarbeiterzahl)$/i;
+    for (const line of wikitext.split('\n')) {
+      const m = line.match(/^\|\s*([A-Za-zÄÖÜäöüß_-]+)\s*=\s*(.+)$/);
+      if (m && wanted.test(m[1])) {
+        const cleaned = cleanWikiValue(m[2]);
+        if (cleaned) fields[m[1]] = cleaned;
+      }
+    }
+    return {
+      title: hit.title,
+      url: `https://de.wikipedia.org/wiki/${encodeURIComponent(hit.title.replace(/ /g, '_'))}`,
+      fields
+    };
+  } catch (e) {
+    return null;
+  }
+}
+
+// 3. D&B / Register-Websuche (einzelne saubere Query ohne site:-Operator gegen 202-Rate-Limit)
 async function queryDnbWeb(entityName) {
-  const queries = [
-    `site:dnb.com/business-directory "${entityName}"`,
-    `"${entityName}" ("D-U-N-S" OR "Principal" OR "Geschäftsführer" OR "Handelsregister")`
-  ];
   const results = [];
   const seen = new Set();
+  const q = `"${entityName}" D-U-N-S Geschäftsführer`;
 
-  for (const q of queries) {
-    try {
-      const res = await requestUrl(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(q)}`, {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-          'Accept-Language': 'de-DE,de;q=0.9,en;q=0.8'
-        }
-      });
-      const html = res.body || '';
-      const links = [...html.matchAll(/<a[^>]+class="result__a"[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)];
-      const snippets = [...html.matchAll(/<a[^>]+class="result__snippet"[^>]*>([\s\S]*?)<\/a>/gi)];
-
-      for (let i = 0; i < links.length && results.length < 6; i++) {
-        const url = decodeDdgUrl(links[i][1]);
-        const title = decodeHtml(links[i][2]);
-        const snippet = snippets[i] ? decodeHtml(snippets[i][1]) : '';
-        if (url && !seen.has(url) && /^https?:\/\//i.test(url) && !/duckduckgo\.com\/y\.js|bing\.com\/aclick/i.test(url)) {
-          seen.add(url);
-          const dunsMatch = `${title} ${snippet}`.match(/\b(\d{2}-\d{3}-\d{4}|\d{9})\b/);
-          results.push({
-            title,
-            url,
-            snippet,
-            detectedDuns: dunsMatch ? dunsMatch[1] : null
-          });
-        }
+  try {
+    const res = await requestUrl(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(q)}`, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Accept-Language': 'de-DE,de;q=0.9,en;q=0.8'
       }
-    } catch (e) {}
-  }
+    });
+    const html = res.body || '';
+    const links = [...html.matchAll(/<a[^>]+class="result__a"[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)];
+    const snippets = [...html.matchAll(/<a[^>]+class="result__snippet"[^>]*>([\s\S]*?)<\/a>/gi)];
+
+    for (let i = 0; i < links.length && results.length < 5; i++) {
+      const url = decodeDdgUrl(links[i][1]);
+      const title = decodeHtml(links[i][2]);
+      const snippet = snippets[i] ? decodeHtml(snippets[i][1]) : '';
+      if (url && !seen.has(url) && /^https?:\/\//i.test(url) && !/duckduckgo\.com\/y\.js|bing\.com\/aclick/i.test(url)) {
+        seen.add(url);
+        const dunsMatch = `${title} ${snippet}`.match(/\b(\d{2}-\d{3}-\d{4}|\d{9})\b/);
+        results.push({
+          title,
+          url,
+          snippet,
+          detectedDuns: dunsMatch ? dunsMatch[1] : null
+        });
+      }
+    }
+  } catch (e) {}
   return results;
 }
 
 async function lookupEntity(entityName) {
-  const [gleif, dnbWeb] = await Promise.all([
+  const [gleif, wiki, dnbWeb] = await Promise.all([
     queryGleif(entityName),
+    queryWikipedia(entityName),
     queryDnbWeb(entityName)
   ]);
-  return { query: entityName, gleif, dnbWeb };
+  return { query: entityName, gleif, wiki, dnbWeb };
 }
 
 async function handleRoutes(req, res, urlObj) {
@@ -144,9 +186,17 @@ async function getChatContext(cfg, promptText) {
 
   try {
     const data = await lookupEntity(entity);
-    if (!data.gleif.length && !data.dnbWeb.length) return null;
+    const hasWiki = Boolean(data.wiki && Object.keys(data.wiki.fields || {}).length);
+    if (!data.gleif.length && !hasWiki && !data.dnbWeb.length) return null;
 
     const lines = [`[D-U-N-S & REGISTER-LOOKUP LIVE für "${entity}"]:`];
+
+    if (hasWiki) {
+      lines.push(`Leitung & Struktur (${data.wiki.title} – ${data.wiki.url}):`);
+      for (const [k, v] of Object.entries(data.wiki.fields)) {
+        lines.push(`• ${k}: ${v}`);
+      }
+    }
 
     if (data.gleif.length) {
       lines.push('Offizielle Register-/LEI-Treffer:');
