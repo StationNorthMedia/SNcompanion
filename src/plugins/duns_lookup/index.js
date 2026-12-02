@@ -31,7 +31,7 @@ function extractEntityQuery(promptText) {
   q = q
     .replace(/^(?:kannst\s+du\s+mir\s+|wer\s+ist\s+(?:der\s+|die\s+)?|was\s+ist\s+|bitte\s+|such(?:e|en)?\s+(?:mal\s+)?|prüf(?:e|en)?\s+|check(?:e|en)?\s+)/i, '')
     .replace(/\b(?:die\s+|den\s+|der\s+|das\s+)?(?:d-?u-?n-?s(?:-?nummer)?|dun\s*&?\s*bradstreet|eintrag|daten|geschäftsführer|boss|leitung|principal|behördenstruktur|firmenstruktur|struktur|handelsregister|registerauszug|infos?|nummer)\b/ig, ' ')
-    .replace(/\b(?:mir|mal|bitte|und|oder|von|für|zu|über|bei|raus|raussuchen|herausfinden|nachschlagen|suchen|zeigen|gib)\b/ig, ' ')
+    .replace(/\b(?:mir|mal|bitte|und|oder|aus|von|für|zu|über|bei|raus|raussuchen|herausfinden|nachschlagen|suchen|zeigen|gib)\b/ig, ' ')
     .replace(/[?!.]+$/g, '')
     .replace(/\s+/g, ' ')
     .trim();

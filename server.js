@@ -990,7 +990,10 @@ Wenn der Nutzer dich im Gespräch bittet, einen zuvor besprochenen oder genannte
             targetModel = 'gemini-3.5-flash-lite';
           }
 
-          const executeGeminiRequest = (activeModel, isRetry = false) => {
+          const useGoogleSearch = /(d-?u-?n-?s|dun\s*&?\s*bradstreet|handelsregister|geschäftsführer|principal|behördenstruktur|firmenstruktur|webseite|website|homepage|\blink\b|\burl\b|\badresse\b|google|recherchier|raussuchen|herausfinden|öffnungszeiten|telefonnummer|nachrichten|\bnews\b)/i.test(prompt)
+            && !/\b(jellyfin|navidrome)\b/i.test(prompt);
+
+          const executeGeminiRequest = (activeModel, isRetry = false, allowSearchTool = useGoogleSearch) => {
             const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${activeModel}:generateContent?key=${apiKey}`;
 
             const genConfig = {
@@ -1001,13 +1004,17 @@ Wenn der Nutzer dich im Gespräch bittet, einen zuvor besprochenen oder genannte
               genConfig.thinkingConfig = { thinkingBudget: 0 };
             }
 
-            const currentPayload = JSON.stringify({
+            const reqBody = {
               systemInstruction: {
                 parts: [{ text: dynamicInstruction }]
               },
               contents: contents,
               generationConfig: genConfig
-            });
+            };
+            if (allowSearchTool) {
+              reqBody.tools = [{ google_search: {} }];
+            }
+            const currentPayload = JSON.stringify(reqBody);
 
             const apiReq = https.request(geminiUrl, {
               method: 'POST',
@@ -1022,6 +1029,10 @@ Wenn der Nutzer dich im Gespräch bittet, einen zuvor besprochenen oder genannte
                 try {
                   const json = JSON.parse(apiData);
                   if (json.error) {
+                    if (allowSearchTool && !isRetry) {
+                      console.log(`[CHAT] Google Search grounding failed (${json.error.message}). Retrying without tools...`);
+                      return executeGeminiRequest(activeModel, true, false);
+                    }
                     if ((json.error.code === 429 || json.error.code === 503) && !isRetry && activeModel !== 'gemini-3.5-flash-lite') {
                       console.log(`[CHAT] Model ${activeModel} hit error ${json.error.code}. Auto-retrying with gemini-3.5-flash-lite...`);
                       return executeGeminiRequest('gemini-3.5-flash-lite', true);
