@@ -1,6 +1,6 @@
 const { requestUrl, sendJson } = require('../http_client');
 
-const WEBSEARCH_TRIGGER_RE = /(webseite|website|homepage|internetseite|\blink\b|\burl\b|google|recherchier|raussuchen|herausfinden|öffnungszeiten|telefonnummer|kontakt|nachrichten|\bnews\b|such(?:e|en)?\s+(?:mal\s+)?(?:im\s+netz|online|im\s+internet|nach)|was\s+kostet|aktuell(?:e|er|es)?\s+(?:preis|stand|infos?))/i;
+const WEBSEARCH_TRIGGER_RE = /(webseite|website|homepage|internetseite|\blink\b|\burl\b|\badresse\b|google|recherchier|raussuchen|herausfinden|öffnungszeiten|telefonnummer|kontakt|nachrichten|\bnews\b|such(?:e|en)?\s+(?:mal\s+)?(?:im\s+netz|online|im\s+internet|nach)|was\s+kostet|aktuell(?:e|er|es)?\s+(?:preis|stand|infos?))/i;
 
 function decodeHtmlEntities(str) {
   return String(str || '')
