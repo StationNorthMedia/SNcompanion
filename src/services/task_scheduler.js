@@ -36,15 +36,16 @@ function computeNextTargetTime(task) {
   return null;
 }
 
-function runGeminiPrompt(apiKey, promptText) {
+function runGeminiPrompt(apiKey, promptText, model = 'gemini-3.5-flash-lite') {
   return new Promise((resolve) => {
     if (!apiKey) return resolve(null);
+    const targetModel = String(model || 'gemini-3.5-flash-lite').trim();
     const body = JSON.stringify({
       contents: [{ role: 'user', parts: [{ text: promptText }] }],
       generationConfig: { temperature: 0.7, maxOutputTokens: 350 }
     });
     const req = https.request(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(targetModel)}:generateContent?key=${apiKey}`,
       { method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) } },
       (res) => {
         let d = '';
@@ -116,6 +117,7 @@ class TaskScheduler {
 
       if (task.type === 'prompt' && task.prompt) {
         const apiKey = (sid && this.sessionKeys?.sessions?.[sid]?.apiKey) || this.serverConfig.apiKey || process.env.GEMINI_API_KEY || '';
+        const model = (sid && this.sessionKeys?.sessions?.[sid]?.model) || this.serverConfig.model || 'gemini-3.5-flash-lite';
         let context = '';
         if (cfg.weatherCity) {
           try { const w = await fetchWeatherSummary(cfg.weatherCity); if (w) context += `\nWetter (${cfg.weatherCity}): ${w}`; } catch (e) {}
@@ -124,7 +126,7 @@ class TaskScheduler {
           try { const ev = await fetchCalendarSummary(cfg.icalUrl); if (ev.length) context += `\nTermine:\n${ev.join('\n')}`; } catch (e) {}
         }
         const fullPrompt = `${task.prompt}${context ? `\n\nAktuelle Daten:\n${context}` : ''}\n(Halte die Antwort kurz, freundlich und gut vorlesbar.)`;
-        generatedText = await runGeminiPrompt(apiKey, fullPrompt);
+        generatedText = await runGeminiPrompt(apiKey, fullPrompt, model);
       }
 
       const eventPayload = {
