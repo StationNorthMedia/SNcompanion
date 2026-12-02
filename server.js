@@ -1081,9 +1081,9 @@ Wenn der Nutzer dich im Gespräch bittet, einen zuvor besprochenen oder genannte
                   rawText = rawText.replace(playMatch[0], '').trim();
                 }
 
-                // Extract optional Navigation tag ([NAVIGATE:...]) with fallback to pre-resolved OSM hit
+                // Extract optional Navigation tag ([NAVIGATE:...] or hallucinated [nav_destination:...]) with fallback to pre-resolved OSM hit
                 let navigateAction = navExtra.resolvedNav || null;
-                const navMatch = rawText.match(/\[NAVIGATE:([^\]]+)\]/i);
+                const navMatch = rawText.match(/\[(?:NAVIGATE|nav_destination):([^\]]+)\]/i);
                 if (navMatch) {
                   if (!navigateAction) {
                     try {
@@ -1092,6 +1092,7 @@ Wenn der Nutzer dich im Gespräch bittet, einen zuvor besprochenen oder genannte
                   }
                   rawText = rawText.replace(navMatch[0], '').trim();
                 }
+                rawText = rawText.replace(/\[Navigation Start\]/gi, '').trim();
 
                 // Extract Scene tag
                 let scene = 'persona_casual';
