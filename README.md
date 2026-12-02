@@ -78,7 +78,9 @@ Each companion has its own voice profile, system prompt (`persona.md`), calibrat
 - **📻 Integrated Live Radio & TV Pop-up:** Say or type *"Turn on the music"*, *"Turn on TV"*, or *"Turn off the music"* to launch the floating player (`play.m3u` HLS + MP3) with automatic voice ducking.
 - **➕ Multimodal Uploads:** Click the **`+`** button next to the input box to attach images (`PNG`, `JPG`, `WEBP`) or audio files (`MP3`, `WAV`, `OGG`) for AI analysis.
 - **🧠 Long-Term Memory & Unified Task/List Card:** Remembers user facts (`storage/memory/`) and includes a unified task modal for scheduled reminders, recurring timers, AI prompt jobs, and interactive checkable to-do/shopping lists.
-- **🔌 Modular Plugin Architecture (`src/plugins/`):** Self-contained backend plugins for external services (`jellyfin`, `navidrome`, `weather`, `ical`, `station_north_stream`) so each integration can be updated or debugged independently.
+- **🔌 Modular Plugin Architecture (`src/plugins/`):** Self-contained backend plugins for external services (`jellyfin`, `navidrome`, `navigation`, `websearch`, `weather`, `ical`, `station_north_stream`) so each integration can be updated or debugged independently.
+- **🧭 Navigation & OpenStreetMap Co-Pilot:** Resolves spoken destinations via OpenStreetMap Nominatim + OSRM driving distance/ETA (using optional browser GPS), embeds a **Nord-styled OpenStreetMap card** in the chat, and hands off turn-by-turn guidance to **Google Maps** on confirmation.
+- **🌐 Live Web Search (`websearch`):** Looks up live websites, opening hours, addresses, and clickable Nord link pills directly in chat (with conversation-context fallback, no extra API key required).
 - **🎬 Jellyfin Media Server Integration:** Live library browsing with folder filtering (`ParentId`), genre matching, keyword search (`SearchTerm`), and a built-in HTTP `Range`-capable video stream proxy (triggered naturally via chat or `[PLAY_JELLYFIN:<Title>]`).
 - **🎵 Navidrome / Subsonic Music Integration:** Supports both Subsonic MD5 token auth and Navidrome `nds_...` API keys, live artist/album/song search (`search3.view`), `byGenre` filtering, and an audio stream proxy (`[PLAY_NAVIDROME:<Query>]`).
 - **🌦️ Live Weather, Calendar & Webhooks:** Open-Meteo weather summaries, iCal schedule lookups, Home Assistant API check, and ntfy/Discord webhook notifications.
@@ -224,7 +226,7 @@ node tools/validate_companion.js
 ├── src/
 │   ├── routes/             # companions, capabilities, setup, memory, tasks, media, integrations
 │   ├── services/           # cache_manager (SHA-256 TTS), session_keys (BYOK)
-│   └── plugins/            # Modular plugins: jellyfin/, navidrome/, weather/, ical/, station_north_stream.js
+│   └── plugins/            # Modular plugins: jellyfin/, navidrome/, navigation/, websearch/, weather/, ical/, station_north_stream.js
 ├── data/
 │   ├── station_north_lexicon.json
 │   └── demo_seeds/         # Localized starter chats (de.json, en.json)
@@ -245,6 +247,9 @@ This is an open, actively growing **Project in Progress** — contributions of a
 - **🔌 New Plugins (`src/plugins/<name>/`):** Self-contained integrations (e.g. smart home, media servers, RSS/news, Home Assistant actions, shopping/to-do sync) are easy to add without touching core files.
 - **🎭 Custom Companions & Personas:** Share new `.zip` companion packages, wardrobe sprites, or creative role prompts.
 - **💡 Feature Ideas, UI Improvements & Bug Fixes:** Open an **Issue** to discuss ideas or submit a **Pull Request** directly.
+
+### 🌟 Wanted Plugin Idea: D-U-N-S (Dun & Bradstreet) & Public Registry Lookup
+We'd love to add a **`src/plugins/duns_lookup/`** plugin that can look up **D-U-N-S numbers**, company/branch structures, registered managing directors (*Geschäftsführer* / principals), and even public/government entities (including legal entity forms like GmbHs) via D&B Direct+ (BYOK) or open company registries. If you have ideas or experience with D&B / OpenCorporates / public registry APIs, please open an Issue or PR!
 
 ### How to Contribute
 1. **Fork** this repository on GitHub.
