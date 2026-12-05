@@ -16,7 +16,12 @@
   <img src="https://img.shields.io/badge/Companions-Modular%20.zip%20Packages-b48ead" alt="Modular Companions">
 </p>
 
-> **🚧 Project in Progress:** This project is actively being developed and tested. Features, UI layouts, and plugin APIs are evolving rapidly as new integrations and companion personas are added.
+> **🚧 Project in Progress / Noch im Aufbau:** This project (including the new **SN Companion + SNfetchPLAYER Android 2-in-1 Standalone App** in [`companion-android/`](companion-android/)) is actively being developed and tested. Features, UI layouts, voice controls, and plugin APIs are evolving rapidly as new integrations and companion personas are added.
+
+### 📱 Android 2-in-1 Standalone App (`companion-android/`) — Noch im Aufbau
+- **Standalone AI Companion:** Bundled companion assets (`lyra`, `the_boss`, `the_queen`), direct Gemini chat & neural TTS with live lip-sync, local tasks/history, native Android device control, and direct in-app voice input (`SpeechRecognizer`).
+- **Embedded `SNfetchPLAYER` (`:fetchplayer`):** Integrated `SN-TV`, `SN-RADIO` & `ON AIR` engine with live audio ducking, automatic pause/resume on voice input, `"What's playing?"` awareness, and an animated Nord-Aurora companion avatar button to jump seamlessly back to the chat.
+- **Pre-built APKs:** Available under [GitHub Releases](https://github.com/StationNorthMedia/SNcompanion/releases).
 
 ---
 

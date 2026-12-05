@@ -2149,7 +2149,7 @@ class CompanionEngine {
     const mentionsJellyfin = /(jellyfin|jelly\s*finn|jelly\s*film|videodatenbank|\bfilme?\b|\bmovie\b|\bclip\b|\bvideo\b)/i.test(t);
     const mentionsNavidrome = /(navidrome|subsonic|musikbibliothek)/i.test(t);
     const mentionsTv = /(fernseh(?:e[rn])?|television|\btv\b|glotze|glucke|station north tv)/i.test(t);
-    const mentionsRadio = /(musik|music|radio|manjaro|devran|mucke|sender)/i.test(t);
+    const mentionsRadio = /(musik|music|radio|manjaro|mucke|sender)/i.test(t);
 
     if (!mentionsTv && !mentionsRadio && !mentionsJellyfin && !mentionsNavidrome) return false;
     if (isQuestionOrBrowse && !isOff) return false;
@@ -2211,8 +2211,7 @@ class CompanionEngine {
         ? `Station North TV is now live in the popup (${ch?.name || 'Live'}).`
         : `Station North TV läuft jetzt im Pop-up (${ch?.name || 'Live'}).`;
     } else {
-      const pref = t.includes('devran') ? 'devran' : 'manjaro-lounge';
-      const ch = await window.snPlayer.playType('radio', pref);
+      const ch = await window.snPlayer.playType('radio', 'manjaro-lounge');
       if (this.scenes && this.scenes['persona_dj']) {
         this.switchScene('persona_dj', false);
       }

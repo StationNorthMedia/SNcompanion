@@ -11,13 +11,6 @@ const FALLBACK_CHANNELS = [
     url: 'https://radio.station-north.net/live.mp3'
   },
   {
-    id: 'devran',
-    name: 'SN - DEVRAN Restaurant (Radio)',
-    type: 'radio',
-    logo: 'https://station-north.net/img/logo.png',
-    url: 'https://radio.station-north.net/devran.mp3'
-  },
-  {
     id: 'sn-tv',
     name: 'STATION NORTH TV (Live)',
     type: 'tv',
@@ -79,7 +72,8 @@ async function handleStationNorthStreamRoutes(req, res) {
       fetchM3U(M3U_URL),
       fetchM3U(IPTV_M3U_URL)
     ]);
-    const baseRadios = (radioList || FALLBACK_CHANNELS).filter(c => c.type === 'radio');
+    const baseRadios = (radioList || FALLBACK_CHANNELS)
+      .filter(c => c.type === 'radio' && !/devran/i.test(c.id || '') && !/devran/i.test(c.name || ''));
     const tvChannels = (iptvList && iptvList.length)
       ? iptvList.map(c => ({ ...c, type: 'tv' }))
       : FALLBACK_CHANNELS.filter(c => c.type === 'tv');

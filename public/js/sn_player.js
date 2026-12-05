@@ -31,7 +31,6 @@
       if (!this.channels.length) {
         this.channels = [
           { id: 'manjaro-lounge', name: 'STATION NORTH RADIO - Manjaro Lounge (Live)', type: 'radio', url: 'https://radio.station-north.net/live.mp3' },
-          { id: 'devran', name: 'SN - DEVRAN Restaurant (Radio)', type: 'radio', url: 'https://radio.station-north.net/devran.mp3' },
           { id: 'sn-tv', name: 'STATION NORTH TV (Live)', type: 'tv', url: 'https://tv.station-north.net/iptv/session/1/hls.m3u8' }
         ];
       }
