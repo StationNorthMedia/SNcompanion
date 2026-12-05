@@ -1001,9 +1001,13 @@ Wenn der Nutzer dich im Gespräch bittet, einen zuvor besprochenen oder genannte
           const navExtra = { coords: payload.coords || null, resolvedNav: null, authUser };
           const sid = authUser ? authUser.id : (sessionKeys.getSessionId(req) || 'default');
           const integrationCtx = await getIntegrationContextForChat(STORAGE_DIR, sid, prompt, history, navExtra);
+          const langPref = String(payload.language || 'en').toLowerCase();
+          const langHint = langPref.startsWith('de')
+            ? '\n\nSPRACHE: Antworte auf Deutsch.'
+            : `\n\nLANGUAGE: Respond in ${langPref === 'es' ? 'Spanish' : langPref === 'fr' ? 'French' : 'English'} unless the user explicitly writes in another language.`;
           const nameHint = preferredName ? `\n\nNUTZER-ANREDE: Sprich den Nutzer im Gespräch freundlich mit "${preferredName}" an.` : '';
           const bioHint = userBio ? `\n\nÜBER DEN NUTZER (Persönlicher Kontext): ${userBio}` : '';
-          let dynamicInstruction = systemInstruction + nameHint + bioHint + getMemoryPromptBlock(STORAGE_DIR, sid) + integrationCtx;
+          let dynamicInstruction = systemInstruction + langHint + nameHint + bioHint + getMemoryPromptBlock(STORAGE_DIR, sid) + integrationCtx;
           if (snMatch) {
             dynamicInstruction += `\n\n[AUTHENTISCHES HINTERGRUNDWISSEN AUS DEM STATION NORTH MASTER-LEXIKON:\nTyp: ${snMatch.type}\nTitel: ${snMatch.title}\nInhalt: ${snMatch.text.slice(0, 600)}\nVerwende diese Details sehr gerne in deiner Antwort, um Lyras tiefes Insider-Wissen über Station North, Manjaro Lounge und die Musik zu zeigen!]`;
           }

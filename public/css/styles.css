@@ -3031,3 +3031,16 @@ html, body {
 .sn-admin-card-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
 .sn-admin-btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
 
+
+/* --- Language Switcher (EN Default / DE) --- */
+.sn-lang-switch {
+  display: inline-flex; gap: 4px; padding: 3px; border-radius: 10px;
+  background: var(--nord0, #2e3440); border: 1px solid var(--border-subtle);
+}
+.sn-lang-btn {
+  padding: 5px 10px; border-radius: 7px; border: none;
+  background: transparent; color: var(--nord4, #d8dee9); font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.sn-lang-btn.active {
+  background: var(--nord2, #434c5e); color: var(--nord8, #88c0d0);
+}

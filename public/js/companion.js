@@ -143,8 +143,7 @@ class CompanionEngine {
     this.currentSessionId = null;
     const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
     const urlLang = urlParams ? urlParams.get('lang') : null;
-    const browserDefaultLang = (typeof navigator !== 'undefined' && (navigator.language || '').toLowerCase().startsWith('en')) ? 'en' : 'de';
-    this.currentLanguage = urlLang || localStorage.getItem(window.snKey ? window.snKey('lyra_language') : 'lyra_language') || browserDefaultLang;
+    this.currentLanguage = urlLang || (window.snGetLang ? window.snGetLang() : 'en');
     this.i18nData = {};
     this.showDemoChats = localStorage.getItem(window.snKey ? window.snKey('lyra_show_demo_chats') : 'lyra_show_demo_chats') === 'true';
 
@@ -2440,7 +2439,8 @@ class CompanionEngine {
           model: this.model,
           companion: this.currentCompanionId,
           preferredName: localStorage.getItem(window.snKey ? window.snKey('sn_preferred_name') : 'sn_preferred_name') || '',
-          userBio: localStorage.getItem(window.snKey ? window.snKey('sn_user_bio') : 'sn_user_bio') || ''
+          userBio: localStorage.getItem(window.snKey ? window.snKey('sn_user_bio') : 'sn_user_bio') || '',
+          language: this.currentLanguage
         })
       });
 
