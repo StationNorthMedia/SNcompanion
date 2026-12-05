@@ -3044,3 +3044,45 @@ html, body {
 .sn-lang-btn.active {
   background: var(--nord2, #434c5e); color: var(--nord8, #88c0d0);
 }
+
+/* --- Companion Visual Showcase auf der Onboarding-Startseite --- */
+.sn-brand-mini-logo { width: 18px; height: 18px; border-radius: 4px; object-fit: cover; }
+.sn-companion-showcase {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.sn-comp-card {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--nord1, #3b4252);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.sn-comp-card:hover { transform: translateY(-3px); border-color: rgba(136, 192, 208, 0.55); }
+.sn-comp-card.active {
+  border-color: var(--nord8, #88c0d0);
+  box-shadow: 0 0 0 2px rgba(136, 192, 208, 0.28), 0 12px 26px rgba(0, 0, 0, 0.35);
+}
+.sn-comp-card img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+.sn-comp-meta {
+  padding: 8px 10px;
+  background: linear-gradient(180deg, rgba(46, 52, 64, 0.85), rgba(46, 52, 64, 0.98));
+}
+.sn-comp-meta strong { display: block; font-size: 12.5px; color: var(--nord6, #eceff4); }
+.sn-comp-meta span { display: block; font-size: 11px; color: var(--nord8, #88c0d0); }
+@media (max-width: 520px) {
+  .sn-companion-showcase { gap: 8px; }
+  .sn-comp-meta { padding: 6px 7px; }
+  .sn-comp-meta strong { font-size: 11px; }
+  .sn-comp-meta span { font-size: 10px; }
+}

@@ -43,7 +43,10 @@
       hero_badge: 'STATION NORTH · COMPANION SUITE',
       hero_title_1: 'Your visual companion.',
       hero_title_2: 'Private in your browser.',
-      hero_subtitle: 'Your personal companion in the Station North look — with strict account isolation, browser-only API key (BYOK), and portable profile.',
+      hero_subtitle: 'Voice-first AI characters, live media & radio control — with strict browser-only API keys (BYOK) and portable .snprofile.',
+      comp_lyra_role: 'Allround AI & Voice',
+      comp_boss_role: 'Media & Grid Control',
+      comp_queen_role: 'Soul, Radio & Vibes',
       feat_1_title: 'Zero-Trust Key & Context (DOM)',
       feat_1_desc: 'Your API key, preferred name, and personal bio stay local in your browser and can be exported anytime as .snprofile.',
       feat_2_title: 'Free & Managed Plugins',
@@ -189,7 +192,10 @@
       hero_badge: 'STATION NORTH · COMPANION SUITE',
       hero_title_1: 'Dein visueller Begleiter.',
       hero_title_2: 'Privat im Browser.',
-      hero_subtitle: 'Dein persönlicher Companion im Station-North-Look – mit sauberer Account-Trennung, eigenem Browser-Key (BYOK) und portablem Profil.',
+      hero_subtitle: 'Sprachgesteuerte KI-Begleiter, Medien- & Radio-Steuerung – mit striktem Browser-Key (BYOK) und portablem .snprofile.',
+      comp_lyra_role: 'Allround KI & Stimme',
+      comp_boss_role: 'Medien & Server-Control',
+      comp_queen_role: 'Musik, Radio & Vibes',
       feat_1_title: 'Zero-Trust Key & Kontext (DOM)',
       feat_1_desc: 'API-Key, Wunsch-Anrede und deine persönliche Bio bleiben lokal in deinem Browser und können jederzeit als .snprofile exportiert werden.',
       feat_2_title: 'Freie & verwaltete Plugins',
@@ -526,12 +532,14 @@
       const savedKey = uGet(LS_KEY) || '';
       const savedName = uGet(LS_NAME) || '';
       const savedBio = uGet(LS_BIO) || '';
+      const chosenComp = this.selectedLandingCompanion || uGet('active_companion') || 'lyra';
 
       page.innerHTML = `
         <div class="sn-landing-shell">
           <section class="sn-landing-hero">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
               <div class="sn-brand-badge" style="margin-bottom:0;">
+                <img src="/ui/sn_logo.png" alt="SN" class="sn-brand-mini-logo">
                 <span class="sn-dot-live"></span>
                 ${escapeHtml(tr('hero_badge'))}
               </div>
@@ -539,6 +547,30 @@
             </div>
             <h1 class="sn-hero-title">${escapeHtml(tr('hero_title_1'))}<br><span>${escapeHtml(tr('hero_title_2'))}</span></h1>
             <p class="sn-hero-subtitle">${escapeHtml(tr('hero_subtitle'))}</p>
+
+            <div class="sn-companion-showcase">
+              <div class="sn-comp-card ${chosenComp === 'lyra' ? 'active' : ''}" data-pick-comp="lyra">
+                <img src="/companions/lyra/preview.png" alt="Lyra North">
+                <div class="sn-comp-meta">
+                  <strong>Lyra North</strong>
+                  <span>${escapeHtml(tr('comp_lyra_role'))}</span>
+                </div>
+              </div>
+              <div class="sn-comp-card ${chosenComp === 'the_boss' ? 'active' : ''}" data-pick-comp="the_boss">
+                <img src="/companions/the_boss/preview.png" alt="The Boss">
+                <div class="sn-comp-meta">
+                  <strong>The Boss</strong>
+                  <span>${escapeHtml(tr('comp_boss_role'))}</span>
+                </div>
+              </div>
+              <div class="sn-comp-card ${chosenComp === 'the_queen' ? 'active' : ''}" data-pick-comp="the_queen">
+                <img src="/companions/the_queen/preview.png" alt="The Queen">
+                <div class="sn-comp-meta">
+                  <strong>The Queen</strong>
+                  <span>${escapeHtml(tr('comp_queen_role'))}</span>
+                </div>
+              </div>
+            </div>
 
             <div class="sn-feature-grid">
               <div class="sn-feature-card">
@@ -647,6 +679,13 @@
         </div>
       `;
 
+      page.querySelectorAll('[data-pick-comp]').forEach(card => {
+        card.addEventListener('click', () => {
+          this.selectedLandingCompanion = card.dataset.pickComp;
+          page.querySelectorAll('[data-pick-comp]').forEach(c => c.classList.toggle('active', c === card));
+        });
+      });
+
       page.querySelectorAll('[data-set-lang]').forEach(btn => {
         btn.addEventListener('click', () => {
           window.snSetLang(btn.dataset.setLang);
@@ -692,6 +731,7 @@
         if (!res.ok) return (errEl.textContent = data.error || tr('err_login'));
         const uid = data.user.id;
         localStorage.setItem(`sn_${uid}_lyra_language`, window.snGetLang());
+        if (this.selectedLandingCompanion) localStorage.setItem(`sn_${uid}_active_companion`, this.selectedLandingCompanion);
         if (prefName) localStorage.setItem(`sn_${uid}_${LS_NAME}`, prefName);
         if (apiKey) localStorage.setItem(`sn_${uid}_${LS_KEY}`, apiKey);
         window.location.reload();
@@ -727,6 +767,7 @@
           if (!res.ok) return (errEl.textContent = data.error || tr('err_register'));
           const uid = data.user.id;
           localStorage.setItem(`sn_${uid}_lyra_language`, window.snGetLang());
+          localStorage.setItem(`sn_${uid}_active_companion`, this.selectedLandingCompanion || 'lyra');
           localStorage.setItem(`sn_${uid}_${LS_NAME}`, prefName);
           if (bio) localStorage.setItem(`sn_${uid}_${LS_BIO}`, bio);
           localStorage.setItem(`sn_${uid}_${LS_KEY}`, apiKey);
