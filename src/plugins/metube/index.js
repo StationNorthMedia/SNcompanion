@@ -138,7 +138,7 @@ function proxyMeTubeFile(req, res, targetUrl, fallbackUrl = null) {
   pReq.end();
 }
 
-async function handleRoutes(req, res, urlObj, cfg) {
+async function handleRoutes(req, res, urlObj, cfg, extra = {}) {
   if (urlObj.pathname === '/api/integrations/metube/status' && req.method === 'GET') {
     if (!cfg.metubeUrl) {
       sendJson(res, 200, {
@@ -215,7 +215,12 @@ async function handleRoutes(req, res, urlObj, cfg) {
     const parsed = await readJsonBody(req, res, 16 * 1024);
     if (!parsed.ok) return true;
     try {
-      const result = await addDownload(cfg, parsed.data || {});
+      const addPayload = { ...(parsed.data || {}) };
+      if (extra?.authUser && extra.authUser.role !== 'admin') {
+        const sub = String(addPayload.folder || '').replace(/\\/g, '/').replace(/^\/+/, '').replace(/\.\./g, '');
+        addPayload.folder = sub ? `users/${extra.authUser.username}/${sub}` : `users/${extra.authUser.username}`;
+      }
+      const result = await addDownload(cfg, addPayload);
       sendJson(res, 200, { status: 'ok', result });
     } catch (e) {
       sendJson(res, 400, { error: e.message });

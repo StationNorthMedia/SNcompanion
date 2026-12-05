@@ -2746,3 +2746,30 @@ html, body {
   font-weight: 700;
   cursor: pointer;
 }
+
+/* --- Auth Onboarding, DOM-Preview, User-Space & Admin Control Plane --- */
+.sn-auth-overlay { z-index: 9500; backdrop-filter: blur(10px); }
+.sn-auth-card, .sn-portal-card { max-width: 540px; width: 94%; max-height: 88vh; overflow-y: auto; }
+.sn-admin-card { max-width: 760px; }
+.sn-auth-tabs { display: flex; gap: 6px; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; }
+.sn-tab-btn { flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.04); color: #cbd5e1; cursor: pointer; font-size: 13px; }
+.sn-tab-btn.active { background: rgba(56,189,248,0.2); border-color: #38bdf8; color: #fff; font-weight: 600; }
+.sn-dom-preview { margin: 12px 0; padding: 10px 12px; border-radius: 10px; background: rgba(15,23,42,0.75); border: 1px dashed rgba(56,189,248,0.45); font-size: 12px; color: #94a3b8; }
+.sn-dom-preview-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; color: #e2e8f0; }
+.sn-dom-preview code { color: #38bdf8; word-break: break-all; }
+.sn-auth-error { color: #f87171; font-size: 13px; min-height: 18px; margin: 6px 0; }
+.sn-primary-btn { width: 100%; padding: 11px 14px; border-radius: 10px; border: none; background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; font-weight: 600; cursor: pointer; font-size: 14px; }
+.sn-primary-btn:hover { filter: brightness(1.08); }
+.sn-badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.sn-pill { padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); font-size: 12px; color: #cbd5e1; }
+.sn-perm-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.sn-chip { padding: 5px 10px; border-radius: 8px; font-size: 12px; }
+.sn-chip.ok { background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.4); color: #86efac; }
+.sn-chip.locked { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); color: #fca5a5; }
+.sn-action-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.sn-danger-btn { border-color: rgba(239,68,68,0.5) !important; color: #fca5a5 !important; }
+.sn-admin-user-list { display: flex; flex-direction: column; gap: 10px; max-height: 54vh; overflow-y: auto; }
+.sn-admin-user-card { padding: 12px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); }
+.sn-admin-user-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.sn-admin-grid { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 8px; font-size: 13px; }
+.sn-admin-checks { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: #cbd5e1; }

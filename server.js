@@ -17,6 +17,8 @@ const { handleIntegrationsRoutes, getIntegrationContextForChat, resolveNavigatio
 const { CacheManager } = require('./src/services/cache_manager');
 const { SessionKeyStore } = require('./src/services/session_keys');
 const { TaskScheduler } = require('./src/services/task_scheduler');
+const { UserStore } = require('./src/services/user_store');
+const { handleAuthRoutes } = require('./src/routes/auth');
 
 const PORT = Number(process.env.PORT) || 3000;
 const HTTPS_PORT = Number(process.env.HTTPS_PORT) || 3443;
@@ -25,6 +27,8 @@ const STORAGE_DIR = path.join(__dirname, 'storage');
 const DATA_DIR = path.join(__dirname, 'data');
 const cacheManager = new CacheManager(STORAGE_DIR);
 const sessionKeys = new SessionKeyStore(STORAGE_DIR);
+const userStore = new UserStore(STORAGE_DIR);
+userStore.bootstrapAdmin();
 
 const LOGS_DIR = path.join(__dirname, 'logs');
 if (!fs.existsSync(LOGS_DIR)) {
@@ -628,6 +632,20 @@ function getLocalScenarioResponse(prompt, companion = 'lyra') {
     return;
   }
 
+  // Auth & Admin-Control-Plane Routen (Login, Register, Logout, Me, Admin-Panel)
+  if (await handleAuthRoutes(req, res, { userStore })) return;
+
+  // Globales Session-Gate für geschützte API-Routen
+  if (req.url.startsWith('/api/')) {
+    const authUser = userStore.getSessionUser(req);
+    if (!authUser) {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Nicht angemeldet', code: 'AUTH_REQUIRED' }));
+      return;
+    }
+    req.authUser = authUser;
+  }
+
   // Endpoint: GET /api/capabilities (Prüft API-Key-Rechte ohne Key-Leak)
   if (handleCapabilitiesRoute(req, res, serverConfig, sessionKeys)) return;
 
@@ -636,7 +654,7 @@ function getLocalScenarioResponse(prompt, companion = 'lyra') {
   if (await handleMemoryRoutes(req, res, { storageDir: STORAGE_DIR, sessionKeys })) return;
   if (await handleTasksRoutes(req, res, { storageDir: STORAGE_DIR, sessionKeys, taskScheduler })) return;
   if (await handleMediaRoutes(req, res, STORAGE_DIR)) return;
-  if (await handleIntegrationsRoutes(req, res, { storageDir: STORAGE_DIR, sessionKeys })) return;
+  if (await handleIntegrationsRoutes(req, res, { storageDir: STORAGE_DIR, sessionKeys, userStore })) return;
   if (await handleStationNorthStreamRoutes(req, res)) return;
 
   // Endpoint: POST /api/stt (Universelle Spracherkennung via Gemini für Vivaldi, Firefox & alle Browser)
@@ -860,7 +878,21 @@ function getLocalScenarioResponse(prompt, companion = 'lyra') {
         const prompt = payload.prompt || '';
         const companion = payload.companion || 'lyra';
         const history = payload.history || [];
-        const apiKey = payload.apiKey || sessionKeys.resolveApiKey(req, serverConfig);
+        const authUser = req.authUser;
+        const headerApiKey = String(req.headers['x-user-api-key'] || '').trim();
+        const clientApiKey = headerApiKey || String(payload.apiKey || '').trim();
+        const preferredName = String(req.headers['x-user-preferred-name'] || payload.preferredName || '').trim().slice(0, 60);
+
+        if (authUser && authUser.require_byok && !clientApiKey) {
+          res.writeHead(403, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({
+            error: 'Eigener API-Key erforderlich (BYOK). Bitte im User-Space hinterlegen.',
+            code: 'BYOK_REQUIRED'
+          }));
+          return;
+        }
+
+        const apiKey = clientApiKey || (!authUser?.require_byok ? (serverConfig.apiKey || process.env.GEMINI_API_KEY || '') : '');
         let model = payload.model || serverConfig.model || 'gemini-3.5-flash-lite';
         if (model.includes('1.5') || model.includes('2.0') || model.includes('2.5')) {
           model = 'gemini-3.5-flash-lite';
@@ -958,10 +990,11 @@ Wenn der Nutzer dich im Gespräch bittet, einen zuvor besprochenen oder genannte
 - [PLAY_NAVIDROME:<Songtitel oder Künstler>]`;
 
           const snMatch = findStationNorthMatch(prompt);
-          const navExtra = { coords: payload.coords || null, resolvedNav: null };
-          const sid = sessionKeys.getSessionId(req) || 'default';
+          const navExtra = { coords: payload.coords || null, resolvedNav: null, authUser };
+          const sid = authUser ? authUser.id : (sessionKeys.getSessionId(req) || 'default');
           const integrationCtx = await getIntegrationContextForChat(STORAGE_DIR, sid, prompt, history, navExtra);
-          let dynamicInstruction = systemInstruction + getMemoryPromptBlock(STORAGE_DIR, sid) + integrationCtx;
+          const nameHint = preferredName ? `\n\nNUTZER-ANREDE: Sprich den Nutzer im Gespräch freundlich mit "${preferredName}" an.` : '';
+          let dynamicInstruction = systemInstruction + nameHint + getMemoryPromptBlock(STORAGE_DIR, sid) + integrationCtx;
           if (snMatch) {
             dynamicInstruction += `\n\n[AUTHENTISCHES HINTERGRUNDWISSEN AUS DEM STATION NORTH MASTER-LEXIKON:\nTyp: ${snMatch.type}\nTitel: ${snMatch.title}\nInhalt: ${snMatch.text.slice(0, 600)}\nVerwende diese Details sehr gerne in deiner Antwort, um Lyras tiefes Insider-Wissen über Station North, Manjaro Lounge und die Musik zu zeigen!]`;
           }
@@ -1086,36 +1119,51 @@ Wenn der Nutzer dich im Gespräch bittet, einen zuvor besprochenen oder genannte
                 let playAction = null;
                 const playMatch = rawText.match(/\[(PLAY_JELLYFIN|PLAY_NAVIDROME):([^\]]+)\]/i);
                 if (playMatch) {
-                  playAction = {
-                    type: playMatch[1].toUpperCase() === 'PLAY_NAVIDROME' ? 'navidrome' : 'jellyfin',
-                    query: playMatch[2].trim()
-                  };
+                  const targetType = playMatch[1].toUpperCase() === 'PLAY_NAVIDROME' ? 'navidrome' : 'jellyfin';
+                  const allowed = !authUser || (targetType === 'navidrome' ? authUser.perm_navidrome_read : authUser.perm_jellyfin_read);
+                  if (allowed) {
+                    playAction = {
+                      type: targetType,
+                      query: playMatch[2].trim()
+                    };
+                  }
                   rawText = rawText.replace(playMatch[0], '').trim();
                 }
 
                 // Extract optional MeTube Action tags ([OPEN_METUBE] / [METUBE_ADD:url|folder|format])
                 let metubeAction = null;
+                const mtAllowed = !authUser || authUser.perm_downloader_queue;
                 const mtAddMatch = rawText.match(/\[METUBE_ADD:([^|\]]+)\|([^|\]]*)\|?([^\]]*)\]/i);
                 if (mtAddMatch) {
-                  metubeAction = {
-                    action: 'add',
-                    url: mtAddMatch[1].trim(),
-                    folder: (mtAddMatch[2] || '').trim(),
-                    format: (mtAddMatch[3] || 'mp4').trim()
-                  };
+                  if (mtAllowed) {
+                    const baseFolder = (mtAddMatch[2] || '').trim();
+                    const scopedFolder = (authUser && authUser.role !== 'admin')
+                      ? (baseFolder ? `users/${authUser.username}/${baseFolder}` : `users/${authUser.username}`)
+                      : baseFolder;
+                    metubeAction = {
+                      action: 'add',
+                      url: mtAddMatch[1].trim(),
+                      folder: scopedFolder,
+                      format: (mtAddMatch[3] || 'mp4').trim()
+                    };
+                  }
                   rawText = rawText.replace(mtAddMatch[0], '').trim();
                 } else if (/\[OPEN_METUBE\]/i.test(rawText)) {
-                  metubeAction = { action: 'open' };
+                  if (mtAllowed) metubeAction = { action: 'open' };
                   rawText = rawText.replace(/\[OPEN_METUBE\]/gi, '').trim();
-                } else {
+                } else if (mtAllowed) {
                   const ytUrlMatch = prompt.match(/(https?:\/\/(?:www\.|music\.)?(?:youtube\.com|youtu\.be)\/[^\s]+)/i);
                   if (ytUrlMatch && /(besorg|download|runterladen|herunterladen|zieh|hol|mp3|mp4|musikvideo|musicvideo)/i.test(prompt)) {
                     const isMp3 = /\b(mp3|audio|lied|song)\b/i.test(prompt) && !/video/i.test(prompt);
                     const isMusicVid = /(musikvideo|musicvideo|music\s*video)/i.test(prompt);
+                    const baseFolder = isMp3 ? 'Audio' : (isMusicVid ? 'Musikvideos' : 'Filme');
+                    const scopedFolder = (authUser && authUser.role !== 'admin')
+                      ? `users/${authUser.username}/${baseFolder}`
+                      : baseFolder;
                     metubeAction = {
                       action: 'add',
                       url: ytUrlMatch[1],
-                      folder: isMp3 ? 'Audio' : (isMusicVid ? 'Musikvideos' : 'Filme'),
+                      folder: scopedFolder,
                       format: isMp3 ? 'mp3' : 'mp4'
                     };
                   }

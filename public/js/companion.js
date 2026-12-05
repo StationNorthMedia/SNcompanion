@@ -2426,14 +2426,19 @@ class CompanionEngine {
       const coords = needsNavGps ? await this.getQuickGeolocation() : null;
       const res = await fetch('/api/chat', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-User-Api-Key': localStorage.getItem('sn_user_api_key') || '',
+          'X-User-Preferred-Name': localStorage.getItem('sn_preferred_name') || ''
+        },
         body: JSON.stringify({
           prompt: text,
           history: history,
           mediaId: attachedMediaId,
           coords: coords,
           model: this.model,
-          companion: this.currentCompanionId
+          companion: this.currentCompanionId,
+          preferredName: localStorage.getItem('sn_preferred_name') || ''
         })
       });
 

@@ -34,9 +34,15 @@ function readAllIntegrations(storageDir) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return {}; }
 }
 
-function getUserIntegrations(storageDir, sid) {
+function getUserIntegrations(storageDir, sid, { fallbackAdminDefault = false } = {}) {
   const all = readAllIntegrations(storageDir);
-  return all[sid || 'default'] || {};
+  if (all[sid || 'default']) return all[sid || 'default'];
+  if (fallbackAdminDefault) {
+    if (all.default) return all.default;
+    const firstKey = Object.keys(all).find(k => all[k] && (all[k].metubeUrl || all[k].jellyfinUrl || all[k].navidromeUrl));
+    if (firstKey) return all[firstKey];
+  }
+  return {};
 }
 
 function saveUserIntegrations(storageDir, sid, cfg) {
@@ -104,12 +110,43 @@ function maskConfig(cfg) {
   };
 }
 
-async function handleIntegrationsRoutes(req, res, { storageDir, sessionKeys }) {
+function checkPluginPermission(pluginId, authUser) {
+  if (!authUser) return { ok: true };
+  if (pluginId === 'jellyfin' && !authUser.perm_jellyfin_read) {
+    return { ok: false, error: 'Keine Berechtigung für Jellyfin (Admin-Freigabe erforderlich).' };
+  }
+  if (pluginId === 'navidrome' && !authUser.perm_navidrome_read) {
+    return { ok: false, error: 'Keine Berechtigung für Navidrome (Admin-Freigabe erforderlich).' };
+  }
+  if (pluginId === 'metube' && !authUser.perm_downloader_queue) {
+    return { ok: false, error: 'Keine Berechtigung für MeTube-Downloads (Admin-Freigabe erforderlich).' };
+  }
+  return { ok: true };
+}
+
+async function handleIntegrationsRoutes(req, res, { storageDir, sessionKeys, userStore }) {
   const urlObj = new URL(req.url, 'http://localhost');
+  if (!urlObj.pathname.startsWith('/api/integrations')) return false;
+
+  const authUser = userStore ? userStore.getSessionUser(req) : null;
+  if (userStore && !authUser) {
+    sendJson(res, 401, { error: 'Nicht angemeldet', code: 'AUTH_REQUIRED' });
+    return true;
+  }
+
+  const sid = authUser ? authUser.id : sessionKeys.ensureSessionId(req, res);
+  const isAdmin = authUser?.role === 'admin';
 
   if (urlObj.pathname === '/api/integrations' && req.method === 'GET') {
-    const sid = sessionKeys.ensureSessionId(req, res);
-    sendJson(res, 200, { integrations: maskConfig(getUserIntegrations(storageDir, sid)) });
+    const cfg = getUserIntegrations(storageDir, sid, { fallbackAdminDefault: isAdmin });
+    sendJson(res, 200, {
+      integrations: maskConfig(cfg),
+      permissions: authUser ? {
+        jellyfin: Boolean(authUser.perm_jellyfin_read),
+        navidrome: Boolean(authUser.perm_navidrome_read),
+        metube: Boolean(authUser.perm_downloader_queue)
+      } : { jellyfin: true, navidrome: true, metube: true }
+    });
     return true;
   }
 
@@ -118,8 +155,7 @@ async function handleIntegrationsRoutes(req, res, { storageDir, sessionKeys }) {
     if (!parsed.ok) return true;
 
     try {
-      const sid = sessionKeys.ensureSessionId(req, res);
-      const prev = getUserIntegrations(storageDir, sid);
+      const prev = getUserIntegrations(storageDir, sid, { fallbackAdminDefault: isAdmin });
       const p = parsed.data || {};
       const next = {
         weatherCity: p.weatherCity !== undefined ? String(p.weatherCity).trim().slice(0, 120) : (prev.weatherCity || ''),
@@ -151,9 +187,13 @@ async function handleIntegrationsRoutes(req, res, { storageDir, sessionKeys }) {
     if (!parsed.ok) return true;
 
     try {
-      const sid = sessionKeys.ensureSessionId(req, res);
-      const cfg = getUserIntegrations(storageDir, sid);
+      const cfg = getUserIntegrations(storageDir, sid, { fallbackAdminDefault: isAdmin });
       const { type } = parsed.data || {};
+      const perm = checkPluginPermission(type, authUser);
+      if (!perm.ok) {
+        sendJson(res, 403, { ok: false, message: perm.error });
+        return true;
+      }
 
       const plugin = INTEGRATION_PLUGINS.find(p => p.id === type);
       if (plugin && typeof plugin.testConnection === 'function') {
@@ -190,11 +230,23 @@ async function handleIntegrationsRoutes(req, res, { storageDir, sessionKeys }) {
   }
 
   if (urlObj.pathname.startsWith('/api/integrations/')) {
-    const sid = sessionKeys.ensureSessionId(req, res);
-    const cfg = getUserIntegrations(storageDir, sid);
+    const cfg = getUserIntegrations(storageDir, sid, { fallbackAdminDefault: isAdmin });
+    const parts = urlObj.pathname.split('/').filter(Boolean); // ['api', 'integrations', '<pluginId>', ...]
+    const targetPluginId = parts[2] || '';
+    const perm = checkPluginPermission(targetPluginId, authUser);
+    if (!perm.ok) {
+      sendJson(res, 403, { error: perm.error, code: 'PERMISSION_DENIED' });
+      return true;
+    }
+    if (targetPluginId === 'metube' && urlObj.pathname === '/api/integrations/metube/add' && authUser && authUser.role !== 'admin') {
+      if (authUser.storage_quota_mb > 0 && userStore.getUserStorageUsageMb(authUser.username) >= authUser.storage_quota_mb) {
+        sendJson(res, 403, { error: `Speicher-Quota (${authUser.storage_quota_mb} MB) erreicht.` });
+        return true;
+      }
+    }
     for (const plugin of INTEGRATION_PLUGINS) {
       if (typeof plugin.handleRoutes === 'function') {
-        const handled = await plugin.handleRoutes(req, res, urlObj, cfg);
+        const handled = await plugin.handleRoutes(req, res, urlObj, cfg, { authUser, userStore });
         if (handled) return true;
       }
     }
@@ -204,13 +256,15 @@ async function handleIntegrationsRoutes(req, res, { storageDir, sessionKeys }) {
 }
 
 async function getIntegrationContextForChat(storageDir, sid, promptText, history = [], extra = {}) {
-  const cfg = getUserIntegrations(storageDir, sid);
+  const authUser = extra.authUser || null;
+  const cfg = getUserIntegrations(storageDir, sid, { fallbackAdminDefault: authUser?.role === 'admin' });
   const results = await Promise.all(
-    INTEGRATION_PLUGINS.map(plugin =>
-      typeof plugin.getChatContext === 'function'
-        ? plugin.getChatContext(cfg, promptText, history, extra).catch(() => null)
-        : Promise.resolve(null)
-    )
+    INTEGRATION_PLUGINS.map(plugin => {
+      if (typeof plugin.getChatContext !== 'function') return Promise.resolve(null);
+      const perm = checkPluginPermission(plugin.id, authUser);
+      if (!perm.ok) return Promise.resolve(null);
+      return plugin.getChatContext(cfg, promptText, history, extra).catch(() => null);
+    })
   );
   const parts = results.filter(Boolean);
   return parts.length ? `\n\n${parts.join('\n')}` : '';
