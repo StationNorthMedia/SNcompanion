@@ -3086,3 +3086,14 @@ html, body {
   .sn-comp-meta strong { font-size: 11px; }
   .sn-comp-meta span { font-size: 10px; }
 }
+
+/* --- Station North TV Buffer Overlay (tv.html Style) --- */
+.sn-tv-overlay {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(15, 20, 28, 0.78);
+  color: var(--nord8, #88c0d0);
+  font-family: var(--font-mono);
+  font-size: 13px; font-weight: 700; letter-spacing: 0.08em;
+  cursor: pointer; z-index: 4;
+}

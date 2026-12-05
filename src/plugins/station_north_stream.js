@@ -1,6 +1,7 @@
 const https = require('https');
 
 const M3U_URL = 'https://station-north.net/play.m3u';
+const IPTV_M3U_URL = 'https://tv.station-north.net/iptv/channels.m3u';
 const FALLBACK_CHANNELS = [
   {
     id: 'manjaro-lounge',
@@ -21,7 +22,7 @@ const FALLBACK_CHANNELS = [
     name: 'STATION NORTH TV (Live)',
     type: 'tv',
     logo: 'https://station-north.net/img/logo.png',
-    url: 'https://tv.station-north.net/iptv/session/1/hls.m3u8'
+    url: 'https://tv.station-north.net/iptv/channel/1.m3u8?mode=segmenter'
   }
 ];
 
@@ -53,9 +54,9 @@ function parseM3U(text) {
   return channels;
 }
 
-function fetchM3U() {
+function fetchM3U(targetUrl = M3U_URL) {
   return new Promise((resolve) => {
-    const req = https.get(M3U_URL, { timeout: 5000 }, (res) => {
+    const req = https.get(targetUrl, { timeout: 5000 }, (res) => {
       if (res.statusCode !== 200) return resolve(null);
       let body = '';
       res.on('data', c => body += c);
@@ -74,8 +75,15 @@ async function handleStationNorthStreamRoutes(req, res) {
 
   const now = Date.now();
   if (!cachedChannels || now - cacheTimestamp > 5 * 60 * 1000) {
-    const live = await fetchM3U();
-    cachedChannels = live || FALLBACK_CHANNELS;
+    const [radioList, iptvList] = await Promise.all([
+      fetchM3U(M3U_URL),
+      fetchM3U(IPTV_M3U_URL)
+    ]);
+    const baseRadios = (radioList || FALLBACK_CHANNELS).filter(c => c.type === 'radio');
+    const tvChannels = (iptvList && iptvList.length)
+      ? iptvList.map(c => ({ ...c, type: 'tv' }))
+      : FALLBACK_CHANNELS.filter(c => c.type === 'tv');
+    cachedChannels = [...baseRadios, ...tvChannels];
     cacheTimestamp = now;
   }
 

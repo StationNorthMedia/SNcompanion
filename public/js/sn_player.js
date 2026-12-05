@@ -56,8 +56,11 @@
             <button type="button" id="snPlayerCloseBtn" title="Schließen & Aus">✕</button>
           </div>
         </div>
-        <div class="sn-player-stage" id="snPlayerStage">
+        <div class="sn-player-stage" id="snPlayerStage" style="position:relative;">
           <video id="snTvVideo" playsinline controls style="display:none;"></video>
+          <div id="snTvOverlay" class="sn-tv-overlay" style="display:none;">
+            <span id="snTvOverlayText">FLIPPING RECORDS...</span>
+          </div>
           <div id="snRadioVisual" class="sn-radio-visual" style="display:none;">
             <span class="sn-radio-eq">📻 ON AIR</span>
             <span id="snRadioStationName" class="sn-radio-name">Manjaro Lounge</span>
@@ -104,8 +107,23 @@
         if (this.playlist.length > 1) this.nextTrack();
       });
 
-      this.videoEl.addEventListener('playing', () => { this.userPaused = false; });
+      const tvOverlay = el.querySelector('#snTvOverlay');
+      const tvOverlayText = el.querySelector('#snTvOverlayText');
+      if (tvOverlay) {
+        tvOverlay.addEventListener('click', () => {
+          this.videoEl.play().catch(() => {});
+        });
+      }
+
+      this.videoEl.addEventListener('playing', () => {
+        this.userPaused = false;
+        if (tvOverlay) tvOverlay.style.display = 'none';
+      });
       this.videoEl.addEventListener('waiting', () => {
+        if (this.currentChannel?.type === 'tv' && tvOverlay && tvOverlayText) {
+          tvOverlayText.textContent = 'CRATE DIGGING...';
+          tvOverlay.style.display = 'flex';
+        }
         if (this.isPlaying && this.hls) {
           try { this.hls.startLoad(); } catch (e) {}
         }
@@ -247,11 +265,23 @@
       } else if (ch.type === 'tv') {
         radioVis.style.display = 'none';
         this.videoEl.style.display = 'block';
+        const tvOverlay = this.popupEl.querySelector('#snTvOverlay');
+        const tvOverlayText = this.popupEl.querySelector('#snTvOverlayText');
+        if (tvOverlay && tvOverlayText) {
+          tvOverlayText.textContent = 'FLIPPING RECORDS...';
+          tvOverlay.style.display = 'flex';
+        }
         this.applyVolume(true);
         const streamUrl = ch.url;
+        const tryPlay = () => this.videoEl.play().catch(() => {
+          if (tvOverlay && tvOverlayText) {
+            tvOverlayText.textContent = 'TAP TO ACTIVATE FEED ▶';
+            tvOverlay.style.display = 'flex';
+          }
+        });
         if (this.videoEl.canPlayType('application/vnd.apple.mpegurl')) {
           this.videoEl.src = streamUrl;
-          this.videoEl.play().catch(() => {});
+          tryPlay();
         } else {
           const ok = await this.loadHlsLibrary();
           if (ok && window.Hls.isSupported()) {
@@ -259,7 +289,7 @@
             this.hls.loadSource(streamUrl);
             this.hls.attachMedia(this.videoEl);
             this.hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
-              this.videoEl.play().catch(() => {});
+              tryPlay();
             });
             this.hls.on(window.Hls.Events.ERROR, (event, data) => {
               if (!data || !data.fatal) return;
