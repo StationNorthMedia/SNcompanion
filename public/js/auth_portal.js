@@ -527,25 +527,32 @@
       }
     }
 
-    playWelcome(cid, lang) {
+    async playWelcome(cid, lang) {
       this.stopAudio();
       this.speakingId = cid;
-      const audio = new Audio(`/companions/${cid}/sfx/welcome_${lang}.mp3`);
+      const audio = new Audio(`/ui/welcome/${cid}_${lang}.mp3`);
+      audio.volume = 1.0;
+      audio.muted = false;
       this.audio = audio;
+      this.analyser = null;
       try {
         if (!this.audioCtx) {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (AC) this.audioCtx = new AC();
         }
         if (this.audioCtx) {
-          if (this.audioCtx.state === 'suspended') this.audioCtx.resume().catch(() => {});
-          const src = this.audioCtx.createMediaElementSource(audio);
-          const analyser = this.audioCtx.createAnalyser();
-          analyser.fftSize = 64;
-          src.connect(analyser);
-          analyser.connect(this.audioCtx.destination);
-          this.analyser = analyser;
-          this.freqData = new Uint8Array(analyser.frequencyBinCount);
+          if (this.audioCtx.state === 'suspended') {
+            await this.audioCtx.resume().catch(() => {});
+          }
+          if (this.audioCtx.state === 'running') {
+            const src = this.audioCtx.createMediaElementSource(audio);
+            const analyser = this.audioCtx.createAnalyser();
+            analyser.fftSize = 64;
+            src.connect(analyser);
+            analyser.connect(this.audioCtx.destination);
+            this.analyser = analyser;
+            this.freqData = new Uint8Array(analyser.frequencyBinCount);
+          }
         }
       } catch (e) {
         this.analyser = null;
