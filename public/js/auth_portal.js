@@ -530,7 +530,7 @@
     async playWelcome(cid, lang) {
       this.stopAudio();
       this.speakingId = cid;
-      const audio = new Audio(`/ui/welcome/${cid}_${lang}.mp3`);
+      const audio = new Audio(`/ui/welcome/${cid}_${lang}.mp3?v=3.8`);
       audio.volume = 1.0;
       audio.muted = false;
       this.audio = audio;
