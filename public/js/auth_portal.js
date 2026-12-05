@@ -77,15 +77,19 @@
 
     updateSidebarForUser() {
       const btn = document.getElementById('openSettingsBtn');
+      const sub = document.getElementById('apiKeyStatusText');
       if (!btn) return;
       if (!this.user) {
+        if (sub) sub.textContent = 'Nicht angemeldet';
         btn.title = 'Konto & Einstellungen (Nicht angemeldet)';
         return;
       }
       const pref = localStorage.getItem(LS_NAME);
       const k = localStorage.getItem(LS_KEY);
       const keyTag = k ? 'DOM-Key aktiv' : (!this.user.require_byok ? 'Server-Key' : 'Key fehlt');
-      btn.title = `Konto & Einstellungen · ${pref || this.user.username} (${roleLabel(this.user.role)}) · ${keyTag}`;
+      const summary = `${pref || this.user.username} · ${roleLabel(this.user.role)} · ${keyTag}`;
+      if (sub) sub.textContent = summary;
+      btn.title = `Konto & Einstellungen · ${summary}`;
     }
 
     // Export / Import Helper für .snprofile

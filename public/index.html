@@ -59,6 +59,17 @@
           <button id="closeSidebarBtn" class="icon-btn mobile-only" title="Sidebar schließen">✕</button>
         </div>
 
+        <!-- 0. KONTO, EINSTELLUNGEN & ADMIN (Ganz oben in der Seitenleiste) -->
+        <div class="sidebar-section" style="padding-bottom: 10px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 6px;">
+          <button id="openSettingsBtn" class="sidebar-settings-btn" title="Konto, Einstellungen &amp; Admin-Panel">
+            <span class="btn-icon">⚙️</span>
+            <div class="btn-info">
+              <span class="btn-name">Konto &amp; Einstellungen</span>
+              <span class="btn-sub" id="apiKeyStatusText">Wird geladen...</span>
+            </div>
+          </button>
+        </div>
+
         <!-- 1. COMPANION-AUFGABEN (Ganz oben) -->
         <div class="sidebar-section">
           <div class="section-title">
@@ -176,10 +187,7 @@
          3. GLOBALE FOOTER-ZEILE (Immer unten)
          ======================================================== -->
     <footer class="app-footer">
-      <!-- IMMER UNTEN LINKS: Settings-Rädchen & Hamburger-Menü -->
-      <button id="openSettingsBtn" class="footer-menu-btn" title="Konto, Einstellungen &amp; Admin" aria-label="Konto &amp; Einstellungen">
-        ⚙️
-      </button>
+      <!-- IMMER UNTEN LINKS: Hamburger-Menü -->
       <button id="toggleSidebarBtn" class="footer-menu-btn" title="Seitenleiste ein-/ausblenden" aria-label="Menü">
         ☰
       </button>
