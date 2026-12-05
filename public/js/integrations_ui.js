@@ -159,7 +159,9 @@
       jellyfinUrl: 'intJfUrl',
       jellyfinApiKey: 'intJfKey',
       metubeUrl: 'intMetubeUrl',
-      metubePresets: 'intMetubePresets',
+      metubeDefaultFormat: 'intMetubeFormat',
+      metubeDefaultQuality: 'intMetubeQuality',
+      metubeCustomFolders: 'intMetubeCustomFolders',
       webhookUrl: 'intWebhookUrl'
     };
 
@@ -179,7 +181,9 @@
         if (document.getElementById('intJfUrl')) document.getElementById('intJfUrl').value = integrations.jellyfinUrl || '';
         if (document.getElementById('intJfKey')) document.getElementById('intJfKey').placeholder = integrations.hasJellyfinApiKey ? '•••• (gespeichert)' : 'Jellyfin API-Key';
         if (document.getElementById('intMetubeUrl')) document.getElementById('intMetubeUrl').value = integrations.metubeUrl || '';
-        if (document.getElementById('intMetubePresets')) document.getElementById('intMetubePresets').value = integrations.metubePresets || '';
+        if (document.getElementById('intMetubeFormat')) document.getElementById('intMetubeFormat').value = integrations.metubeDefaultFormat || 'mp4';
+        if (document.getElementById('intMetubeQuality')) document.getElementById('intMetubeQuality').value = integrations.metubeDefaultQuality || 'best';
+        if (document.getElementById('intMetubeCustomFolders')) document.getElementById('intMetubeCustomFolders').value = integrations.metubeCustomFolders || '';
         if (document.getElementById('intWebhookUrl')) document.getElementById('intWebhookUrl').placeholder = integrations.hasWebhook ? '•••• (gespeichert)' : 'https://ntfy.sh/mein-topic';
       } catch (e) {}
     };
@@ -266,13 +270,46 @@
     const mtCloseBtn = document.getElementById('metubeCloseBtn');
     const mtRefreshBtn = document.getElementById('metubeRefreshBtn');
     const mtUrlInput = document.getElementById('metubeUrlInput');
+    const mtPopFormat = document.getElementById('mtPopFormat');
+    const mtPopQuality = document.getElementById('mtPopQuality');
     const mtPresetsRow = document.getElementById('metubePresetsRow');
     const mtStatusMsg = document.getElementById('metubeStatusMsg');
+    const mtPlayerBox = document.getElementById('metubePlayerBox');
+    const mtPlayerTitle = document.getElementById('metubePlayerTitle');
+    const mtPlayerCloseBtn = document.getElementById('metubePlayerCloseBtn');
+    const mtVideoPlayer = document.getElementById('metubeVideoPlayer');
+    const mtAudioPlayer = document.getElementById('metubeAudioPlayer');
     const mtQueueList = document.getElementById('metubeQueueList');
     const mtDoneList = document.getElementById('metubeDoneList');
     let mtPollTimer = null;
 
     const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    const stopInlinePlayer = () => {
+      if (mtVideoPlayer) { mtVideoPlayer.pause(); mtVideoPlayer.removeAttribute('src'); mtVideoPlayer.style.display = 'none'; }
+      if (mtAudioPlayer) { mtAudioPlayer.pause(); mtAudioPlayer.removeAttribute('src'); mtAudioPlayer.style.display = 'none'; }
+      if (mtPlayerBox) mtPlayerBox.style.display = 'none';
+    };
+
+    const playMeTubeItem = (filename, folder, format, title) => {
+      if (!filename || !mtPlayerBox) return;
+      const streamUrl = `/api/integrations/metube/stream?filename=${encodeURIComponent(filename)}&folder=${encodeURIComponent(folder || '')}&format=${encodeURIComponent(format || '')}`;
+      const isAudio = /^(mp3|m4a|opus|wav|flac)$/i.test(format || '') || /\.(mp3|m4a|opus|wav|flac)$/i.test(filename);
+      stopInlinePlayer();
+      mtPlayerBox.style.display = 'block';
+      if (mtPlayerTitle) mtPlayerTitle.textContent = `▶ ${title || filename}`;
+      if (isAudio && mtAudioPlayer) {
+        mtAudioPlayer.src = streamUrl;
+        mtAudioPlayer.style.display = 'block';
+        mtAudioPlayer.play().catch(() => {});
+      } else if (mtVideoPlayer) {
+        mtVideoPlayer.src = streamUrl;
+        mtVideoPlayer.style.display = 'block';
+        mtVideoPlayer.play().catch(() => {});
+      }
+    };
+
+    if (mtPlayerCloseBtn) mtPlayerCloseBtn.addEventListener('click', stopInlinePlayer);
 
     const refreshMetube = async () => {
       if (!mtPopup) return;
@@ -292,7 +329,11 @@
                 mtUrlInput?.focus();
                 return;
               }
-              if (p) snMetubeUI.add(rawUrl, p.folder, p.format, p.quality);
+              if (p) {
+                const fmt = (mtPopFormat?.value || '').trim() || p.format;
+                const qual = (mtPopQuality?.value || '').trim() || p.quality;
+                snMetubeUI.add(rawUrl, p.folder, fmt, qual);
+              }
             });
           });
         }
@@ -325,16 +366,29 @@
 
         if (mtDoneList) {
           const d = (data.done || []).slice(-6).reverse();
-          mtDoneList.innerHTML = d.length ? d.map(it =>
-            `<div class="sn-metube-item done">
+          mtDoneList.innerHTML = d.length ? d.map(it => {
+            const fname = it.filename || '';
+            const playBtn = fname
+              ? `<button type="button" class="sn-metube-play" data-file="${esc(fname)}" data-folder="${esc(it.folder || '')}" data-format="${esc(it.format || '')}" data-title="${esc(it.title || fname)}" title="Direkt abspielen">▶</button>`
+              : '';
+            return `<div class="sn-metube-item done">
               <div class="sn-metube-item-top">
-                <span class="sn-metube-item-title">✅ ${esc(it.title || it.filename || it.url)}</span>
-                <button type="button" class="sn-metube-del" data-id="${esc(it.id)}" data-where="done">✕</button>
+                <span class="sn-metube-item-title">✅ ${esc(it.title || fname || it.url)}</span>
+                <div class="sn-metube-item-btns">
+                  ${playBtn}
+                  <button type="button" class="sn-metube-del" data-id="${esc(it.id)}" data-where="done">✕</button>
+                </div>
               </div>
               <div class="sn-metube-meta">${it.folder ? `📁 ${esc(it.folder)}` : 'Standard-Ordner'}</div>
-            </div>`
-          ).join('') : '<div class="sn-metube-empty">Noch keine abgeschlossenen Downloads</div>';
+            </div>`;
+          }).join('') : '<div class="sn-metube-empty">Noch keine abgeschlossenen Downloads</div>';
         }
+
+        mtPopup.querySelectorAll('.sn-metube-play').forEach(btn => {
+          btn.addEventListener('click', () => {
+            playMeTubeItem(btn.dataset.file, btn.dataset.folder, btn.dataset.format, btn.dataset.title);
+          });
+        });
 
         mtPopup.querySelectorAll('.sn-metube-del').forEach(btn => {
           btn.addEventListener('click', async () => {

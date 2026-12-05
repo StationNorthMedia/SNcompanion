@@ -2690,3 +2690,59 @@ html, body {
   color: #81A1C1;
   opacity: 0.75;
 }
+
+.sn-metube-controls-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.sn-metube-controls-row select {
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid #4C566A;
+  background: #3B4252;
+  color: #ECEFF4;
+  font-size: 12px;
+}
+
+.sn-metube-player-box {
+  background: #242933;
+  border: 1px solid #4C566A;
+  border-radius: 10px;
+  padding: 8px;
+}
+
+.sn-metube-player-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #88C0D0;
+}
+
+.sn-metube-player-head button {
+  background: none;
+  border: none;
+  color: #D8DEE9;
+  cursor: pointer;
+}
+
+.sn-metube-item-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sn-metube-play {
+  background: #88C0D0;
+  color: #2E3440;
+  border: none;
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}

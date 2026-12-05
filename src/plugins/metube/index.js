@@ -1,42 +1,56 @@
+const http = require('http');
+const https = require('https');
 const { requestUrl, sendJson, readJsonBody, validateOutboundUrl } = require('../http_client');
 
 const DEFAULT_PRESETS = [
   { label: '🎵 Musikvideos', folder: 'Musikvideos', format: 'mp4', quality: 'best' },
-  { label: '🎧 Audio (MP3)', folder: 'Audio', format: 'mp3', quality: 'best' },
-  { label: '🎬 Filme', folder: 'Filme', format: 'mp4', quality: '1080' }
+  { label: '🎬 Filme', folder: 'Filme', format: 'mp4', quality: '1080' },
+  { label: '📺 Clips', folder: 'Clips', format: 'mp4', quality: '720' },
+  { label: '🎧 Audio', folder: 'Audio', format: 'mp3', quality: 'best' }
 ];
 
+const AUDIO_FORMATS = new Set(['mp3', 'm4a', 'opus', 'wav', 'flac']);
+
 function parsePresets(cfg, remotePresets = []) {
-  const raw = String(cfg?.metubePresets || '').trim();
-  const list = [];
-  if (raw) {
-    for (const line of raw.split(/\r?\n/)) {
-      const clean = line.trim();
-      if (!clean) continue;
-      const parts = clean.split('|').map(s => s.trim());
-      if (parts.length >= 2) {
+  const defFmt = String(cfg?.metubeDefaultFormat || '').trim();
+  const defQual = String(cfg?.metubeDefaultQuality || '').trim();
+  const list = DEFAULT_PRESETS.map(p => ({
+    ...p,
+    format: (p.folder === 'Audio' && (!defFmt || !AUDIO_FORMATS.has(defFmt))) ? p.format : (defFmt || p.format),
+    quality: defQual || p.quality
+  }));
+
+  const customRaw = String(cfg?.metubeCustomFolders || '').trim();
+  if (customRaw) {
+    for (const entry of customRaw.split(/[,;\r\n]+/)) {
+      const folder = entry.trim().replace(/[^a-zA-Z0-9äöüÄÖÜß _-]/g, '');
+      if (folder && !list.some(p => p.folder.toLowerCase() === folder.toLowerCase())) {
         list.push({
-          label: parts[0] || parts[1],
-          folder: parts[1] || '',
-          format: parts[2] || 'mp4',
-          quality: parts[3] || 'best'
+          label: `📁 ${folder}`,
+          folder,
+          format: defFmt || 'mp4',
+          quality: defQual || '1080'
         });
       }
     }
   }
-  if (!list.length && Array.isArray(remotePresets) && remotePresets.length) {
+
+  if (Array.isArray(remotePresets) && remotePresets.length) {
     for (const rp of remotePresets) {
       if (rp && (rp.name || rp.folder)) {
-        list.push({
-          label: rp.name || rp.folder,
-          folder: rp.folder || rp.name || '',
-          format: rp.format || 'any',
-          quality: rp.quality || 'best'
-        });
+        const folder = rp.folder || rp.name || '';
+        if (!list.some(p => p.folder.toLowerCase() === folder.toLowerCase())) {
+          list.push({
+            label: `📁 ${rp.name || folder}`,
+            folder,
+            format: rp.format || defFmt || 'mp4',
+            quality: rp.quality || defQual || 'best'
+          });
+        }
       }
     }
   }
-  return list.length ? list : DEFAULT_PRESETS;
+  return list;
 }
 
 function normalizeQueueMap(obj) {
@@ -84,10 +98,58 @@ async function addDownload(cfg, { url, folder = '', format = 'mp4', quality = 'b
   try { return JSON.parse(r.body || '{}'); } catch (e) { return { status: 'ok' }; }
 }
 
+function safeRelPath(raw) {
+  const clean = String(raw || '').replace(/\\/g, '/').replace(/^\/+/, '');
+  if (!clean || clean.includes('..')) return '';
+  return clean.split('/').filter(Boolean).map(seg => encodeURIComponent(seg)).join('/');
+}
+
+function proxyMeTubeFile(req, res, targetUrl, fallbackUrl = null) {
+  const check = validateOutboundUrl(targetUrl, { allowPrivate: true });
+  if (!check.ok) {
+    if (!res.headersSent) { res.writeHead(400); res.end(check.error); }
+    return;
+  }
+  const target = check.url;
+  const lib = target.protocol === 'https:' ? https : http;
+  const fwdHeaders = {};
+  if (req.headers.range) fwdHeaders.Range = req.headers.range;
+
+  const pReq = lib.request(target, { headers: fwdHeaders }, (proxyRes) => {
+    if (proxyRes.statusCode === 404 && fallbackUrl) {
+      proxyRes.resume();
+      return proxyMeTubeFile(req, res, fallbackUrl, null);
+    }
+    const outHeaders = {
+      'Content-Type': proxyRes.headers['content-type'] || 'application/octet-stream',
+      'Accept-Ranges': proxyRes.headers['accept-ranges'] || 'bytes',
+      'Access-Control-Allow-Origin': '*'
+    };
+    if (proxyRes.headers['content-length']) outHeaders['Content-Length'] = proxyRes.headers['content-length'];
+    if (proxyRes.headers['content-range']) outHeaders['Content-Range'] = proxyRes.headers['content-range'];
+    if (!res.headersSent) res.writeHead(proxyRes.statusCode || 200, outHeaders);
+    proxyRes.pipe(res);
+  });
+  pReq.on('error', () => {
+    if (!res.headersSent) { res.writeHead(502); res.end('MeTube Stream error'); }
+    else res.destroy();
+  });
+  res.on('close', () => pReq.destroy());
+  pReq.end();
+}
+
 async function handleRoutes(req, res, urlObj, cfg) {
   if (urlObj.pathname === '/api/integrations/metube/status' && req.method === 'GET') {
     if (!cfg.metubeUrl) {
-      sendJson(res, 200, { configured: false, presets: parsePresets(cfg), queue: [], pending: [], done: [] });
+      sendJson(res, 200, {
+        configured: false,
+        defaultFormat: cfg.metubeDefaultFormat || 'mp4',
+        defaultQuality: cfg.metubeDefaultQuality || 'best',
+        presets: parsePresets(cfg),
+        queue: [],
+        pending: [],
+        done: []
+      });
       return true;
     }
     try {
@@ -103,14 +165,45 @@ async function handleRoutes(req, res, urlObj, cfg) {
         configured: true,
         version: ver.version || '',
         ytdlVersion: ver.ytdlp_version || ver['yt-dlp'] || '',
+        defaultFormat: cfg.metubeDefaultFormat || 'mp4',
+        defaultQuality: cfg.metubeDefaultQuality || 'best',
         presets: parsePresets(cfg, remotePresets),
         queue: normalizeQueueMap(hist.queue),
         pending: normalizeQueueMap(hist.pending),
         done: normalizeQueueMap(hist.done)
       });
     } catch (e) {
-      sendJson(res, 502, { configured: true, error: e.message, presets: parsePresets(cfg), queue: [], pending: [], done: [] });
+      sendJson(res, 502, {
+        configured: true,
+        error: e.message,
+        defaultFormat: cfg.metubeDefaultFormat || 'mp4',
+        defaultQuality: cfg.metubeDefaultQuality || 'best',
+        presets: parsePresets(cfg),
+        queue: [],
+        pending: [],
+        done: []
+      });
     }
+    return true;
+  }
+
+  if (urlObj.pathname === '/api/integrations/metube/stream' && req.method === 'GET') {
+    if (!cfg.metubeUrl) {
+      if (!res.headersSent) { res.writeHead(404); res.end('Not configured'); }
+      return true;
+    }
+    const filename = safeRelPath(urlObj.searchParams.get('filename') || '');
+    const folder = safeRelPath(urlObj.searchParams.get('folder') || '');
+    const fmt = String(urlObj.searchParams.get('format') || '').toLowerCase();
+    if (!filename) {
+      if (!res.headersSent) { res.writeHead(400); res.end('Invalid filename'); }
+      return true;
+    }
+    const rel = folder ? `${folder}/${filename}` : filename;
+    const isAudio = AUDIO_FORMATS.has(fmt) || /\.(mp3|m4a|opus|wav|flac)$/i.test(filename);
+    const videoUrl = `${cfg.metubeUrl}/download/${rel}`;
+    const audioUrl = `${cfg.metubeUrl}/audio_download/${rel}`;
+    proxyMeTubeFile(req, res, isAudio ? audioUrl : videoUrl, isAudio ? videoUrl : audioUrl);
     return true;
   }
 

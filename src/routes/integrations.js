@@ -95,6 +95,9 @@ function maskConfig(cfg) {
     jellyfinUrl: cfg.jellyfinUrl || '',
     hasJellyfinApiKey: Boolean(cfg.jellyfinApiKey),
     metubeUrl: cfg.metubeUrl || '',
+    metubeDefaultFormat: cfg.metubeDefaultFormat || 'mp4',
+    metubeDefaultQuality: cfg.metubeDefaultQuality || 'best',
+    metubeCustomFolders: cfg.metubeCustomFolders || '',
     metubePresets: cfg.metubePresets || '',
     webhookUrl: cfg.webhookUrl ? '•••• (konfiguriert)' : '',
     hasWebhook: Boolean(cfg.webhookUrl)
@@ -129,6 +132,9 @@ async function handleIntegrationsRoutes(req, res, { storageDir, sessionKeys }) {
         jellyfinUrl: resolveUrlUpdate(p.jellyfinUrl, prev.jellyfinUrl, { allowPrivate: true }),
         jellyfinApiKey: resolveSecretUpdate(p.jellyfinApiKey, prev.jellyfinApiKey),
         metubeUrl: resolveUrlUpdate(p.metubeUrl, prev.metubeUrl, { allowPrivate: true }),
+        metubeDefaultFormat: p.metubeDefaultFormat !== undefined ? String(p.metubeDefaultFormat).trim().slice(0, 20) : (prev.metubeDefaultFormat || 'mp4'),
+        metubeDefaultQuality: p.metubeDefaultQuality !== undefined ? String(p.metubeDefaultQuality).trim().slice(0, 20) : (prev.metubeDefaultQuality || 'best'),
+        metubeCustomFolders: p.metubeCustomFolders !== undefined ? String(p.metubeCustomFolders).trim().slice(0, 500) : (prev.metubeCustomFolders || ''),
         metubePresets: p.metubePresets !== undefined ? String(p.metubePresets).trim().slice(0, 2000) : (prev.metubePresets || ''),
         webhookUrl: resolveUrlUpdate(p.webhookUrl, prev.webhookUrl, { allowPrivate: false })
       };

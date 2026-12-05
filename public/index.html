@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#2E3440">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="/css/styles.css?v=5.1">
+  <link rel="stylesheet" href="/css/styles.css?v=5.2">
   <link rel="preload" as="image" href="/ui/scene_desk.webp">
   <link rel="preload" as="image" href="/ui/scene_cooking.webp">
   <link rel="preload" as="image" href="/ui/scene_office.webp">
@@ -495,11 +495,30 @@
             <div class="int-card">
               <div class="int-card-head">
                 <strong>📥 MeTube Downloader (Station North Branding)</strong>
-                <details class="int-info-toggle"><summary>ℹ️ Info</summary><p>Trage deine MeTube-URL (z. B. http://192.168.1.124:8081) und optional eigene Pfad-Presets im Format <code>Name|Ordner|Format|Qualität</code> pro Zeile ein.</p></details>
+                <details class="int-info-toggle"><summary>ℹ️ Info</summary><p>Standard-Presets: 🎵 Musikvideos, 🎬 Filme, 📺 Clips, 🎧 Audio. Unten kannst du Standard-Format, Qualität und eigene Zusatz-Ordner (kommagetrennt) festlegen.</p></details>
               </div>
               <div class="int-field-stack">
                 <input type="text" id="intMetubeUrl" placeholder="URL, z. B. http://192.168.1.124:8081">
-                <textarea id="intMetubePresets" rows="3" placeholder="🎵 Musikvideos|Musikvideos|mp4|best&#10;🎧 Audio (MP3)|Audio|mp3|best&#10;🎬 Filme|Filme|mp4|1080"></textarea>
+                <div class="int-two-cols">
+                  <select id="intMetubeFormat" title="Standard-Format">
+                    <option value="mp4">MP4 (Video)</option>
+                    <option value="mp3">MP3 (Audio)</option>
+                    <option value="mkv">MKV (Video)</option>
+                    <option value="webm">WebM (Video)</option>
+                    <option value="m4a">M4A (Audio)</option>
+                    <option value="flac">FLAC (Lossless)</option>
+                    <option value="wav">WAV (Audio)</option>
+                  </select>
+                  <select id="intMetubeQuality" title="Standard-Qualität">
+                    <option value="best">Best (Maximal)</option>
+                    <option value="2160">2160p (4K)</option>
+                    <option value="1440">1440p (2K)</option>
+                    <option value="1080">1080p (Full HD)</option>
+                    <option value="720">720p (HD kompakt)</option>
+                    <option value="480">480p (SD)</option>
+                  </select>
+                </div>
+                <input type="text" id="intMetubeCustomFolders" placeholder="Eigene Zusatz-Ordner (z. B. Dokus, Tutorials, Podcasts)">
               </div>
               <div class="int-card-footer">
                 <button type="button" class="api-key-test-btn int-test-btn" data-int="metube">⚡ Testen</button>
@@ -549,8 +568,35 @@
       <div class="sn-metube-input-row">
         <input type="url" id="metubeUrlInput" placeholder="Video- oder Playlist-URL einfügen...">
       </div>
+      <div class="sn-metube-controls-row">
+        <select id="mtPopFormat" title="Format">
+          <option value="">Preset-Format</option>
+          <option value="mp4">MP4</option>
+          <option value="mp3">MP3</option>
+          <option value="mkv">MKV</option>
+          <option value="m4a">M4A</option>
+          <option value="flac">FLAC</option>
+          <option value="wav">WAV</option>
+        </select>
+        <select id="mtPopQuality" title="Qualität">
+          <option value="">Preset-Qualität</option>
+          <option value="best">Best</option>
+          <option value="2160">4K (2160p)</option>
+          <option value="1080">1080p</option>
+          <option value="720">720p</option>
+          <option value="480">480p</option>
+        </select>
+      </div>
       <div id="metubePresetsRow" class="sn-metube-presets"></div>
       <div id="metubeStatusMsg" class="sn-metube-status"></div>
+      <div id="metubePlayerBox" class="sn-metube-player-box" style="display:none;">
+        <div class="sn-metube-player-head">
+          <span id="metubePlayerTitle">▶ Player</span>
+          <button type="button" id="metubePlayerCloseBtn" title="Player schließen">✕</button>
+        </div>
+        <video id="metubeVideoPlayer" controls playsinline style="display:none;width:100%;max-height:200px;border-radius:8px;background:#000;"></video>
+        <audio id="metubeAudioPlayer" controls style="display:none;width:100%;"></audio>
+      </div>
       <div class="sn-metube-section">
         <div class="sn-metube-sec-title">⏳ Aktive Queue</div>
         <div id="metubeQueueList" class="sn-metube-list"></div>
@@ -562,9 +608,9 @@
     </div>
   </div>
 
-  <script src="/js/sn_player.js?v=5.1"></script>
-  <script src="/js/integrations_ui.js?v=5.1"></script>
-  <script src="/js/onboarding_wizard.js?v=5.1"></script>
-  <script src="/js/companion.js?v=5.1"></script>
+  <script src="/js/sn_player.js?v=5.2"></script>
+  <script src="/js/integrations_ui.js?v=5.2"></script>
+  <script src="/js/onboarding_wizard.js?v=5.2"></script>
+  <script src="/js/companion.js?v=5.2"></script>
 </body>
 </html>
