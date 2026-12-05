@@ -2456,15 +2456,27 @@ class CompanionEngine {
           fetch(`/api/integrations/jellyfin/search?q=${encodeURIComponent(query || '')}`)
             .then(r => r.json())
             .then(j => {
-              const item = j.items && j.items[0];
-              if (item) window.snPlayer.playChannel({ id: `jf_${item.id}`, name: `🎬 ${item.name}`, type: 'video', url: item.streamUrl });
+              const items = (j.items || []).map(item => ({
+                id: `jf_${item.id}`,
+                name: `🎬 ${item.name}`,
+                type: 'video',
+                url: item.streamUrl
+              }));
+              if (items.length > 1) window.snPlayer.playPlaylist(items);
+              else if (items[0]) window.snPlayer.playChannel(items[0]);
             }).catch(() => {});
         } else if (type === 'navidrome') {
           fetch(`/api/integrations/navidrome/search?q=${encodeURIComponent(query || '')}`)
             .then(r => r.json())
             .then(n => {
-              const song = n.songs && n.songs[0];
-              if (song) window.snPlayer.playChannel({ id: `nav_${song.id}`, name: `🎵 ${song.artist ? song.artist + ' – ' : ''}${song.title}`, type: 'radio', url: song.streamUrl });
+              const tracks = (n.songs || []).map(song => ({
+                id: `nav_${song.id}`,
+                name: `🎵 ${song.artist ? song.artist + ' – ' : ''}${song.title}`,
+                type: 'radio',
+                url: song.streamUrl
+              }));
+              if (tracks.length > 1) window.snPlayer.playPlaylist(tracks);
+              else if (tracks[0]) window.snPlayer.playChannel(tracks[0]);
             }).catch(() => {});
         }
       }

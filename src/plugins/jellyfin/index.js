@@ -79,8 +79,8 @@ async function handleRoutes(req, res, urlObj, cfg) {
         if (match) parentParam = `&ParentId=${encodeURIComponent(match.Id)}`;
       }
       const endpoint = q
-        ? `${cfg.jellyfinUrl}/Items?Recursive=true&IncludeItemTypes=Movie,Episode,Video&SearchTerm=${encodeURIComponent(q)}${parentParam}&Limit=8`
-        : `${cfg.jellyfinUrl}/Items?Recursive=true&IncludeItemTypes=Movie,Episode,Video${parentParam}&SortBy=Random&Limit=8`;
+        ? `${cfg.jellyfinUrl}/Items?Recursive=true&IncludeItemTypes=Movie,Series,Episode,Video,MusicVideo&SearchTerm=${encodeURIComponent(q)}${parentParam}&Limit=12`
+        : `${cfg.jellyfinUrl}/Items?Recursive=true&IncludeItemTypes=Movie,Series,Episode,Video,MusicVideo${parentParam}&SortBy=Random&Limit=12`;
       const r = await requestUrl(endpoint, { allowPrivate: true, headers: authHeaders });
       const parsed = JSON.parse(r.body || '{}');
       const items = (parsed.Items || []).map(it => ({
@@ -137,7 +137,7 @@ async function handleRoutes(req, res, urlObj, cfg) {
 async function getChatContext(cfg, promptText, history = []) {
   const t = String(promptText || '').toLowerCase();
   if (!cfg.jellyfinUrl || !cfg.jellyfinApiKey) return null;
-  if (!/(jellyfin|jelly\s*finn|jelly\s*film|jenny\s*fin(?:den)?|navigon|videodatenbank|mediathek|film|filme\d*|serie|serien|ordner|genre|vorschlag|empfehl|gucken|schauen|abend)/i.test(t)) {
+  if (!/(jellyfin|jelly\s*finn|jelly\s*film|jenny\s*fin(?:den)?|navigon|videodatenbank|mediathek|musikvideo|musikvideos|film|filme\d*|serie|serien|ordner|genre|vorschlag|empfehl|gucken|schauen|abend)/i.test(t)) {
     return null;
   }
 
@@ -201,7 +201,7 @@ async function getChatContext(cfg, promptText, history = []) {
       const searchResponses = await Promise.all(
         searchTerms.map(term =>
           requestUrl(
-            `${cfg.jellyfinUrl}/Items?Recursive=true${parentParam}&IncludeItemTypes=Movie,Series&SearchTerm=${encodeURIComponent(term)}&Fields=Overview,ProductionYear,Genres&Limit=8`,
+            `${cfg.jellyfinUrl}/Items?Recursive=true${parentParam}&IncludeItemTypes=Movie,Series,Episode,Video,MusicVideo&SearchTerm=${encodeURIComponent(term)}&Fields=Overview,ProductionYear,Genres&Limit=8`,
             { allowPrivate: true, headers: authHeaders }
           ).catch(() => ({ body: '{}' }))
         )
@@ -220,8 +220,8 @@ async function getChatContext(cfg, promptText, history = []) {
     if (items.length === 0) {
       const sortParam = wantsNewest ? 'SortBy=DateCreated&SortOrder=Descending' : 'SortBy=Random';
       const itemsUrl = matchedGenre
-        ? `${cfg.jellyfinUrl}/Items?Recursive=true${parentParam}&IncludeItemTypes=Movie,Series&Genres=${encodeURIComponent(matchedGenre)}&Fields=Overview,ProductionYear,Genres&${sortParam}&Limit=10`
-        : `${cfg.jellyfinUrl}/Items?Recursive=true${parentParam}&IncludeItemTypes=Movie,Series&Fields=Overview,ProductionYear,Genres&${sortParam}&Limit=10`;
+        ? `${cfg.jellyfinUrl}/Items?Recursive=true${parentParam}&IncludeItemTypes=Movie,Series,Episode,Video,MusicVideo&Genres=${encodeURIComponent(matchedGenre)}&Fields=Overview,ProductionYear,Genres&${sortParam}&Limit=10`
+        : `${cfg.jellyfinUrl}/Items?Recursive=true${parentParam}&IncludeItemTypes=Movie,Series,Episode,Video,MusicVideo&Fields=Overview,ProductionYear,Genres&${sortParam}&Limit=10`;
       const iRes = await requestUrl(itemsUrl, { allowPrivate: true, headers: authHeaders });
       items = JSON.parse(iRes.body || '{}').Items || [];
     }

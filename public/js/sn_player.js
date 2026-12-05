@@ -3,6 +3,8 @@
   class StationNorthPlayer {
     constructor() {
       this.channels = [];
+      this.playlist = [];
+      this.playlistIndex = 0;
       this.currentChannel = null;
       this.isPlaying = false;
       this.isMinimized = false;
@@ -62,7 +64,9 @@
           </div>
         </div>
         <div class="sn-player-controls">
+          <button type="button" id="snPrevBtn" class="sn-stop-btn" title="Vorheriger Titel" style="display:none;">⏮</button>
           <select id="snChannelSelect" class="sn-channel-select"></select>
+          <button type="button" id="snNextBtn" class="sn-stop-btn" title="Nächster Titel" style="display:none;">⏭</button>
           <input type="range" id="snVolumeSlider" min="0" max="100" value="85" title="Lautstärke">
           <button type="button" id="snStopBtn" class="sn-stop-btn" title="Stop">⏹</button>
         </div>
@@ -76,12 +80,28 @@
       el.querySelector('#snPlayerMinBtn').addEventListener('click', () => this.toggleMinimize());
       el.querySelector('#snPlayerCloseBtn').addEventListener('click', () => this.stop());
       el.querySelector('#snStopBtn').addEventListener('click', () => this.stop());
+      el.querySelector('#snPrevBtn').addEventListener('click', () => this.prevTrack());
+      el.querySelector('#snNextBtn').addEventListener('click', () => this.nextTrack());
       el.querySelector('#snVolumeSlider').addEventListener('input', (e) => {
         this.targetVolume = Number(e.target.value) / 100;
         this.applyVolume(true);
       });
       el.querySelector('#snChannelSelect').addEventListener('change', (e) => {
-        this.playById(e.target.value);
+        const val = e.target.value;
+        const plIdx = this.playlist.findIndex(t => t.id === val);
+        if (plIdx !== -1) {
+          this.playlistIndex = plIdx;
+          this.playChannel(this.playlist[plIdx], { keepPlaylist: true });
+        } else {
+          this.playById(val);
+        }
+      });
+
+      this.audioEl.addEventListener('ended', () => {
+        if (this.playlist.length > 1) this.nextTrack();
+      });
+      this.videoEl.addEventListener('ended', () => {
+        if (this.playlist.length > 1) this.nextTrack();
       });
 
       this.videoEl.addEventListener('playing', () => { this.userPaused = false; });
@@ -169,7 +189,30 @@
       return this.playChannel(ch);
     }
 
-    async playChannel(ch) {
+    async playPlaylist(tracks = []) {
+      if (!Array.isArray(tracks) || tracks.length === 0) return;
+      this.playlist = tracks;
+      this.playlistIndex = 0;
+      await this.playChannel(tracks[0], { keepPlaylist: true });
+    }
+
+    async nextTrack() {
+      if (this.playlist.length <= 1) return;
+      this.playlistIndex = (this.playlistIndex + 1) % this.playlist.length;
+      await this.playChannel(this.playlist[this.playlistIndex], { keepPlaylist: true });
+    }
+
+    async prevTrack() {
+      if (this.playlist.length <= 1) return;
+      this.playlistIndex = (this.playlistIndex - 1 + this.playlist.length) % this.playlist.length;
+      await this.playChannel(this.playlist[this.playlistIndex], { keepPlaylist: true });
+    }
+
+    async playChannel(ch, opts = {}) {
+      if (!opts.keepPlaylist) {
+        this.playlist = [];
+        this.playlistIndex = 0;
+      }
       this.ensurePopup();
       this.stopMediaElements();
       this.currentChannel = ch;
@@ -179,11 +222,16 @@
       }
 
       const select = this.popupEl.querySelector('#snChannelSelect');
-      if (select.options.length !== this.channels.length) {
-        select.innerHTML = this.channels
-          .map(c => `<option value="${c.id}">${c.type === 'tv' ? '📺' : '🎵'} ${c.name}</option>`)
-          .join('');
-      }
+      const prevBtn = this.popupEl.querySelector('#snPrevBtn');
+      const nextBtn = this.popupEl.querySelector('#snNextBtn');
+      const hasPlaylist = this.playlist.length > 1;
+      if (prevBtn) prevBtn.style.display = hasPlaylist ? 'inline-flex' : 'none';
+      if (nextBtn) nextBtn.style.display = hasPlaylist ? 'inline-flex' : 'none';
+
+      const listItems = this.playlist.length ? [...this.playlist, ...this.channels] : this.channels;
+      select.innerHTML = listItems
+        .map(c => `<option value="${c.id}">${c.type === 'tv' || c.type === 'video' ? '📺' : '🎵'} ${c.name}</option>`)
+        .join('');
       select.value = ch.id;
       this.popupEl.querySelector('#snPlayerTitle').textContent = ch.type === 'tv' ? 'Station North TV' : 'Station North Radio';
       this.popupEl.style.display = 'flex';
