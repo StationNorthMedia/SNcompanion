@@ -39,6 +39,7 @@
       </div>
 
       <div class="header-right">
+        <button id="openMetubeBtn" class="icon-btn" title="MeTube Downloads (Station North)">📥</button>
         <button id="speechControlBtn" class="icon-btn speech-ctrl-btn" title="Vorlesen steuern (Play / Pause / Repeat)">▶</button>
         <button id="voiceMuteBtn" class="icon-btn" title="Ton stummschalten / aktivieren">🔊</button>
         <button id="chatFullscreenBtn" class="icon-btn" title="Nur Chat anzeigen / Lyra ausblenden">📖</button>
@@ -493,6 +494,21 @@
 
             <div class="int-card">
               <div class="int-card-head">
+                <strong>📥 MeTube Downloader (Station North Branding)</strong>
+                <details class="int-info-toggle"><summary>ℹ️ Info</summary><p>Trage deine MeTube-URL (z. B. http://192.168.1.124:8081) und optional eigene Pfad-Presets im Format <code>Name|Ordner|Format|Qualität</code> pro Zeile ein.</p></details>
+              </div>
+              <div class="int-field-stack">
+                <input type="text" id="intMetubeUrl" placeholder="URL, z. B. http://192.168.1.124:8081">
+                <textarea id="intMetubePresets" rows="3" placeholder="🎵 Musikvideos|Musikvideos|mp4|best&#10;🎧 Audio (MP3)|Audio|mp3|best&#10;🎬 Filme|Filme|mp4|1080"></textarea>
+              </div>
+              <div class="int-card-footer">
+                <button type="button" class="api-key-test-btn int-test-btn" data-int="metube">⚡ Testen</button>
+                <span class="int-card-status" id="intStatus_metube"></span>
+              </div>
+            </div>
+
+            <div class="int-card">
+              <div class="int-card-head">
                 <strong>🔔 Handy-Push / Webhook (ntfy.sh, Discord, n8n)</strong>
                 <details class="int-info-toggle"><summary>ℹ️ Info</summary><p>Sendet fällige Aufgaben-Erinnerungen per HTTP POST an deinen Push-Dienst (z. B. https://ntfy.sh/dein-geheimer-kanal).</p></details>
               </div>
@@ -513,6 +529,35 @@
         <div class="form-actions">
           <button id="saveSettingsBtn" class="btn-primary" data-i18n="btn_save_settings">Speichern & Übernehmen</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATION NORTH METUBE DOWNLOAD POP-UP -->
+  <div id="snMetubePopup" class="sn-metube-popup" aria-hidden="true">
+    <div class="sn-metube-header">
+      <div class="sn-metube-brand">
+        <img src="/ui/sn_logo.png" alt="SN" class="sn-metube-logo">
+        <span>Station North // MeTube</span>
+      </div>
+      <div class="sn-metube-head-actions">
+        <button type="button" id="metubeRefreshBtn" title="Aktualisieren">🔄</button>
+        <button type="button" id="metubeCloseBtn" title="Schließen">✕</button>
+      </div>
+    </div>
+    <div class="sn-metube-body">
+      <div class="sn-metube-input-row">
+        <input type="url" id="metubeUrlInput" placeholder="Video- oder Playlist-URL einfügen...">
+      </div>
+      <div id="metubePresetsRow" class="sn-metube-presets"></div>
+      <div id="metubeStatusMsg" class="sn-metube-status"></div>
+      <div class="sn-metube-section">
+        <div class="sn-metube-sec-title">⏳ Aktive Queue</div>
+        <div id="metubeQueueList" class="sn-metube-list"></div>
+      </div>
+      <div class="sn-metube-section">
+        <div class="sn-metube-sec-title">✅ Fertig</div>
+        <div id="metubeDoneList" class="sn-metube-list"></div>
       </div>
     </div>
   </div>

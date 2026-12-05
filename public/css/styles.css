@@ -2508,3 +2508,185 @@ html, body {
   background: rgba(136, 192, 208, 0.25);
   color: #ECEFF4;
 }
+
+/* ========================================================
+   11. STATION NORTH METUBE POP-UP (Nord Branding)
+   ======================================================== */
+.sn-metube-popup {
+  position: fixed;
+  right: 18px;
+  bottom: 78px;
+  width: min(390px, calc(100vw - 24px));
+  max-height: 74vh;
+  background: #2E3440;
+  border: 1px solid #4C566A;
+  border-radius: 14px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+  z-index: 1200;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sn-metube-popup.open {
+  display: flex;
+}
+
+.sn-metube-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: #3B4252;
+  border-bottom: 1px solid #4C566A;
+}
+
+.sn-metube-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 13px;
+  color: #88C0D0;
+  letter-spacing: 0.3px;
+}
+
+.sn-metube-logo {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+.sn-metube-head-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.sn-metube-head-actions button {
+  background: #434C5E;
+  color: #ECEFF4;
+  border: 1px solid #4C566A;
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.sn-metube-body {
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sn-metube-input-row input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid #4C566A;
+  background: #3B4252;
+  color: #ECEFF4;
+  font-size: 13px;
+}
+
+.sn-metube-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sn-metube-preset-btn {
+  padding: 7px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(136, 192, 208, 0.35);
+  background: #434C5E;
+  color: #88C0D0;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sn-metube-preset-btn:hover {
+  background: #88C0D0;
+  color: #2E3440;
+}
+
+.sn-metube-status {
+  font-size: 12px;
+  color: #EBCB8B;
+  min-height: 14px;
+}
+
+.sn-metube-sec-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #D8DEE9;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.sn-metube-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sn-metube-item {
+  background: #3B4252;
+  border: 1px solid #4C566A;
+  border-radius: 9px;
+  padding: 8px 10px;
+}
+
+.sn-metube-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.sn-metube-item-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #ECEFF4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sn-metube-del {
+  background: none;
+  border: none;
+  color: #BF616A;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.sn-metube-bar {
+  height: 5px;
+  border-radius: 99px;
+  background: #2E3440;
+  margin: 6px 0 4px;
+  overflow: hidden;
+}
+
+.sn-metube-bar-fill {
+  height: 100%;
+  background: #88C0D0;
+  transition: width 0.25s ease;
+}
+
+.sn-metube-meta {
+  font-size: 11px;
+  color: #A3BE8C;
+}
+
+.sn-metube-empty {
+  font-size: 12px;
+  color: #81A1C1;
+  opacity: 0.75;
+}

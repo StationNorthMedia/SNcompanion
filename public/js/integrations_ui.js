@@ -158,6 +158,8 @@
       navidromePassword: 'intNavPass',
       jellyfinUrl: 'intJfUrl',
       jellyfinApiKey: 'intJfKey',
+      metubeUrl: 'intMetubeUrl',
+      metubePresets: 'intMetubePresets',
       webhookUrl: 'intWebhookUrl'
     };
 
@@ -176,6 +178,8 @@
         if (document.getElementById('intNavPass')) document.getElementById('intNavPass').placeholder = integrations.hasNavidromePassword ? '•••• (gespeichert)' : 'Passwort';
         if (document.getElementById('intJfUrl')) document.getElementById('intJfUrl').value = integrations.jellyfinUrl || '';
         if (document.getElementById('intJfKey')) document.getElementById('intJfKey').placeholder = integrations.hasJellyfinApiKey ? '•••• (gespeichert)' : 'Jellyfin API-Key';
+        if (document.getElementById('intMetubeUrl')) document.getElementById('intMetubeUrl').value = integrations.metubeUrl || '';
+        if (document.getElementById('intMetubePresets')) document.getElementById('intMetubePresets').value = integrations.metubePresets || '';
         if (document.getElementById('intWebhookUrl')) document.getElementById('intWebhookUrl').placeholder = integrations.hasWebhook ? '•••• (gespeichert)' : 'https://ntfy.sh/mein-topic';
       } catch (e) {}
     };
@@ -256,6 +260,140 @@
         } catch (e) {}
       });
     }
+    // 7. Station North MeTube Pop-up Controller
+    const mtPopup = document.getElementById('snMetubePopup');
+    const mtOpenBtn = document.getElementById('openMetubeBtn');
+    const mtCloseBtn = document.getElementById('metubeCloseBtn');
+    const mtRefreshBtn = document.getElementById('metubeRefreshBtn');
+    const mtUrlInput = document.getElementById('metubeUrlInput');
+    const mtPresetsRow = document.getElementById('metubePresetsRow');
+    const mtStatusMsg = document.getElementById('metubeStatusMsg');
+    const mtQueueList = document.getElementById('metubeQueueList');
+    const mtDoneList = document.getElementById('metubeDoneList');
+    let mtPollTimer = null;
+
+    const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    const refreshMetube = async () => {
+      if (!mtPopup) return;
+      try {
+        const res = await fetch('/api/integrations/metube/status');
+        const data = await res.json();
+        if (mtPresetsRow) {
+          mtPresetsRow.innerHTML = (data.presets || []).map((p, idx) =>
+            `<button type="button" class="sn-metube-preset-btn" data-idx="${idx}">${esc(p.label)}</button>`
+          ).join('');
+          mtPresetsRow.querySelectorAll('.sn-metube-preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const p = (data.presets || [])[Number(btn.dataset.idx)];
+              const rawUrl = mtUrlInput?.value?.trim();
+              if (!rawUrl) {
+                if (mtStatusMsg) mtStatusMsg.textContent = '⚠️ Bitte erst eine Video-URL einfügen.';
+                mtUrlInput?.focus();
+                return;
+              }
+              if (p) snMetubeUI.add(rawUrl, p.folder, p.format, p.quality);
+            });
+          });
+        }
+        if (!data.configured) {
+          if (mtStatusMsg) mtStatusMsg.textContent = '⚙️ Bitte MeTube-URL in den Einstellungen (⚙️ → Integrationen) hinterlegen.';
+          if (mtQueueList) mtQueueList.innerHTML = '<div class="sn-metube-empty">Nicht konfiguriert</div>';
+          if (mtDoneList) mtDoneList.innerHTML = '';
+          return;
+        }
+        if (mtStatusMsg && data.error) {
+          mtStatusMsg.textContent = `❌ ${data.error}`;
+        } else if (mtStatusMsg && mtStatusMsg.textContent.startsWith('⚙️')) {
+          mtStatusMsg.textContent = '';
+        }
+
+        if (mtQueueList) {
+          const q = data.queue || [];
+          mtQueueList.innerHTML = q.length ? q.map(it => {
+            const pct = Math.min(100, Math.max(0, Math.round(it.percent || 0)));
+            return `<div class="sn-metube-item">
+              <div class="sn-metube-item-top">
+                <span class="sn-metube-item-title">${esc(it.title || it.url)}</span>
+                <button type="button" class="sn-metube-del" data-id="${esc(it.id)}" data-where="queue">✕</button>
+              </div>
+              <div class="sn-metube-bar"><div class="sn-metube-bar-fill" style="width:${pct}%"></div></div>
+              <div class="sn-metube-meta">${esc(it.status || 'Lädt')} · ${pct}%${it.folder ? ` · 📁 ${esc(it.folder)}` : ''}</div>
+            </div>`;
+          }).join('') : '<div class="sn-metube-empty">Keine laufenden Downloads</div>';
+        }
+
+        if (mtDoneList) {
+          const d = (data.done || []).slice(-6).reverse();
+          mtDoneList.innerHTML = d.length ? d.map(it =>
+            `<div class="sn-metube-item done">
+              <div class="sn-metube-item-top">
+                <span class="sn-metube-item-title">✅ ${esc(it.title || it.filename || it.url)}</span>
+                <button type="button" class="sn-metube-del" data-id="${esc(it.id)}" data-where="done">✕</button>
+              </div>
+              <div class="sn-metube-meta">${it.folder ? `📁 ${esc(it.folder)}` : 'Standard-Ordner'}</div>
+            </div>`
+          ).join('') : '<div class="sn-metube-empty">Noch keine abgeschlossenen Downloads</div>';
+        }
+
+        mtPopup.querySelectorAll('.sn-metube-del').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            await fetch('/api/integrations/metube/delete', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ ids: [btn.dataset.id], where: btn.dataset.where })
+            });
+            refreshMetube();
+          });
+        });
+      } catch (e) {}
+    };
+
+    const snMetubeUI = {
+      open() {
+        if (!mtPopup) return;
+        mtPopup.classList.add('open');
+        mtPopup.setAttribute('aria-hidden', 'false');
+        refreshMetube();
+        if (mtPollTimer) clearInterval(mtPollTimer);
+        mtPollTimer = setInterval(refreshMetube, 3000);
+      },
+      close() {
+        if (!mtPopup) return;
+        mtPopup.classList.remove('open');
+        mtPopup.setAttribute('aria-hidden', 'true');
+        if (mtPollTimer) { clearInterval(mtPollTimer); mtPollTimer = null; }
+      },
+      refresh: refreshMetube,
+      async add(url, folder = '', format = 'mp4', quality = 'best') {
+        if (mtStatusMsg) mtStatusMsg.textContent = '⏳ Sende Download an MeTube...';
+        try {
+          const res = await fetch('/api/integrations/metube/add', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url, folder, format, quality, autoStart: true })
+          });
+          const data = await res.json();
+          if (res.ok) {
+            if (mtUrlInput) mtUrlInput.value = '';
+            if (mtStatusMsg) mtStatusMsg.textContent = `✅ Gestartet (${folder || 'Standard'} · ${format})`;
+            refreshMetube();
+          } else {
+            if (mtStatusMsg) mtStatusMsg.textContent = `❌ ${data.error || 'Fehler'}`;
+          }
+        } catch (err) {
+          if (mtStatusMsg) mtStatusMsg.textContent = `❌ ${err.message}`;
+        }
+      }
+    };
+    window.snMetubeUI = snMetubeUI;
+
+    if (mtOpenBtn) mtOpenBtn.addEventListener('click', () => {
+      if (mtPopup?.classList.contains('open')) snMetubeUI.close();
+      else snMetubeUI.open();
+    });
+    if (mtCloseBtn) mtCloseBtn.addEventListener('click', () => snMetubeUI.close());
+    if (mtRefreshBtn) mtRefreshBtn.addEventListener('click', () => snMetubeUI.refresh());
   }
 
   if (document.readyState === 'loading') {

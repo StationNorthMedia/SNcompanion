@@ -1093,6 +1093,22 @@ Wenn der Nutzer dich im Gespräch bittet, einen zuvor besprochenen oder genannte
                   rawText = rawText.replace(playMatch[0], '').trim();
                 }
 
+                // Extract optional MeTube Action tags ([OPEN_METUBE] / [METUBE_ADD:url|folder|format])
+                let metubeAction = null;
+                const mtAddMatch = rawText.match(/\[METUBE_ADD:([^|\]]+)\|([^|\]]*)\|?([^\]]*)\]/i);
+                if (mtAddMatch) {
+                  metubeAction = {
+                    action: 'add',
+                    url: mtAddMatch[1].trim(),
+                    folder: (mtAddMatch[2] || '').trim(),
+                    format: (mtAddMatch[3] || 'mp4').trim()
+                  };
+                  rawText = rawText.replace(mtAddMatch[0], '').trim();
+                } else if (/\[OPEN_METUBE\]/i.test(rawText)) {
+                  metubeAction = { action: 'open' };
+                  rawText = rawText.replace(/\[OPEN_METUBE\]/gi, '').trim();
+                }
+
                 // Extract optional Navigation tag ([NAVIGATE:...] or hallucinated [nav_destination:...]) with fallback to pre-resolved OSM hit
                 let navigateAction = navExtra.resolvedNav || null;
                 const navMatch = rawText.match(/\[(?:NAVIGATE|nav_destination):([^\]]+)\]/i);
@@ -1129,12 +1145,12 @@ Wenn der Nutzer dich im Gespräch bittet, einen zuvor besprochenen oder genannte
                   }
                 }
 
-                logEvent('chat', 'gemini_success', { prompt, model, scene, realAI: true, replyLength: reply.length, playAction, navigateAction: navigateAction ? navigateAction.query : null });
+                logEvent('chat', 'gemini_success', { prompt, model, scene, realAI: true, replyLength: reply.length, playAction, navigateAction: navigateAction ? navigateAction.query : null, metubeAction: metubeAction ? metubeAction.action : null });
                 res.writeHead(200, {
                   'Content-Type': 'application/json',
                   'Access-Control-Allow-Origin': '*'
                 });
-                res.end(JSON.stringify({ reply, spoken: reply, scene, playAction, navigateAction, model, realAI: true }));
+                res.end(JSON.stringify({ reply, spoken: reply, scene, playAction, navigateAction, metubeAction, model, realAI: true }));
               } catch (parseErr) {
                 res.writeHead(500, { 'Content-Type': 'application/json' });
                 res.end(JSON.stringify({ error: 'Parse Error: ' + parseErr.message }));

@@ -9,6 +9,7 @@ const navidromePlugin = require('../plugins/navidrome');
 const navigationPlugin = require('../plugins/navigation');
 const websearchPlugin = require('../plugins/websearch');
 const dunsPlugin = require('../plugins/duns_lookup');
+const metubePlugin = require('../plugins/metube');
 
 const INTEGRATION_PLUGINS = [
   weatherPlugin,
@@ -17,7 +18,8 @@ const INTEGRATION_PLUGINS = [
   navidromePlugin,
   navigationPlugin,
   websearchPlugin,
-  dunsPlugin
+  dunsPlugin,
+  metubePlugin
 ];
 
 function getStoreFile(storageDir) {
@@ -92,6 +94,8 @@ function maskConfig(cfg) {
     hasNavidromePassword: Boolean(cfg.navidromePassword),
     jellyfinUrl: cfg.jellyfinUrl || '',
     hasJellyfinApiKey: Boolean(cfg.jellyfinApiKey),
+    metubeUrl: cfg.metubeUrl || '',
+    metubePresets: cfg.metubePresets || '',
     webhookUrl: cfg.webhookUrl ? '•••• (konfiguriert)' : '',
     hasWebhook: Boolean(cfg.webhookUrl)
   };
@@ -124,6 +128,8 @@ async function handleIntegrationsRoutes(req, res, { storageDir, sessionKeys }) {
         navidromePassword: resolveSecretUpdate(p.navidromePassword, prev.navidromePassword),
         jellyfinUrl: resolveUrlUpdate(p.jellyfinUrl, prev.jellyfinUrl, { allowPrivate: true }),
         jellyfinApiKey: resolveSecretUpdate(p.jellyfinApiKey, prev.jellyfinApiKey),
+        metubeUrl: resolveUrlUpdate(p.metubeUrl, prev.metubeUrl, { allowPrivate: true }),
+        metubePresets: p.metubePresets !== undefined ? String(p.metubePresets).trim().slice(0, 2000) : (prev.metubePresets || ''),
         webhookUrl: resolveUrlUpdate(p.webhookUrl, prev.webhookUrl, { allowPrivate: false })
       };
       saveUserIntegrations(storageDir, sid, next);

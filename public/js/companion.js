@@ -2130,6 +2130,20 @@ class CompanionEngine {
   async handleStationNorthMediaCommand(text, currentSession, timeStr) {
     if (!window.snPlayer) return false;
     const t = text.toLowerCase();
+    if (/(metube|me\s*tube)/i.test(t) && !/https?:\/\//i.test(t) && !/\?/i.test(t) && /(auf|öffne|zeig|start|an\b|zu\b|schließ|aus\b)/i.test(t) && window.snMetubeUI) {
+      const closeMt = /(zu\b|schließ|aus\b|beend|weg)/i.test(t);
+      if (closeMt) window.snMetubeUI.close();
+      else window.snMetubeUI.open();
+      const reply = closeMt ? 'Alles klar, ich habe das MeTube-Fenster geschlossen.' : 'Alles klar, das Station-North MeTube-Fenster ist offen!';
+      const replyTime = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+      if (currentSession) {
+        currentSession.messages.push({ role: 'ai', text: reply, spoken: reply, sceneKey: this.currentSceneKey, companionId: this.currentCompanionId, time: replyTime });
+        this.updateSessionTitleAndScene(currentSession, text, this.currentSceneKey || 'persona_casual');
+      }
+      this.appendMessageToDOM('ai', reply, replyTime, this.currentSceneKey, reply, this.currentCompanionId);
+      this.speak(reply);
+      return true;
+    }
     const isOff = /(ausmachen|ausschalten|abstellen|abschalten|stoppen|beenden|turn\s*off|switch\s*off|stop\s+(the\s+)?(music|radio|tv|television|film|video)|\baus\b|\bstopp\b|\bstop\b)/i.test(t) && !/(anmachen|anschalten|einschalten|turn\s*on|\ban\b|\bein\b|\bstart)/i.test(t);
     const isOn = /(anmachen|anschalten|einschalten|anstellen|starten|hören|schauen|gucken|sehen|abspielen|turn\s*on|switch\s*on|play\s+(some\s+|the\s+)?(music|radio|tv|movie|film)|listen\s+to|\ban\b|\bein\b|\bstart|\bmach|\bschalt|\bspiel|\bmöchte|\bwill\b)/i.test(t);
     const isQuestionOrBrowse = /(\?|welche|was\s+gibts|was\s+gibt|was\s+liegt|was\s+habe|ordnerstruktur|vorschlag|empfehl|zeig\s+mir\s+alle)/i.test(t);
@@ -2469,6 +2483,12 @@ class CompanionEngine {
 
       if (data.navigateAction) {
         this.pendingNavigation = data.navigateAction;
+      }
+      if (data.metubeAction && window.snMetubeUI) {
+        window.snMetubeUI.open();
+        if (data.metubeAction.action === 'add' && data.metubeAction.url) {
+          window.snMetubeUI.add(data.metubeAction.url, data.metubeAction.folder || '', data.metubeAction.format || 'mp4');
+        }
       }
 
       if (current) {
