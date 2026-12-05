@@ -112,6 +112,8 @@
       if (tvOverlay) {
         tvOverlay.addEventListener('click', () => {
           tvOverlay.style.pointerEvents = 'none';
+          tvOverlay.style.display = 'none';
+          this.videoEl.muted = false;
           this.videoEl.play().catch(() => {});
         });
       }
@@ -276,13 +278,26 @@
         }
         this.applyVolume(true);
         const streamUrl = ch.url;
-        const tryPlay = () => this.videoEl.play().catch(() => {
-          if (tvOverlay && tvOverlayText) {
-            tvOverlayText.textContent = 'TAP TO ACTIVATE FEED ▶';
-            tvOverlay.style.pointerEvents = 'auto';
-            tvOverlay.style.display = 'flex';
-          }
-        });
+        const tryPlay = () => {
+          this.videoEl.muted = false;
+          return this.videoEl.play().catch(() => {
+            // Tablet/Mobile Autoplay-Fallback: stumm starten, damit das Bild sofort läuft
+            this.videoEl.muted = true;
+            return this.videoEl.play().then(() => {
+              if (tvOverlay && tvOverlayText) {
+                tvOverlayText.textContent = '🔇 TAP FOR SOUND';
+                tvOverlay.style.pointerEvents = 'auto';
+                tvOverlay.style.display = 'flex';
+              }
+            }).catch(() => {
+              if (tvOverlay && tvOverlayText) {
+                tvOverlayText.textContent = 'TAP TO ACTIVATE FEED ▶';
+                tvOverlay.style.pointerEvents = 'auto';
+                tvOverlay.style.display = 'flex';
+              }
+            });
+          });
+        };
         if (this.videoEl.canPlayType('application/vnd.apple.mpegurl')) {
           this.videoEl.src = streamUrl;
           tryPlay();
@@ -361,6 +376,15 @@
     setDucking(active, source = 'tts') {
       this.duckSources[source] = Boolean(active);
       this.applyVolume(false);
+      // Auf Tablets/Smartphones pausiert das OS oft <video>/<audio>, sobald TTS spricht -> danach automatisch fortsetzen
+      if (!active && !this.isDucked() && this.isPlaying && !this.userPaused) {
+        const type = this.currentChannel?.type;
+        if ((type === 'tv' || type === 'video') && this.videoEl && this.videoEl.paused) {
+          this.videoEl.play().catch(() => {});
+        } else if (type === 'radio' && this.audioEl && this.audioEl.paused) {
+          this.audioEl.play().catch(() => {});
+        }
+      }
     }
 
     isDucked() {
