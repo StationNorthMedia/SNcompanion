@@ -248,29 +248,14 @@
         radioVis.style.display = 'none';
         this.videoEl.style.display = 'block';
         this.applyVolume(true);
-        const streamUrl = ch.url + (ch.url.includes('?') ? '&' : '?') + '_t=' + Date.now();
+        const streamUrl = ch.url;
         if (this.videoEl.canPlayType('application/vnd.apple.mpegurl')) {
           this.videoEl.src = streamUrl;
           this.videoEl.play().catch(() => {});
         } else {
           const ok = await this.loadHlsLibrary();
           if (ok && window.Hls.isSupported()) {
-            this.hls = new window.Hls({
-              enableWorker: true,
-              lowLatencyMode: false,
-              startFragPrefetch: true,
-              liveSyncDurationCount: 3,
-              liveMaxLatencyDurationCount: 10,
-              maxBufferLength: 15,
-              maxMaxBufferLength: 45,
-              backBufferLength: 15,
-              maxBufferHole: 2.0,
-              nudgeOffset: 0.4,
-              nudgeMaxRetry: 12,
-              fragLoadingMaxRetry: 8,
-              manifestLoadingMaxRetry: 8,
-              levelLoadingMaxRetry: 8
-            });
+            this.hls = new window.Hls();
             this.hls.loadSource(streamUrl);
             this.hls.attachMedia(this.videoEl);
             this.hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
