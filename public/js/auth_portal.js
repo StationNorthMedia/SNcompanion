@@ -119,6 +119,14 @@
         chatSessions = Array.isArray(rawSessions) ? rawSessions.filter(s => s && !s.isDemo) : [];
       } catch (e) {}
       try { tasks = JSON.parse(uGet('lyra_companion_tasks') || '[]'); } catch (e) {}
+      let serverIntegrations = null;
+      if (this.user && this.user.role === 'admin') {
+        try {
+          const ir = await fetch('/api/admin/export-integrations', { credentials: 'same-origin' });
+          const idata = await ir.json();
+          if (ir.ok && idata.integrations) serverIntegrations = idata.integrations;
+        } catch (e) {}
+      }
       const voiceSelect = document.getElementById('voiceSelect');
       const profile = {
         version: 3,
@@ -133,7 +141,8 @@
         activeCompanion: uGet('active_companion') || 'lyra',
         language: uGet('lyra_language') || 'de',
         chatSessions,
-        tasks
+        tasks,
+        ...(serverIntegrations ? { serverIntegrations } : {})
       };
       const blob = new Blob([JSON.stringify(profile, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -428,6 +437,14 @@
               const d = await r.json();
               if (r.ok && d.user) {
                 this.applyProfileToNamespace(parsed, d.user.id);
+                if (parsed.serverIntegrations && d.user.role === 'admin') {
+                  await fetch('/api/admin/import-integrations', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({ integrations: parsed.serverIntegrations })
+                  }).catch(() => {});
+                }
                 window.location.reload();
                 return;
               }
@@ -456,6 +473,14 @@
               const d = await r.json();
               if (!r.ok) return (errEl.textContent = d.error || 'Passwort falsch.');
               this.applyProfileToNamespace(parsed, d.user.id);
+              if (parsed.serverIntegrations && d.user.role === 'admin') {
+                await fetch('/api/admin/import-integrations', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  credentials: 'same-origin',
+                  body: JSON.stringify({ integrations: parsed.serverIntegrations })
+                }).catch(() => {});
+              }
               window.location.reload();
             });
           } catch (e) {
@@ -844,8 +869,13 @@
       const wipeBtn = hub.querySelector('#usWipeBtn');
       if (wipeBtn) {
         wipeBtn.addEventListener('click', async () => {
-          if (!confirm('Alle lokalen Browser-Daten (API-Key, Anrede, Bio, Chatverlauf) löschen und abmelden?')) return;
-          try { localStorage.clear(); } catch (e) {}
+          if (!confirm('Alle lokalen Browser-Daten dieses Kontos (API-Key, Anrede, Bio, Chatverlauf) löschen und abmelden?')) return;
+          try {
+            const prefix = `sn_${this.user.id}_`;
+            Object.keys(localStorage).forEach(k => {
+              if (k.startsWith(prefix)) localStorage.removeItem(k);
+            });
+          } catch (e) {}
           try { sessionStorage.clear(); } catch (e) {}
           await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
           window.location.reload();

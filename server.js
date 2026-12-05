@@ -633,7 +633,7 @@ function getLocalScenarioResponse(prompt, companion = 'lyra') {
   }
 
   // Auth & Admin-Control-Plane Routen (Login, Register, Logout, Me, Admin-Panel)
-  if (await handleAuthRoutes(req, res, { userStore })) return;
+  if (await handleAuthRoutes(req, res, { userStore, storageDir: STORAGE_DIR })) return;
 
   // Globales Session-Gate für geschützte API-Routen
   if (req.url.startsWith('/api/')) {

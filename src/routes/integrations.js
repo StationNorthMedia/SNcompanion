@@ -301,6 +301,7 @@ module.exports = {
   getIntegrationContextForChat,
   resolvePlayActionFromPlugins,
   getUserIntegrations,
+  saveUserIntegrations,
   fetchWeatherSummary: weatherPlugin.fetchWeatherSummary,
   fetchCalendarSummary: icalPlugin.fetchCalendarSummary,
   resolveNavigation: navigationPlugin.resolveNavigation,

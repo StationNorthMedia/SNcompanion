@@ -1,6 +1,7 @@
 const { sendJson, readJsonBody } = require('../plugins/http_client');
+const { getUserIntegrations, saveUserIntegrations } = require('./integrations');
 
-async function handleAuthRoutes(req, res, { userStore }) {
+async function handleAuthRoutes(req, res, { userStore, storageDir }) {
   const urlObj = new URL(req.url, 'http://localhost');
   const p = urlObj.pathname;
 
@@ -129,6 +130,29 @@ async function handleAuthRoutes(req, res, { userStore }) {
     if (p === '/api/admin/demo-user' && req.method === 'POST') {
       const created = userStore.ensureDemoUsers();
       sendJson(res, 200, { ok: true, createdCount: created.length, created, stats: userStore.getStats() });
+      return true;
+    }
+
+    if (p === '/api/admin/export-integrations' && req.method === 'GET') {
+      const cfg = storageDir ? getUserIntegrations(storageDir, actor.id, { fallbackAdminDefault: true }) : {};
+      sendJson(res, 200, { ok: true, integrations: cfg });
+      return true;
+    }
+
+    if (p === '/api/admin/import-integrations' && req.method === 'POST') {
+      if (!storageDir) {
+        sendJson(res, 500, { error: 'StorageDir fehlt.' });
+        return true;
+      }
+      const parsed = await readJsonBody(req, res, 64 * 1024);
+      if (!parsed.ok) return true;
+      const incoming = parsed.data?.integrations || parsed.data || {};
+      if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) {
+        sendJson(res, 400, { error: 'Ungültiges Integrations-Format.' });
+        return true;
+      }
+      saveUserIntegrations(storageDir, actor.id, incoming);
+      sendJson(res, 200, { ok: true });
       return true;
     }
 
