@@ -1,33 +1,47 @@
-// Service Worker for Gemini Companion PWA (v17)
-const CACHE_NAME = 'gemini-companion-v17';
+// Service Worker for Gemini Companion PWA (v18)
+const CACHE_NAME = 'gemini-companion-v18';
 
-self.addEventListener('install', (e) => {
+self.addEventListener('install', () => {
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
 });
 
 self.addEventListener('fetch', (e) => {
-  if (e.request.url.includes('/api/')) {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+
+  let url;
+  try {
+    url = new URL(req.url);
+  } catch (err) {
     return;
   }
-  // Network-first strategy so changes to assets and JS are immediately active
+
+  // Only handle same-origin static assets; never cache /api/ or external streams
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/')) return;
+
   e.respondWith(
-    fetch(e.request)
+    fetch(req)
       .then((res) => {
-        if (res.status === 200) {
+        if (res && res.ok && res.type === 'basic') {
           const resClone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, resClone));
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, resClone)).catch(() => {});
         }
         return res;
       })
-      .catch(() => caches.match(e.request))
+      .catch(async () => {
+        const cached = await caches.match(req);
+        if (cached) return cached;
+        return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
+      })
   );
 });

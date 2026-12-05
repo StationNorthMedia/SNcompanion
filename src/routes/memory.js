@@ -1,82 +1,101 @@
 const fs = require('fs');
 const path = require('path');
+const { sendJson, readJsonBody } = require('../plugins/http_client');
 
-function getMemoryFile(storageDir) {
-  const dir = path.join(storageDir, 'memory');
-  fs.mkdirSync(dir, { recursive: true });
-  return path.join(dir, 'facts.json');
+function normalizeSid(sid) {
+  const s = String(sid || '').trim();
+  return /^[a-f0-9]{32}$/.test(s) ? s : 'default';
 }
 
-function readFacts(storageDir) {
-  const file = getMemoryFile(storageDir);
+function getMemoryFile(storageDir, sid = 'default') {
+  const dir = path.join(storageDir, 'memory');
+  fs.mkdirSync(dir, { recursive: true });
+  return path.join(dir, `facts_${normalizeSid(sid)}.json`);
+}
+
+function readFacts(storageDir, sid = 'default') {
+  const file = getMemoryFile(storageDir, sid);
   if (!fs.existsSync(file)) return [];
   try {
-    return JSON.parse(fs.readFileSync(file, 'utf8'));
+    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return Array.isArray(parsed) ? parsed : [];
   } catch (e) {
     return [];
   }
 }
 
-function writeFacts(storageDir, facts) {
-  fs.writeFileSync(getMemoryFile(storageDir), JSON.stringify(facts, null, 2), 'utf8');
+function writeFacts(storageDir, facts, sid = 'default') {
+  fs.writeFileSync(getMemoryFile(storageDir, sid), JSON.stringify(facts, null, 2), 'utf8');
 }
 
-function addFact(storageDir, factText, category = 'general') {
-  const clean = String(factText || '').trim();
+function addFact(storageDir, factText, category = 'general', sid = 'default') {
+  const clean = String(factText || '').trim().slice(0, 500);
   if (!clean) return null;
-  const facts = readFacts(storageDir);
+  const facts = readFacts(storageDir, sid);
   if (facts.some(f => f.text.toLowerCase() === clean.toLowerCase())) return null;
   const item = {
     id: `fact_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     text: clean,
-    category,
+    category: String(category || 'general').slice(0, 40),
     createdAt: new Date().toISOString()
   };
   facts.push(item);
-  writeFacts(storageDir, facts);
+  writeFacts(storageDir, facts, sid);
   return item;
 }
 
-function getMemoryPromptBlock(storageDir) {
-  const facts = readFacts(storageDir);
+function getMemoryPromptBlock(storageDir, sid = 'default') {
+  const facts = readFacts(storageDir, sid);
   if (!facts.length) return '';
   const lines = facts.slice(-20).map(f => `- ${f.text}`);
   return `\n\nBEKANNTE FAKTEN ÜBER DEN NUTZER (Langzeit-Gedächtnis):\n${lines.join('\n')}`;
 }
 
-function handleMemoryRoutes(req, res, storageDir) {
+async function handleMemoryRoutes(req, res, opts) {
+  const storageDir = typeof opts === 'string' ? opts : opts.storageDir;
+  const sessionKeys = typeof opts === 'object' ? opts.sessionKeys : null;
+
   const urlObj = new URL(req.url, 'http://localhost');
   if (urlObj.pathname !== '/api/memory') return false;
 
   if (req.method === 'GET') {
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
-    res.end(JSON.stringify({ facts: readFacts(storageDir) }));
+    const sid = sessionKeys ? sessionKeys.ensureSessionId(req, res) : 'default';
+    sendJson(res, 200, { facts: readFacts(storageDir, sid) });
     return true;
   }
 
   if (req.method === 'POST') {
-    let body = '';
-    req.on('data', chunk => { body += chunk; });
-    req.on('end', () => {
-      try {
-        const payload = JSON.parse(body || '{}');
-        const item = addFact(storageDir, payload.text || payload.fact, payload.category || 'user');
-        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
-        res.end(JSON.stringify({ status: 'ok', item, facts: readFacts(storageDir) }));
-      } catch (err) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: err.message }));
-      }
-    });
+    const sid = sessionKeys ? sessionKeys.ensureSessionId(req, res) : 'default';
+    const parsed = await readJsonBody(req, res, 32 * 1024);
+    if (!parsed.ok) return true;
+
+    const payload = parsed.data || {};
+    const text = String(payload.text || payload.fact || '').trim();
+    if (!text) {
+      sendJson(res, 400, { error: 'Fakt-Text fehlt' });
+      return true;
+    }
+    const item = addFact(storageDir, text, payload.category || 'user', sid);
+    sendJson(res, 200, { status: 'ok', item, facts: readFacts(storageDir, sid) });
     return true;
   }
 
   if (req.method === 'DELETE') {
+    const sid = sessionKeys ? sessionKeys.ensureSessionId(req, res) : 'default';
     const id = urlObj.searchParams.get('id');
-    const facts = readFacts(storageDir).filter(f => f.id !== id);
-    writeFacts(storageDir, facts);
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
-    res.end(JSON.stringify({ status: 'ok', facts }));
+    if (!id) {
+      sendJson(res, 400, { error: 'Fact ID fehlt' });
+      return true;
+    }
+    const facts = readFacts(storageDir, sid);
+    const idx = facts.findIndex(f => f.id === id);
+    if (idx === -1) {
+      sendJson(res, 404, { error: 'Eintrag nicht gefunden' });
+      return true;
+    }
+    facts.splice(idx, 1);
+    writeFacts(storageDir, facts, sid);
+    sendJson(res, 200, { status: 'ok', facts });
     return true;
   }
 

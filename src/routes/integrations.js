@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { requestUrl, sendJson } = require('../plugins/http_client');
+const { requestUrl, sendJson, readJsonBody, validateOutboundUrl } = require('../plugins/http_client');
 
 const weatherPlugin = require('../plugins/weather');
 const icalPlugin = require('../plugins/ical');
@@ -43,8 +43,29 @@ function saveUserIntegrations(storageDir, sid, cfg) {
   fs.writeFileSync(getStoreFile(storageDir), JSON.stringify(all, null, 2), 'utf8');
 }
 
+function resolveSecretUpdate(incoming, previous) {
+  if (incoming === undefined) return previous || '';
+  const val = String(incoming);
+  if (val === '') return '';
+  if (val.includes('••')) return previous || '';
+  return val.trim();
+}
+
+function resolveUrlUpdate(incoming, previous, { allowPrivate = false } = {}) {
+  if (incoming === undefined) return previous || '';
+  const raw = String(incoming).trim();
+  if (raw === '') return '';
+  if (raw.includes('••')) return previous || '';
+  const cleaned = raw.replace(/\/+$/, '');
+  const check = validateOutboundUrl(cleaned, { allowPrivate });
+  if (!check.ok) throw new Error(`Ungültige URL (${cleaned}): ${check.error}`);
+  return cleaned;
+}
+
 async function triggerWebhook(webhookUrl, title, message) {
   if (!webhookUrl) return false;
+  const check = validateOutboundUrl(webhookUrl, { allowPrivate: false });
+  if (!check.ok) return false;
   try {
     const isNtfy = /ntfy\.sh|ntfy/i.test(webhookUrl);
     if (isNtfy) {
@@ -80,73 +101,84 @@ async function handleIntegrationsRoutes(req, res, { storageDir, sessionKeys }) {
   const urlObj = new URL(req.url, 'http://localhost');
 
   if (urlObj.pathname === '/api/integrations' && req.method === 'GET') {
-    const sid = sessionKeys.getSessionId(req) || 'default';
-    return sendJson(res, 200, { integrations: maskConfig(getUserIntegrations(storageDir, sid)) }), true;
+    const sid = sessionKeys.ensureSessionId(req, res);
+    sendJson(res, 200, { integrations: maskConfig(getUserIntegrations(storageDir, sid)) });
+    return true;
   }
 
   if (urlObj.pathname === '/api/integrations' && req.method === 'POST') {
-    let body = '';
-    req.on('data', c => body += c);
-    req.on('end', () => {
-      try {
-        const sid = sessionKeys.ensureSessionId(req, res);
-        const prev = getUserIntegrations(storageDir, sid);
-        const p = JSON.parse(body || '{}');
-        const next = {
-          weatherCity: p.weatherCity !== undefined ? String(p.weatherCity).trim() : (prev.weatherCity || ''),
-          icalUrl: (p.icalUrl && !p.icalUrl.includes('••')) ? String(p.icalUrl).trim() : (p.icalUrl === '' ? '' : (prev.icalUrl || '')),
-          homeAssistantUrl: p.homeAssistantUrl !== undefined ? String(p.homeAssistantUrl).trim().replace(/\/+$/, '') : (prev.homeAssistantUrl || ''),
-          homeAssistantToken: (p.homeAssistantToken && !p.homeAssistantToken.includes('••')) ? String(p.homeAssistantToken).trim() : (prev.homeAssistantToken || ''),
-          navidromeUrl: p.navidromeUrl !== undefined ? String(p.navidromeUrl).trim().replace(/\/+$/, '') : (prev.navidromeUrl || ''),
-          navidromeUser: p.navidromeUser !== undefined ? String(p.navidromeUser).trim() : (prev.navidromeUser || ''),
-          navidromePassword: (p.navidromePassword && !p.navidromePassword.includes('••')) ? String(p.navidromePassword) : (prev.navidromePassword || ''),
-          jellyfinUrl: p.jellyfinUrl !== undefined ? String(p.jellyfinUrl).trim().replace(/\/+$/, '') : (prev.jellyfinUrl || ''),
-          jellyfinApiKey: (p.jellyfinApiKey && !p.jellyfinApiKey.includes('••')) ? String(p.jellyfinApiKey).trim() : (prev.jellyfinApiKey || ''),
-          webhookUrl: (p.webhookUrl && !p.webhookUrl.includes('••')) ? String(p.webhookUrl).trim() : (p.webhookUrl === '' ? '' : (prev.webhookUrl || ''))
-        };
-        saveUserIntegrations(storageDir, sid, next);
-        sendJson(res, 200, { status: 'ok', integrations: maskConfig(next) });
-      } catch (err) {
-        sendJson(res, 400, { error: err.message });
-      }
-    });
+    const parsed = await readJsonBody(req, res, 64 * 1024);
+    if (!parsed.ok) return true;
+
+    try {
+      const sid = sessionKeys.ensureSessionId(req, res);
+      const prev = getUserIntegrations(storageDir, sid);
+      const p = parsed.data || {};
+      const next = {
+        weatherCity: p.weatherCity !== undefined ? String(p.weatherCity).trim().slice(0, 120) : (prev.weatherCity || ''),
+        icalUrl: resolveUrlUpdate(p.icalUrl, prev.icalUrl, { allowPrivate: false }),
+        homeAssistantUrl: resolveUrlUpdate(p.homeAssistantUrl, prev.homeAssistantUrl, { allowPrivate: true }),
+        homeAssistantToken: resolveSecretUpdate(p.homeAssistantToken, prev.homeAssistantToken),
+        navidromeUrl: resolveUrlUpdate(p.navidromeUrl, prev.navidromeUrl, { allowPrivate: true }),
+        navidromeUser: p.navidromeUser !== undefined ? String(p.navidromeUser).trim().slice(0, 120) : (prev.navidromeUser || ''),
+        navidromePassword: resolveSecretUpdate(p.navidromePassword, prev.navidromePassword),
+        jellyfinUrl: resolveUrlUpdate(p.jellyfinUrl, prev.jellyfinUrl, { allowPrivate: true }),
+        jellyfinApiKey: resolveSecretUpdate(p.jellyfinApiKey, prev.jellyfinApiKey),
+        webhookUrl: resolveUrlUpdate(p.webhookUrl, prev.webhookUrl, { allowPrivate: false })
+      };
+      saveUserIntegrations(storageDir, sid, next);
+      sendJson(res, 200, { status: 'ok', integrations: maskConfig(next) });
+    } catch (err) {
+      sendJson(res, 400, { error: err.message });
+    }
     return true;
   }
 
   if (urlObj.pathname === '/api/integrations/test' && req.method === 'POST') {
-    let body = '';
-    req.on('data', c => body += c);
-    req.on('end', async () => {
-      try {
-        const sid = sessionKeys.getSessionId(req) || 'default';
-        const cfg = getUserIntegrations(storageDir, sid);
-        const { type } = JSON.parse(body || '{}');
+    const parsed = await readJsonBody(req, res, 16 * 1024);
+    if (!parsed.ok) return true;
 
-        const plugin = INTEGRATION_PLUGINS.find(p => p.id === type);
-        if (plugin && typeof plugin.testConnection === 'function') {
-          const result = await plugin.testConnection(cfg);
-          return sendJson(res, result.ok ? 200 : 400, result);
-        }
-        if (type === 'homeAssistant') {
-          if (!cfg.homeAssistantUrl || !cfg.homeAssistantToken) return sendJson(res, 400, { ok: false, message: 'URL oder Token fehlt' });
-          const r = await requestUrl(`${cfg.homeAssistantUrl}/api/`, { headers: { Authorization: `Bearer ${cfg.homeAssistantToken}` } });
-          return sendJson(res, r.status === 200 ? 200 : 400, { ok: r.status === 200, message: r.status === 200 ? 'Home Assistant API verbunden!' : `HTTP ${r.status}` });
-        }
-        if (type === 'webhook') {
-          if (!cfg.webhookUrl) return sendJson(res, 400, { ok: false, message: 'Webhook-URL fehlt' });
-          const ok = await triggerWebhook(cfg.webhookUrl, 'SN Companion Test', 'Test-Nachricht erfolgreich zugestellt!');
-          return sendJson(res, ok ? 200 : 400, { ok, message: ok ? 'Test-Push gesendet!' : 'Webhook fehlgeschlagen' });
-        }
-        sendJson(res, 400, { ok: false, message: 'Unbekannter Typ' });
-      } catch (err) {
-        sendJson(res, 400, { ok: false, message: err.message });
+    try {
+      const sid = sessionKeys.ensureSessionId(req, res);
+      const cfg = getUserIntegrations(storageDir, sid);
+      const { type } = parsed.data || {};
+
+      const plugin = INTEGRATION_PLUGINS.find(p => p.id === type);
+      if (plugin && typeof plugin.testConnection === 'function') {
+        const result = await plugin.testConnection(cfg);
+        sendJson(res, result.ok ? 200 : 400, result);
+        return true;
       }
-    });
+      if (type === 'homeAssistant') {
+        if (!cfg.homeAssistantUrl || !cfg.homeAssistantToken) {
+          sendJson(res, 400, { ok: false, message: 'URL oder Token fehlt' });
+          return true;
+        }
+        const r = await requestUrl(`${cfg.homeAssistantUrl}/api/`, {
+          allowPrivate: true,
+          headers: { Authorization: `Bearer ${cfg.homeAssistantToken}` }
+        });
+        sendJson(res, r.status === 200 ? 200 : 400, { ok: r.status === 200, message: r.status === 200 ? 'Home Assistant API verbunden!' : `HTTP ${r.status}` });
+        return true;
+      }
+      if (type === 'webhook') {
+        if (!cfg.webhookUrl) {
+          sendJson(res, 400, { ok: false, message: 'Webhook-URL fehlt' });
+          return true;
+        }
+        const ok = await triggerWebhook(cfg.webhookUrl, 'SN Companion Test', 'Test-Nachricht erfolgreich zugestellt!');
+        sendJson(res, ok ? 200 : 400, { ok, message: ok ? 'Test-Push gesendet!' : 'Webhook fehlgeschlagen' });
+        return true;
+      }
+      sendJson(res, 400, { ok: false, message: 'Unbekannter Typ' });
+    } catch (err) {
+      sendJson(res, 400, { ok: false, message: err.message });
+    }
     return true;
   }
 
   if (urlObj.pathname.startsWith('/api/integrations/')) {
-    const sid = sessionKeys.getSessionId(req) || 'default';
+    const sid = sessionKeys.ensureSessionId(req, res);
     const cfg = getUserIntegrations(storageDir, sid);
     for (const plugin of INTEGRATION_PLUGINS) {
       if (typeof plugin.handleRoutes === 'function') {

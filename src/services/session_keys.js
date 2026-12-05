@@ -29,8 +29,12 @@ class SessionKeyStore {
       const idx = part.indexOf('=');
       if (idx > 0) {
         const k = part.slice(0, idx).trim();
-        const v = decodeURIComponent(part.slice(idx + 1).trim());
-        out[k] = v;
+        const rawVal = part.slice(idx + 1).trim();
+        try {
+          out[k] = decodeURIComponent(rawVal);
+        } catch (e) {
+          out[k] = rawVal;
+        }
       }
     });
     return out;
@@ -48,8 +52,14 @@ class SessionKeyStore {
     if (!sid) {
       sid = crypto.randomBytes(16).toString('hex');
       req._snSid = sid;
-      const cookie = `sn_sid=${sid}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`;
-      res.setHeader('Set-Cookie', cookie);
+      if (res && !res.headersSent) {
+        const isHttps = Boolean(
+          req.socket?.encrypted ||
+          String(req.headers?.['x-forwarded-proto'] || '').toLowerCase().includes('https')
+        );
+        const cookie = `sn_sid=${sid}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000${isHttps ? '; Secure' : ''}`;
+        res.setHeader('Set-Cookie', cookie);
+      }
     }
     return sid;
   }

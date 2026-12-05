@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { sendJson, readJsonBody } = require('../plugins/http_client');
 
 const ALLOWED_MIMES = new Set([
   'image/png',
@@ -13,6 +14,7 @@ const ALLOWED_MIMES = new Set([
   'audio/webm'
 ]);
 const MAX_UPLOAD_BYTES = 12 * 1024 * 1024; // 12 MB
+const MAX_JSON_UPLOAD_BYTES = Math.ceil(MAX_UPLOAD_BYTES * 1.4);
 
 function getUploadDir(storageDir) {
   const dir = path.join(storageDir, 'uploads_temp');
@@ -35,61 +37,41 @@ function readUploadedMedia(storageDir, mediaId) {
   }
 }
 
-function handleMediaRoutes(req, res, storageDir) {
+async function handleMediaRoutes(req, res, storageDir) {
   if (req.url !== '/api/media/upload' || req.method !== 'POST') return false;
 
-  let body = '';
-  let size = 0;
-  let aborted = false;
+  const parsed = await readJsonBody(req, res, MAX_JSON_UPLOAD_BYTES);
+  if (!parsed.ok) return true;
 
-  req.on('data', chunk => {
-    size += chunk.length;
-    if (size > MAX_UPLOAD_BYTES * 1.4) {
-      aborted = true;
-      res.writeHead(413, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Datei zu groß (max. 12 MB)' }));
-      req.destroy();
-      return;
+  try {
+    const payload = parsed.data || {};
+    const mimeType = String(payload.mimeType || '').toLowerCase().split(';')[0].trim();
+    const filename = path.basename(String(payload.filename || 'upload.bin')).replace(/[^a-zA-Z0-9._-]/g, '_');
+    const rawB64 = String(payload.dataBase64 || '').replace(/^data:.*?;base64,/, '');
+
+    if (!ALLOWED_MIMES.has(mimeType)) {
+      sendJson(res, 415, { error: `Dateityp nicht erlaubt: ${mimeType}` });
+      return true;
     }
-    body += chunk;
-  });
 
-  req.on('end', () => {
-    if (aborted) return;
-    try {
-      const payload = JSON.parse(body || '{}');
-      const mimeType = String(payload.mimeType || '').toLowerCase().split(';')[0].trim();
-      const filename = path.basename(String(payload.filename || 'upload.bin')).replace(/[^a-zA-Z0-9._-]/g, '_');
-      const rawB64 = String(payload.dataBase64 || '').replace(/^data:.*?;base64,/, '');
-
-      if (!ALLOWED_MIMES.has(mimeType)) {
-        res.writeHead(415, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: `Dateityp nicht erlaubt: ${mimeType}` }));
-        return;
-      }
-
-      const buf = Buffer.from(rawB64, 'base64');
-      if (buf.length === 0 || buf.length > MAX_UPLOAD_BYTES) {
-        res.writeHead(413, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'Ungültige Dateigröße (max. 12 MB)' }));
-        return;
-      }
-
-      const mediaId = `m_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
-      const dir = getUploadDir(storageDir);
-      fs.writeFileSync(path.join(dir, `${mediaId}.bin`), buf);
-      fs.writeFileSync(
-        path.join(dir, `${mediaId}.json`),
-        JSON.stringify({ mediaId, filename, mimeType, size: buf.length, createdAt: new Date().toISOString() })
-      );
-
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
-      res.end(JSON.stringify({ status: 'ok', mediaId, filename, mimeType, size: buf.length }));
-    } catch (err) {
-      res.writeHead(400, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: err.message }));
+    const buf = Buffer.from(rawB64, 'base64');
+    if (buf.length === 0 || buf.length > MAX_UPLOAD_BYTES) {
+      sendJson(res, 413, { error: 'Ungültige Dateigröße (max. 12 MB)' });
+      return true;
     }
-  });
+
+    const mediaId = `m_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
+    const dir = getUploadDir(storageDir);
+    fs.writeFileSync(path.join(dir, `${mediaId}.bin`), buf);
+    fs.writeFileSync(
+      path.join(dir, `${mediaId}.json`),
+      JSON.stringify({ mediaId, filename, mimeType, size: buf.length, createdAt: new Date().toISOString() })
+    );
+
+    sendJson(res, 200, { status: 'ok', mediaId, filename, mimeType, size: buf.length });
+  } catch (err) {
+    sendJson(res, 400, { error: err.message });
+  }
   return true;
 }
 

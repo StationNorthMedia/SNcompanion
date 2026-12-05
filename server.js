@@ -632,10 +632,10 @@ function getLocalScenarioResponse(prompt, companion = 'lyra') {
   if (handleCapabilitiesRoute(req, res, serverConfig, sessionKeys)) return;
 
   // Phase 2 Routen: Setup-Wizard, Langzeit-Gedächtnis, persistente Tasks, Medien-Upload
-  if (handleSetupRoutes(req, res, { storageDir: STORAGE_DIR, dataDir: DATA_DIR, configFile: CONFIG_FILE, serverConfig, sessionKeys })) return;
-  if (handleMemoryRoutes(req, res, STORAGE_DIR)) return;
-  if (handleTasksRoutes(req, res, { storageDir: STORAGE_DIR, sessionKeys, taskScheduler })) return;
-  if (handleMediaRoutes(req, res, STORAGE_DIR)) return;
+  if (await handleSetupRoutes(req, res, { storageDir: STORAGE_DIR, dataDir: DATA_DIR, configFile: CONFIG_FILE, serverConfig, sessionKeys })) return;
+  if (await handleMemoryRoutes(req, res, { storageDir: STORAGE_DIR, sessionKeys })) return;
+  if (await handleTasksRoutes(req, res, { storageDir: STORAGE_DIR, sessionKeys, taskScheduler })) return;
+  if (await handleMediaRoutes(req, res, STORAGE_DIR)) return;
   if (await handleIntegrationsRoutes(req, res, { storageDir: STORAGE_DIR, sessionKeys })) return;
   if (await handleStationNorthStreamRoutes(req, res)) return;
 
@@ -813,7 +813,7 @@ function getLocalScenarioResponse(prompt, companion = 'lyra') {
   }
 
   // Modularisierte Companion- & Rollen-Endpunkte (/api/companions, /api/roles, /api/personas)
-  if (handleCompanionsRoutes(req, res, PUBLIC_DIR)) return;
+  if (await handleCompanionsRoutes(req, res, PUBLIC_DIR)) return;
 
   // Endpoint: GET /api/station_north/quote (Liefert ein zufälliges On-Air Zitat der Queen)
   if (req.url === '/api/station_north/quote' && req.method === 'GET') {
@@ -959,8 +959,9 @@ Wenn der Nutzer dich im Gespräch bittet, einen zuvor besprochenen oder genannte
 
           const snMatch = findStationNorthMatch(prompt);
           const navExtra = { coords: payload.coords || null, resolvedNav: null };
-          const integrationCtx = await getIntegrationContextForChat(STORAGE_DIR, sessionKeys.getSessionId(req) || 'default', prompt, history, navExtra);
-          let dynamicInstruction = systemInstruction + getMemoryPromptBlock(STORAGE_DIR) + integrationCtx;
+          const sid = sessionKeys.getSessionId(req) || 'default';
+          const integrationCtx = await getIntegrationContextForChat(STORAGE_DIR, sid, prompt, history, navExtra);
+          let dynamicInstruction = systemInstruction + getMemoryPromptBlock(STORAGE_DIR, sid) + integrationCtx;
           if (snMatch) {
             dynamicInstruction += `\n\n[AUTHENTISCHES HINTERGRUNDWISSEN AUS DEM STATION NORTH MASTER-LEXIKON:\nTyp: ${snMatch.type}\nTitel: ${snMatch.title}\nInhalt: ${snMatch.text.slice(0, 600)}\nVerwende diese Details sehr gerne in deiner Antwort, um Lyras tiefes Insider-Wissen über Station North, Manjaro Lounge und die Musik zu zeigen!]`;
           }

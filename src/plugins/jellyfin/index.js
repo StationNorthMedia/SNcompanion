@@ -1,6 +1,6 @@
 const http = require('http');
 const https = require('https');
-const { requestUrl, sendJson, COMMON_STOPWORDS } = require('../http_client');
+const { requestUrl, sendJson, validateOutboundUrl, COMMON_STOPWORDS } = require('../http_client');
 
 const JELLYFIN_STOPWORDS = new Set([
   ...COMMON_STOPWORDS,
@@ -33,6 +33,7 @@ async function testConnection(cfg) {
     return { ok: false, message: 'Jellyfin URL oder API-Key fehlt' };
   }
   const r = await requestUrl(`${cfg.jellyfinUrl}/System/Info`, {
+    allowPrivate: true,
     headers: {
       Authorization: `MediaBrowser Token="${cfg.jellyfinApiKey}"`,
       'X-Emby-Token': cfg.jellyfinApiKey
@@ -53,6 +54,7 @@ async function handleRoutes(req, res, urlObj, cfg) {
     if (!cfg.jellyfinUrl || !cfg.jellyfinApiKey) return sendJson(res, 400, { error: 'Jellyfin nicht konfiguriert' }), true;
     try {
       const r = await requestUrl(`${cfg.jellyfinUrl}/Library/MediaFolders`, {
+        allowPrivate: true,
         headers: { Authorization: `MediaBrowser Token="${cfg.jellyfinApiKey}"` }
       });
       const folders = (JSON.parse(r.body || '{}').Items || []).map(f => ({ id: f.Id, name: f.Name }));
@@ -70,7 +72,7 @@ async function handleRoutes(req, res, urlObj, cfg) {
     try {
       let parentParam = '';
       if (libName) {
-        const foldersRes = await requestUrl(`${cfg.jellyfinUrl}/Library/MediaFolders`, { headers: authHeaders });
+        const foldersRes = await requestUrl(`${cfg.jellyfinUrl}/Library/MediaFolders`, { allowPrivate: true, headers: authHeaders });
         const folders = JSON.parse(foldersRes.body || '{}').Items || [];
         const match = folders.find(f => (f.Name || '').toLowerCase().replace(/\s+/g, '') === libName)
           || folders.find(f => (f.Name || '').toLowerCase().replace(/\s+/g, '').includes(libName));
@@ -79,7 +81,7 @@ async function handleRoutes(req, res, urlObj, cfg) {
       const endpoint = q
         ? `${cfg.jellyfinUrl}/Items?Recursive=true&IncludeItemTypes=Movie,Episode,Video&SearchTerm=${encodeURIComponent(q)}${parentParam}&Limit=8`
         : `${cfg.jellyfinUrl}/Items?Recursive=true&IncludeItemTypes=Movie,Episode,Video${parentParam}&SortBy=Random&Limit=8`;
-      const r = await requestUrl(endpoint, { headers: authHeaders });
+      const r = await requestUrl(endpoint, { allowPrivate: true, headers: authHeaders });
       const parsed = JSON.parse(r.body || '{}');
       const items = (parsed.Items || []).map(it => ({
         id: it.Id,
@@ -96,12 +98,16 @@ async function handleRoutes(req, res, urlObj, cfg) {
 
   if (urlObj.pathname === '/api/integrations/jellyfin/stream' && req.method === 'GET') {
     const id = urlObj.searchParams.get('id') || '';
-    if (!cfg.jellyfinUrl || !cfg.jellyfinApiKey || !id) {
-      res.writeHead(404);
-      res.end('Not configured');
+    if (!cfg.jellyfinUrl || !cfg.jellyfinApiKey || !id || !/^[a-zA-Z0-9_-]+$/.test(id)) {
+      if (!res.headersSent) { res.writeHead(404); res.end('Not configured'); }
       return true;
     }
-    const target = new URL(`${cfg.jellyfinUrl}/Videos/${encodeURIComponent(id)}/stream?static=true`);
+    const urlCheck = validateOutboundUrl(`${cfg.jellyfinUrl}/Videos/${encodeURIComponent(id)}/stream?static=true`, { allowPrivate: true });
+    if (!urlCheck.ok) {
+      if (!res.headersSent) { res.writeHead(400); res.end(urlCheck.error); }
+      return true;
+    }
+    const target = urlCheck.url;
     const lib = target.protocol === 'https:' ? https : http;
     const fwdHeaders = { Authorization: `MediaBrowser Token="${cfg.jellyfinApiKey}"` };
     if (req.headers.range) fwdHeaders.Range = req.headers.range;
@@ -113,10 +119,14 @@ async function handleRoutes(req, res, urlObj, cfg) {
       };
       if (proxyRes.headers['content-length']) outHeaders['Content-Length'] = proxyRes.headers['content-length'];
       if (proxyRes.headers['content-range']) outHeaders['Content-Range'] = proxyRes.headers['content-range'];
-      res.writeHead(proxyRes.statusCode || 200, outHeaders);
+      if (!res.headersSent) res.writeHead(proxyRes.statusCode || 200, outHeaders);
       proxyRes.pipe(res);
     });
-    pReq.on('error', () => { res.writeHead(502); res.end('Jellyfin Stream error'); });
+    pReq.on('error', () => {
+      if (!res.headersSent) { res.writeHead(502); res.end('Jellyfin Stream error'); }
+      else res.destroy();
+    });
+    res.on('close', () => pReq.destroy());
     pReq.end();
     return true;
   }
@@ -138,8 +148,8 @@ async function getChatContext(cfg, promptText, history = []) {
   try {
     const authHeaders = { Authorization: `MediaBrowser Token="${cfg.jellyfinApiKey}"` };
     const [fRes, gRes] = await Promise.all([
-      requestUrl(`${cfg.jellyfinUrl}/Library/MediaFolders`, { headers: authHeaders }),
-      requestUrl(`${cfg.jellyfinUrl}/Genres?Recursive=true&Limit=30`, { headers: authHeaders })
+      requestUrl(`${cfg.jellyfinUrl}/Library/MediaFolders`, { allowPrivate: true, headers: authHeaders }),
+      requestUrl(`${cfg.jellyfinUrl}/Genres?Recursive=true&Limit=30`, { allowPrivate: true, headers: authHeaders })
     ]);
     const folderObjects = (JSON.parse(fRes.body || '{}').Items || [])
       .map(f => ({ id: f.Id, name: f.Name }))
@@ -170,7 +180,7 @@ async function getChatContext(cfg, promptText, history = []) {
         searchTerms.map(term =>
           requestUrl(
             `${cfg.jellyfinUrl}/Items?Recursive=true${parentParam}&IncludeItemTypes=Movie,Series&SearchTerm=${encodeURIComponent(term)}&Fields=Overview,ProductionYear,Genres&Limit=8`,
-            { headers: authHeaders }
+            { allowPrivate: true, headers: authHeaders }
           ).catch(() => ({ body: '{}' }))
         )
       );
@@ -189,7 +199,7 @@ async function getChatContext(cfg, promptText, history = []) {
       const itemsUrl = matchedGenre
         ? `${cfg.jellyfinUrl}/Items?Recursive=true${parentParam}&IncludeItemTypes=Movie,Series&Genres=${encodeURIComponent(matchedGenre)}&Fields=Overview,ProductionYear,Genres&SortBy=Random&Limit=10`
         : `${cfg.jellyfinUrl}/Items?Recursive=true${parentParam}&IncludeItemTypes=Movie,Series&Fields=Overview,ProductionYear,Genres&SortBy=Random&Limit=10`;
-      const iRes = await requestUrl(itemsUrl, { headers: authHeaders });
+      const iRes = await requestUrl(itemsUrl, { allowPrivate: true, headers: authHeaders });
       items = JSON.parse(iRes.body || '{}').Items || [];
     }
 

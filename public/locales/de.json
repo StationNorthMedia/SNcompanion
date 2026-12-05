@@ -34,7 +34,7 @@
     "speak_again": "Nochmal vorlesen",
     "settings_title": "⚙️ Einstellungen & KI-Modell",
     "label_language": "🌍 Sprache / Language (TTS, STT & Demo):",
-    "label_demo_chats": "💬 Demo-Themen in Seitenleiste anzeigen (23 Szenarien)",
+    "label_demo_chats": "💬 Demo-Themen in Seitenleiste anzeigen (32 Szenarien)",
     "label_api_key": "Google Gemini API-Key (Optional für unbegrenzte freie KI-Antworten):",
     "btn_test_key": "⚡ Key testen",
     "testing_key": "⏳ Prüfe Verbindung zu Google Gemini...",

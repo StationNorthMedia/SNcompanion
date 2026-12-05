@@ -1,25 +1,66 @@
 /**
- * build_station_north_master_lexicon.js
- * 
+ * build_lexicon.js
+ *
  * Aggregates, cleans, and builds the unified Station North & Music Master Lexicon:
- * - Station North & Manjaro Lounge Chronicles (13 Chapters)
- * - 58 On-Air Radio Quotes from The Queen (Faith)
- * - Complete Lore & Character Backgrounds (The Queen, The Boss, The Bricks, Audi B6)
- * - Curated R&B, Soul & Hip-Hop Artists with Bios & Key Discographies (~4,400 artists)
+ * - Station North & Manjaro Lounge Chronicles
+ * - On-Air Radio Quotes from The Queen (Faith)
+ * - Complete Lore & Character Backgrounds
+ * - Curated R&B, Soul & Hip-Hop Artists with Bios & Key Discographies
+ *
+ * Configure source paths via CLI flags or environment variables:
+ *   --docs-dir <dir>   (or SN_DOCS_DIR)
+ *   --quotes <file>    (or SN_LORE_QUOTES_PATH)
+ *   --chronicles <file>(or SN_CHRONICLES_PATH)
+ *   --rnb <file>       (or SN_RNB_LEXICON_PATH)
+ *   --hiphop <file>    (or SN_HIPHOP_LEXICON_PATH)
+ *   --out <file>       (or SN_LEXICON_OUT)
+ *   --force            Overwrite output even if no external source files are present
  */
 
 const fs = require('fs');
 const path = require('path');
 
-const ROOT_DOCS = '/home/plex/Dokumente';
-const LORE_QUOTES_PATH = path.join(ROOT_DOCS, 'dArkOS SNfetchPlayer/SNfetchPLAYER-Universal/lore_quotes.json');
-const CHRONICLES_PATH = path.join(ROOT_DOCS, 'SNfetchPLAYER21.25/Comic/chronicles_script.txt');
-const RNB_LEXICON_PATH = path.join(ROOT_DOCS, 'SNartists/lexicon.json');
-const HIPHOP_LEXICON_PATH = path.join(ROOT_DOCS, 'SNartists/hiphop_lexicon.json');
+function parseArgs(argv) {
+  const opts = {};
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === '--force') {
+      opts.force = true;
+    } else if (arg.startsWith('--') && i + 1 < argv.length) {
+      opts[arg.slice(2)] = argv[++i];
+    }
+  }
+  return opts;
+}
 
-const OUTPUT_PATH = path.join(__dirname, '../data/station_north_lexicon.json');
+const args = parseArgs(process.argv.slice(2));
+const DEFAULT_DOCS_DIR = path.resolve(__dirname, '../..');
+const ROOT_DOCS = path.resolve(args['docs-dir'] || process.env.SN_DOCS_DIR || DEFAULT_DOCS_DIR);
+
+const LORE_QUOTES_PATH = path.resolve(
+  args.quotes || process.env.SN_LORE_QUOTES_PATH || path.join(ROOT_DOCS, 'dArkOS SNfetchPlayer/SNfetchPLAYER-Universal/lore_quotes.json')
+);
+const CHRONICLES_PATH = path.resolve(
+  args.chronicles || process.env.SN_CHRONICLES_PATH || path.join(ROOT_DOCS, 'SNfetchPLAYER21.25/Comic/chronicles_script.txt')
+);
+const RNB_LEXICON_PATH = path.resolve(
+  args.rnb || process.env.SN_RNB_LEXICON_PATH || path.join(ROOT_DOCS, 'SNartists/lexicon.json')
+);
+const HIPHOP_LEXICON_PATH = path.resolve(
+  args.hiphop || process.env.SN_HIPHOP_LEXICON_PATH || path.join(ROOT_DOCS, 'SNartists/hiphop_lexicon.json')
+);
+const OUTPUT_PATH = path.resolve(
+  args.out || process.env.SN_LEXICON_OUT || path.join(__dirname, '../data/station_north_lexicon.json')
+);
 
 console.log('🚀 Starting Station North Master Lexicon Builder...');
+console.log(`📂 Docs root: ${ROOT_DOCS}`);
+
+const sourcesFound = [LORE_QUOTES_PATH, CHRONICLES_PATH, RNB_LEXICON_PATH, HIPHOP_LEXICON_PATH].filter(p => fs.existsSync(p));
+if (sourcesFound.length === 0 && fs.existsSync(OUTPUT_PATH) && !args.force) {
+  console.log(`ℹ️ Keine externen Quelldateien unter ${ROOT_DOCS} gefunden. Bestehendes Lexikon (${OUTPUT_PATH}) bleibt unverändert (nutze --force zum Überschreiben).`);
+  process.exit(0);
+}
 
 // 1. Parse Lore Quotes
 let quotes = [];
@@ -33,12 +74,14 @@ try {
       speaker: 'The Queen (Faith)'
     })).filter(q => q.text.length > 0);
     console.log(`✅ Loaded ${quotes.length} on-air quotes.`);
+  } else {
+    console.warn(`⚠️ Lore quotes not found (skipping): ${LORE_QUOTES_PATH}`);
   }
 } catch (e) {
   console.warn('⚠️ Error loading lore quotes:', e.message);
 }
 
-// 2. Parse Chronicles Script (13 Chapters)
+// 2. Parse Chronicles Script
 let chapters = [];
 try {
   if (fs.existsSync(CHRONICLES_PATH)) {
@@ -63,12 +106,14 @@ try {
       });
     }
     console.log(`✅ Loaded ${chapters.length} chronicle chapters.`);
+  } else {
+    console.warn(`⚠️ Chronicles script not found (skipping): ${CHRONICLES_PATH}`);
   }
 } catch (e) {
   console.warn('⚠️ Error loading chronicles:', e.message);
 }
 
-// 3. VIP Station North Curated Artists (Ensures absolute high-fidelity for core radio icons)
+// 3. VIP Station North Curated Artists
 const VIP_ARTISTS = [
   {
     name: 'Sade',
@@ -97,11 +142,9 @@ const VIP_ARTISTS = [
   }
 ];
 
-// Parse & Merge Artists (R&B/Soul & Hip-Hop)
 const artistsMap = {};
 let count = 0;
 
-// Register VIPs first
 for (const vip of VIP_ARTISTS) {
   artistsMap[vip.name.toLowerCase()] = vip;
   count++;
@@ -113,15 +156,13 @@ function cleanArtistData(rawArtist, defaultGenre) {
   if (name.length < 2) return null;
 
   const key = name.toLowerCase();
-  if (artistsMap[key]) return null; // Deduplicate
+  if (artistsMap[key]) return null;
 
-  // Clean bio
   let bio = (rawArtist.bio || '').replace(/\r/g, '').replace(/\s+/g, ' ').trim();
   if (bio.length > 500) {
     bio = bio.slice(0, 497).trim() + '...';
   }
 
-  // Clean albums & tracks
   const rawAlbums = Array.isArray(rawArtist.discography) ? rawArtist.discography : [];
   const albums = [];
   const seenTitles = new Set();
@@ -133,28 +174,27 @@ function cleanArtistData(rawArtist, defaultGenre) {
     if (seenTitles.has(lowTitle)) continue;
     seenTitles.add(lowTitle);
 
-    const tracks = Array.isArray(a.tracks) 
+    const tracks = Array.isArray(a.tracks)
       ? a.tracks.map(t => typeof t === 'string' ? t.trim() : (t.title || '')).filter(Boolean).slice(0, 6)
       : [];
 
     albums.push({
       title: cleanTitle,
       year: a.year || '',
-      tracks: tracks
+      tracks
     });
 
-    if (albums.length >= 8) break; // Keep top 8 albums for compact speed
+    if (albums.length >= 8) break;
   }
 
   return {
-    name: name,
+    name,
     genre: rawArtist.genre || defaultGenre,
     bio: bio || null,
-    albums: albums
+    albums
   };
 }
 
-// Load R&B / Soul
 try {
   if (fs.existsSync(RNB_LEXICON_PATH)) {
     const rawRnb = JSON.parse(fs.readFileSync(RNB_LEXICON_PATH, 'utf8'));
@@ -166,12 +206,13 @@ try {
       }
     }
     console.log(`✅ Added R&B/Soul artists. Current total: ${count}`);
+  } else {
+    console.warn(`⚠️ R&B lexicon not found (skipping): ${RNB_LEXICON_PATH}`);
   }
 } catch (e) {
   console.warn('⚠️ Error loading R&B lexicon:', e.message);
 }
 
-// Load Hip-Hop
 try {
   if (fs.existsSync(HIPHOP_LEXICON_PATH)) {
     const rawHiphop = JSON.parse(fs.readFileSync(HIPHOP_LEXICON_PATH, 'utf8'));
@@ -183,12 +224,13 @@ try {
       }
     }
     console.log(`✅ Added Hip-Hop artists. Current total: ${count}`);
+  } else {
+    console.warn(`⚠️ Hip-Hop lexicon not found (skipping): ${HIPHOP_LEXICON_PATH}`);
   }
 } catch (e) {
   console.warn('⚠️ Error loading Hip-Hop lexicon:', e.message);
 }
 
-// 4. Assemble Master Document
 const masterDoc = {
   metadata: {
     title: 'Station North & Manjaro Lounge Master Lexicon',
@@ -232,18 +274,18 @@ const masterDoc = {
         description: 'Silent, calculated European engineer and developer. Drives the gray Audi B6, built the broadcast server infrastructure, and controls the audio transmission grid.'
       }
     },
-    chapters: chapters,
-    quotes: quotes
+    chapters,
+    quotes
   },
   artists: artistsMap
 };
 
-// 5. Save to disk
+fs.mkdirSync(path.dirname(OUTPUT_PATH), { recursive: true });
 fs.writeFileSync(OUTPUT_PATH, JSON.stringify(masterDoc, null, 2), 'utf8');
 const stats = fs.statSync(OUTPUT_PATH);
 const sizeMb = (stats.size / (1024 * 1024)).toFixed(2);
 
-console.log(`\n🎉 MASTER LEXICON SUCCESSFULLY BUILT!`);
+console.log('\n🎉 MASTER LEXICON SUCCESSFULLY BUILT!');
 console.log(`📁 File: ${OUTPUT_PATH}`);
 console.log(`📊 Size: ${sizeMb} MB`);
 console.log(`🎙️ Quotes: ${quotes.length}`);

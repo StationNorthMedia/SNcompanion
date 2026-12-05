@@ -34,7 +34,7 @@
     "speak_again": "Listen again",
     "settings_title": "⚙️ Settings & AI Model",
     "label_language": "🌍 Language (TTS, STT & Demo):",
-    "label_demo_chats": "💬 Show Demo Personas & Topics in sidebar (23 Scenarios)",
+    "label_demo_chats": "💬 Show Demo Personas & Topics in sidebar (32 Scenarios)",
     "label_api_key": "Google Gemini API Key (Optional for unlimited free responses):",
     "btn_test_key": "⚡ Test Key",
     "testing_key": "⏳ Checking connection to Google Gemini...",

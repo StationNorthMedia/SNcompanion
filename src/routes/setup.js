@@ -1,20 +1,20 @@
 const fs = require('fs');
 const path = require('path');
 const { addFact } = require('./memory');
+const { sendJson, readJsonBody } = require('../plugins/http_client');
 
-function handleSetupRoutes(req, res, { storageDir, dataDir, serverConfig, sessionKeys }) {
+async function handleSetupRoutes(req, res, { storageDir, dataDir, serverConfig, sessionKeys }) {
   const urlObj = new URL(req.url, 'http://localhost');
 
   if (urlObj.pathname === '/api/setup/status' && req.method === 'GET') {
     const hasKey = Boolean(sessionKeys.resolveApiKey(req, serverConfig));
     const sid = sessionKeys.getSessionId(req);
     const sessionProfile = sid ? (sessionKeys.sessions[sid]?.profile || null) : null;
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
-    res.end(JSON.stringify({
+    sendJson(res, 200, {
       firstRun: !sessionKeys.isOnboarded(req),
       configured: hasKey,
       profile: sessionProfile
-    }));
+    });
     return true;
   }
 
@@ -22,51 +22,53 @@ function handleSetupRoutes(req, res, { storageDir, dataDir, serverConfig, sessio
     const lang = (urlObj.searchParams.get('lang') || 'de').replace(/[^a-z]/gi, '');
     let seedFile = path.join(dataDir, 'demo_seeds', `${lang}.json`);
     if (!fs.existsSync(seedFile)) seedFile = path.join(dataDir, 'demo_seeds', 'de.json');
-    const seeds = fs.existsSync(seedFile) ? JSON.parse(fs.readFileSync(seedFile, 'utf8')) : [];
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
-    res.end(JSON.stringify({ lang, seeds }));
+    let seeds = [];
+    try {
+      if (fs.existsSync(seedFile)) seeds = JSON.parse(fs.readFileSync(seedFile, 'utf8'));
+    } catch (e) {}
+    sendJson(res, 200, { lang, seeds });
     return true;
   }
 
   if (urlObj.pathname === '/api/setup/complete' && req.method === 'POST') {
-    let body = '';
-    req.on('data', chunk => { body += chunk; });
-    req.on('end', () => {
-      try {
-        const payload = JSON.parse(body || '{}');
-        const profile = {
-          language: payload.language || 'de',
-          companion: payload.companion || 'lyra',
-          userName: String(payload.userName || '').trim(),
-          userBio: String(payload.userBio || '').trim(),
-          completedAt: new Date().toISOString()
-        };
+    const parsed = await readJsonBody(req, res, 64 * 1024);
+    if (!parsed.ok) return true;
 
-        if (payload.apiKey && typeof payload.apiKey === 'string' && payload.apiKey.trim()) {
-          sessionKeys.setSessionKey(req, res, payload.apiKey.trim(), null);
-        }
-        sessionKeys.markOnboarded(req, res, profile);
+    try {
+      const payload = parsed.data || {};
+      const profile = {
+        language: payload.language || 'de',
+        companion: payload.companion || 'lyra',
+        userName: String(payload.userName || '').trim().slice(0, 80),
+        userBio: String(payload.userBio || '').trim().slice(0, 400),
+        completedAt: new Date().toISOString()
+      };
 
-        if (profile.userName) addFact(storageDir, `Der Nutzer heißt ${profile.userName}.`, 'profile');
-        if (profile.userBio) addFact(storageDir, `Nutzer-Info: ${profile.userBio}`, 'profile');
-
-        const lang = (profile.language || 'de').replace(/[^a-z]/gi, '');
-        let seedFile = path.join(dataDir, 'demo_seeds', `${lang}.json`);
-        if (!fs.existsSync(seedFile)) seedFile = path.join(dataDir, 'demo_seeds', 'de.json');
-        const seeds = fs.existsSync(seedFile) ? JSON.parse(fs.readFileSync(seedFile, 'utf8')) : [];
-
-        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
-        res.end(JSON.stringify({
-          status: 'ok',
-          profile,
-          configured: Boolean(sessionKeys.resolveApiKey(req, serverConfig)),
-          demoSeeds: seeds
-        }));
-      } catch (err) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: err.message }));
+      if (payload.apiKey && typeof payload.apiKey === 'string' && payload.apiKey.trim()) {
+        sessionKeys.setSessionKey(req, res, payload.apiKey.trim(), null);
       }
-    });
+      const sid = sessionKeys.markOnboarded(req, res, profile);
+
+      if (profile.userName) addFact(storageDir, `Der Nutzer heißt ${profile.userName}.`, 'profile', sid);
+      if (profile.userBio) addFact(storageDir, `Nutzer-Info: ${profile.userBio}`, 'profile', sid);
+
+      const lang = (profile.language || 'de').replace(/[^a-z]/gi, '');
+      let seedFile = path.join(dataDir, 'demo_seeds', `${lang}.json`);
+      if (!fs.existsSync(seedFile)) seedFile = path.join(dataDir, 'demo_seeds', 'de.json');
+      let seeds = [];
+      try {
+        if (fs.existsSync(seedFile)) seeds = JSON.parse(fs.readFileSync(seedFile, 'utf8'));
+      } catch (e) {}
+
+      sendJson(res, 200, {
+        status: 'ok',
+        profile,
+        configured: Boolean(sessionKeys.resolveApiKey(req, serverConfig)),
+        demoSeeds: seeds
+      });
+    } catch (err) {
+      sendJson(res, 400, { error: err.message });
+    }
     return true;
   }
 

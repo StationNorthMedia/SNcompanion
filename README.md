@@ -5,7 +5,7 @@
 <h1 align="center">Station North — Visual Voice-First AI Companion</h1>
 
 <p align="center">
-  <strong>An embodied, voice-first AI companion workspace with 31 dynamic outfits, live lip-sync, neural cloud TTS, multimodal file uploads, integrated live Radio &amp; TV with automatic audio ducking, and 1-click <code>.zip</code> companion imports.</strong>
+  <strong>An embodied, voice-first AI companion workspace with 32 dynamic outfits, live lip-sync, neural cloud TTS, multimodal file uploads, integrated live Radio &amp; TV with automatic audio ducking, and 1-click <code>.zip</code> companion imports.</strong>
 </p>
 
 <p align="center">
@@ -58,7 +58,7 @@ Fully responsive on phones and tablets with a pure **Visual-First Fullscreen** m
 
 ## 👥 Meet the Built-in Companions
 
-Each companion has its own voice profile, system prompt (`persona.md`), calibrated facial anchors (eyes, mouth visemes, and signature effects like The Boss's glowing cigarette ember & animated pixel smoke), and **31 thematic outfits** that switch automatically to match the conversation topic.
+Each companion has its own voice profile, system prompt (`persona.md`), calibrated facial anchors (eyes, mouth visemes, and signature effects like The Boss's glowing cigarette ember & animated pixel smoke), and **32 thematic outfits** that switch automatically to match the conversation topic.
 
 | **Lyra** | **The Boss** | **The Queen (Faith)** |
 | :---: | :---: | :---: |
@@ -70,7 +70,7 @@ Each companion has its own voice profile, system prompt (`persona.md`), calibrat
 
 ## ✨ Key Features
 
-- **🎭 31 Dynamic Roles & Wardrobes:** Talk about cooking, car diagnostics, legal contracts, coding, medicine, or music — your companion automatically switches into the matching outfit and background.
+- **🎭 32 Dynamic Roles & Wardrobes:** Talk about cooking, car diagnostics, legal contracts, coding, medicine, or music — your companion automatically switches into the matching outfit and background.
 - **🎙️ Universal Voice Input (Chrome, Vivaldi, Firefox & Mobile):**
   - Uses native browser `SpeechRecognition` where available (e.g., Android Chrome).
   - Automatically falls back to direct microphone recording (`MediaRecorder` → server-side `ffmpeg` 16 kHz WAV conversion → Gemini transcription) on browsers without built-in Google Speech (such as Vivaldi or Firefox on Linux).
@@ -78,7 +78,7 @@ Each companion has its own voice profile, system prompt (`persona.md`), calibrat
 - **📻 Integrated Live Radio & TV Pop-up:** Say or type *"Turn on the music"*, *"Turn on TV"*, or *"Turn off the music"* to launch the floating player (`play.m3u` HLS + MP3) with automatic voice ducking.
 - **➕ Multimodal Uploads:** Click the **`+`** button next to the input box to attach images (`PNG`, `JPG`, `WEBP`) or audio files (`MP3`, `WAV`, `OGG`) for AI analysis.
 - **🧠 Long-Term Memory & Unified Task/List Card:** Remembers user facts (`storage/memory/`) and includes a unified task modal for scheduled reminders, recurring timers, AI prompt jobs, and interactive checkable to-do/shopping lists.
-- **🔌 Modular Plugin Architecture (`src/plugins/`):** Self-contained backend plugins for external services (`jellyfin`, `navidrome`, `navigation`, `websearch`, `weather`, `ical`, `station_north_stream`) so each integration can be updated or debugged independently.
+- **🔌 Modular Plugin Architecture (`src/plugins/`):** Self-contained backend plugins for external services (`jellyfin`, `navidrome`, `navigation`, `websearch`, `duns_lookup`, `weather`, `ical`, `station_north_stream`) so each integration can be updated or debugged independently.
 - **🧭 Navigation & OpenStreetMap Co-Pilot:** Resolves spoken destinations via OpenStreetMap Nominatim + OSRM driving distance/ETA (using optional browser GPS), embeds a **Nord-styled OpenStreetMap card** in the chat, and hands off turn-by-turn guidance to **Google Maps** on confirmation.
 - **🌐 Live Web Search (`websearch`):** Looks up live websites, opening hours, addresses, and clickable Nord link pills directly in chat (with conversation-context fallback, no extra API key required).
 - **🎬 Jellyfin Media Server Integration:** Live library browsing with folder filtering (`ParentId`), genre matching, keyword search (`SearchTerm`), and a built-in HTTP `Range`-capable video stream proxy (triggered naturally via chat or `[PLAY_JELLYFIN:<Title>]`).
@@ -171,7 +171,7 @@ If you host this app for friends or public users, **leave `GEMINI_API_KEY` empty
 1. Every first-time visitor is greeted by a **4-step Onboarding Wizard**.
 2. Users enter **their own free Google Gemini API key** (created in 30 seconds at [aistudio.google.com/apikey](https://aistudio.google.com/apikey)).
 3. The key is stored **exclusively on the server per browser session** using an `HttpOnly` cookie (`sn_sid`) — it is never written to `localStorage`, URLs, or shared with other visitors.
-4. Even without an API key, visitors can still explore all 31 companion roles and stream Station North Radio & TV.
+4. Even without an API key, visitors can still explore all 32 companion roles and stream Station North Radio & TV.
 
 ---
 
@@ -197,7 +197,7 @@ Every companion in `public/companions/<id>/` uses the exact same self-contained 
 <id>/
 ├── companion.json      # Name, voice config, canvas size (1376x768), eye/mouth/fx anchors (px & %)
 ├── persona.md          # System prompt, personality, tone & rules
-├── roles.json          # Texts, badges & demo scenarios for all 31 roles
+├── roles.json          # Texts, badges & demo scenarios for all 32 roles
 ├── preview.png         # Thumbnail for companion selector
 ├── base/
 │   ├── avatar.png      # 16:9 default outfit (1376x768)
@@ -226,7 +226,7 @@ node tools/validate_companion.js
 ├── src/
 │   ├── routes/             # companions, capabilities, setup, memory, tasks, media, integrations
 │   ├── services/           # cache_manager (SHA-256 TTS), session_keys (BYOK)
-│   └── plugins/            # Modular plugins: jellyfin/, navidrome/, navigation/, websearch/, weather/, ical/, station_north_stream.js
+│   └── plugins/            # Modular plugins: jellyfin/, navidrome/, navigation/, websearch/, duns_lookup/, weather/, ical/, station_north_stream.js
 ├── data/
 │   ├── station_north_lexicon.json
 │   └── demo_seeds/         # Localized starter chats (de.json, en.json)

@@ -1,7 +1,7 @@
 const http = require('http');
 const https = require('https');
 const crypto = require('crypto');
-const { requestUrl, sendJson, COMMON_STOPWORDS } = require('../http_client');
+const { requestUrl, sendJson, validateOutboundUrl, COMMON_STOPWORDS } = require('../http_client');
 
 const NAVIDROME_STOPWORDS = new Set([
   ...COMMON_STOPWORDS,
@@ -25,7 +25,7 @@ async function testConnection(cfg) {
     return { ok: false, message: 'Navidrome URL oder User fehlt' };
   }
   const auth = buildSubsonicAuth(cfg.navidromeUser, cfg.navidromePassword || '');
-  const r = await requestUrl(`${cfg.navidromeUrl}/rest/ping.view?${auth}`);
+  const r = await requestUrl(`${cfg.navidromeUrl}/rest/ping.view?${auth}`, { allowPrivate: true });
   const ok = r.status === 200 && r.body.includes('"status":"ok"');
   return { ok, message: ok ? 'Navidrome / Subsonic API verbunden!' : `Fehler: HTTP ${r.status}` };
 }
@@ -36,7 +36,7 @@ async function handleRoutes(req, res, urlObj, cfg) {
     const q = urlObj.searchParams.get('q') || '';
     try {
       const auth = buildSubsonicAuth(cfg.navidromeUser, cfg.navidromePassword || '');
-      const r = await requestUrl(`${cfg.navidromeUrl}/rest/search3.view?${auth}&query=${encodeURIComponent(q)}&songCount=8`);
+      const r = await requestUrl(`${cfg.navidromeUrl}/rest/search3.view?${auth}&query=${encodeURIComponent(q)}&songCount=8`, { allowPrivate: true });
       const parsed = JSON.parse(r.body || '{}');
       const songs = (parsed['subsonic-response']?.searchResult3?.song || []).map(s => ({
         id: s.id,
@@ -53,21 +53,32 @@ async function handleRoutes(req, res, urlObj, cfg) {
 
   if (urlObj.pathname === '/api/integrations/navidrome/stream' && req.method === 'GET') {
     const id = urlObj.searchParams.get('id') || '';
-    if (!cfg.navidromeUrl || !id) {
-      res.writeHead(404);
-      res.end('Not configured');
+    if (!cfg.navidromeUrl || !id || !/^[a-zA-Z0-9_-]+$/.test(id)) {
+      if (!res.headersSent) { res.writeHead(404); res.end('Not configured'); }
       return true;
     }
     const auth = buildSubsonicAuth(cfg.navidromeUser, cfg.navidromePassword || '');
-    const target = new URL(`${cfg.navidromeUrl}/rest/stream.view?${auth}&id=${encodeURIComponent(id)}`);
+    const urlCheck = validateOutboundUrl(`${cfg.navidromeUrl}/rest/stream.view?${auth}&id=${encodeURIComponent(id)}`, { allowPrivate: true });
+    if (!urlCheck.ok) {
+      if (!res.headersSent) { res.writeHead(400); res.end(urlCheck.error); }
+      return true;
+    }
+    const target = urlCheck.url;
     const lib = target.protocol === 'https:' ? https : http;
-    lib.get(target, (proxyRes) => {
-      res.writeHead(proxyRes.statusCode || 200, {
-        'Content-Type': proxyRes.headers['content-type'] || 'audio/mpeg',
-        'Access-Control-Allow-Origin': '*'
-      });
+    const pReq = lib.get(target, (proxyRes) => {
+      if (!res.headersSent) {
+        res.writeHead(proxyRes.statusCode || 200, {
+          'Content-Type': proxyRes.headers['content-type'] || 'audio/mpeg',
+          'Access-Control-Allow-Origin': '*'
+        });
+      }
       proxyRes.pipe(res);
-    }).on('error', () => { res.writeHead(502); res.end('Stream error'); });
+    });
+    pReq.on('error', () => {
+      if (!res.headersSent) { res.writeHead(502); res.end('Stream error'); }
+      else res.destroy();
+    });
+    res.on('close', () => pReq.destroy());
     return true;
   }
 
@@ -83,7 +94,7 @@ async function getChatContext(cfg, promptText) {
 
   try {
     const auth = buildSubsonicAuth(cfg.navidromeUser, cfg.navidromePassword || '');
-    const gRes = await requestUrl(`${cfg.navidromeUrl}/rest/getGenres.view?${auth}`);
+    const gRes = await requestUrl(`${cfg.navidromeUrl}/rest/getGenres.view?${auth}`, { allowPrivate: true });
     const allGenres = (JSON.parse(gRes.body || '{}')['subsonic-response']?.genres?.genre || [])
       .map(g => g.value)
       .filter(Boolean);
@@ -106,21 +117,21 @@ async function getChatContext(cfg, promptText) {
     const reqs = [];
     if (matchedGenre) {
       reqs.push(
-        requestUrl(`${cfg.navidromeUrl}/rest/getAlbumList2.view?${auth}&type=byGenre&genre=${encodeURIComponent(matchedGenre)}&size=12`)
+        requestUrl(`${cfg.navidromeUrl}/rest/getAlbumList2.view?${auth}&type=byGenre&genre=${encodeURIComponent(matchedGenre)}&size=12`, { allowPrivate: true })
           .then(r => ({ kind: 'genreAlbums', data: JSON.parse(r.body || '{}')['subsonic-response']?.albumList2?.album || [] }))
           .catch(() => ({ kind: 'genreAlbums', data: [] }))
       );
     }
     for (const q of searchQueries.slice(0, 2)) {
       reqs.push(
-        requestUrl(`${cfg.navidromeUrl}/rest/search3.view?${auth}&query=${encodeURIComponent(q)}&artistCount=6&albumCount=8&songCount=12`)
+        requestUrl(`${cfg.navidromeUrl}/rest/search3.view?${auth}&query=${encodeURIComponent(q)}&artistCount=6&albumCount=8&songCount=12`, { allowPrivate: true })
           .then(r => ({ kind: 'search', data: JSON.parse(r.body || '{}')['subsonic-response']?.searchResult3 || {} }))
           .catch(() => ({ kind: 'search', data: {} }))
       );
     }
     if (!matchedGenre && searchQueries.length === 0) {
       reqs.push(
-        requestUrl(`${cfg.navidromeUrl}/rest/getAlbumList2.view?${auth}&type=random&size=10`)
+        requestUrl(`${cfg.navidromeUrl}/rest/getAlbumList2.view?${auth}&type=random&size=10`, { allowPrivate: true })
           .then(r => ({ kind: 'randomAlbums', data: JSON.parse(r.body || '{}')['subsonic-response']?.albumList2?.album || [] }))
           .catch(() => ({ kind: 'randomAlbums', data: [] }))
       );

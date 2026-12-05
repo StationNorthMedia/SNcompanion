@@ -1,4 +1,11 @@
 const { readTasks, writeTasks } = require('../services/task_scheduler');
+const { sendJson, readJsonBody } = require('../plugins/http_client');
+
+function isTaskOwnedBySession(task, sid) {
+  if (!task) return false;
+  if (task.sessionId) return task.sessionId === sid;
+  return sid === 'default';
+}
 
 function computeInitialTargetTime(payload) {
   if (payload.scheduleMode === 'none' || payload.type === 'checklist') return null;
@@ -29,11 +36,11 @@ function computeInitialTargetTime(payload) {
   return Date.now() + (isNaN(mins) ? 10 : mins) * 60000;
 }
 
-function handleTasksRoutes(req, res, { storageDir, sessionKeys, taskScheduler }) {
+async function handleTasksRoutes(req, res, { storageDir, sessionKeys, taskScheduler }) {
   const urlObj = new URL(req.url, 'http://localhost');
 
   if (urlObj.pathname === '/api/tasks/stream' && req.method === 'GET') {
-    const sid = sessionKeys ? sessionKeys.getSessionId(req) : 'default';
+    const sid = sessionKeys ? sessionKeys.ensureSessionId(req, res) : 'default';
     taskScheduler.addSseClient(res, sid);
     return true;
   }
@@ -41,82 +48,95 @@ function handleTasksRoutes(req, res, { storageDir, sessionKeys, taskScheduler })
   if (urlObj.pathname !== '/api/tasks') return false;
 
   if (req.method === 'GET') {
-    const sid = sessionKeys ? (sessionKeys.getSessionId(req) || 'default') : 'default';
-    const tasks = readTasks(storageDir).filter(t => !t.sessionId || t.sessionId === sid || sid === 'default');
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
-    res.end(JSON.stringify({ tasks }));
+    const sid = sessionKeys ? sessionKeys.ensureSessionId(req, res) : 'default';
+    const tasks = readTasks(storageDir).filter(t => isTaskOwnedBySession(t, sid));
+    sendJson(res, 200, { tasks });
     return true;
   }
 
   if (req.method === 'POST') {
-    let body = '';
-    req.on('data', chunk => { body += chunk; });
-    req.on('end', () => {
-      try {
-        const sid = sessionKeys ? sessionKeys.ensureSessionId(req, res) : 'default';
-        const payload = JSON.parse(body || '{}');
-        const tasks = readTasks(storageDir);
+    const sid = sessionKeys ? sessionKeys.ensureSessionId(req, res) : 'default';
+    const parsed = await readJsonBody(req, res, 64 * 1024);
+    if (!parsed.ok) return true;
 
-        if (payload.action === 'toggle' && payload.id) {
-          const t = tasks.find(x => x.id === payload.id);
-          if (t) t.done = !t.done;
-          writeTasks(storageDir, tasks);
-          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
-          res.end(JSON.stringify({ status: 'ok', tasks }));
-          return;
+    try {
+      const payload = parsed.data || {};
+      const allTasks = readTasks(storageDir);
+
+      if (payload.action === 'toggle' && payload.id) {
+        const t = allTasks.find(x => x.id === payload.id && isTaskOwnedBySession(x, sid));
+        if (!t) {
+          sendJson(res, 404, { error: 'Aufgabe nicht gefunden' });
+          return true;
         }
-
-        if (payload.action === 'toggle_item' && payload.id && typeof payload.itemIndex === 'number') {
-          const t = tasks.find(x => x.id === payload.id);
-          if (t && Array.isArray(t.checklist) && t.checklist[payload.itemIndex]) {
-            t.checklist[payload.itemIndex].done = !t.checklist[payload.itemIndex].done;
-          }
-          writeTasks(storageDir, tasks);
-          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
-          res.end(JSON.stringify({ status: 'ok', tasks }));
-          return;
-        }
-
-        const checklist = Array.isArray(payload.checklist)
-          ? payload.checklist.map(it => ({ text: String(it.text || it || '').trim(), done: Boolean(it.done) })).filter(it => it.text)
-          : [];
-        const prompt = String(payload.prompt || '').trim();
-        const computedType = prompt ? 'prompt' : (checklist.length && payload.scheduleMode === 'none' ? 'checklist' : 'reminder');
-
-        const task = {
-          id: payload.id || `task_${Date.now()}`,
-          title: String(payload.title || '').trim(),
-          type: computedType,
-          scheduleMode: payload.scheduleMode || 'timer',
-          repeat: payload.repeat || 'once',
-          dueDate: payload.dueDate || '',
-          timeOfDay: payload.timeOfDay || '',
-          prompt,
-          checklist,
-          sceneKey: payload.sceneKey || 'persona_casual',
-          targetTime: computeInitialTargetTime(payload),
-          sessionId: sid,
-          done: Boolean(payload.done)
-        };
-        if (!task.title) throw new Error('Task title required');
-        tasks.push(task);
-        writeTasks(storageDir, tasks);
-        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
-        res.end(JSON.stringify({ status: 'ok', task, tasks }));
-      } catch (err) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: err.message }));
+        t.done = !t.done;
+        writeTasks(storageDir, allTasks);
+        sendJson(res, 200, { status: 'ok', tasks: allTasks.filter(x => isTaskOwnedBySession(x, sid)) });
+        return true;
       }
-    });
+
+      if (payload.action === 'toggle_item' && payload.id && typeof payload.itemIndex === 'number') {
+        const t = allTasks.find(x => x.id === payload.id && isTaskOwnedBySession(x, sid));
+        if (!t || !Array.isArray(t.checklist) || !t.checklist[payload.itemIndex]) {
+          sendJson(res, 404, { error: 'Aufgabe oder Listenpunkt nicht gefunden' });
+          return true;
+        }
+        t.checklist[payload.itemIndex].done = !t.checklist[payload.itemIndex].done;
+        writeTasks(storageDir, allTasks);
+        sendJson(res, 200, { status: 'ok', tasks: allTasks.filter(x => isTaskOwnedBySession(x, sid)) });
+        return true;
+      }
+
+      const checklist = Array.isArray(payload.checklist)
+        ? payload.checklist.map(it => ({ text: String(it.text || it || '').trim(), done: Boolean(it.done) })).filter(it => it.text)
+        : [];
+      const prompt = String(payload.prompt || '').trim();
+      const computedType = prompt ? 'prompt' : (checklist.length && payload.scheduleMode === 'none' ? 'checklist' : 'reminder');
+
+      const task = {
+        id: `task_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        title: String(payload.title || '').trim(),
+        type: computedType,
+        scheduleMode: payload.scheduleMode || 'timer',
+        repeat: payload.repeat || 'once',
+        dueDate: payload.dueDate || '',
+        timeOfDay: payload.timeOfDay || '',
+        prompt,
+        checklist,
+        sceneKey: payload.sceneKey || 'persona_casual',
+        targetTime: computeInitialTargetTime(payload),
+        sessionId: sid,
+        done: Boolean(payload.done)
+      };
+      if (!task.title) {
+        sendJson(res, 400, { error: 'Task title required' });
+        return true;
+      }
+      allTasks.push(task);
+      writeTasks(storageDir, allTasks);
+      sendJson(res, 200, { status: 'ok', task, tasks: allTasks.filter(x => isTaskOwnedBySession(x, sid)) });
+    } catch (err) {
+      sendJson(res, 400, { error: err.message });
+    }
     return true;
   }
 
   if (req.method === 'DELETE') {
+    const sid = sessionKeys ? sessionKeys.ensureSessionId(req, res) : 'default';
     const id = urlObj.searchParams.get('id');
-    const tasks = readTasks(storageDir).filter(t => t.id !== id);
-    writeTasks(storageDir, tasks);
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
-    res.end(JSON.stringify({ status: 'ok', tasks }));
+    if (!id) {
+      sendJson(res, 400, { error: 'Task ID fehlt' });
+      return true;
+    }
+    const allTasks = readTasks(storageDir);
+    const idx = allTasks.findIndex(t => t.id === id && isTaskOwnedBySession(t, sid));
+    if (idx === -1) {
+      sendJson(res, 404, { error: 'Aufgabe nicht gefunden' });
+      return true;
+    }
+    allTasks.splice(idx, 1);
+    writeTasks(storageDir, allTasks);
+    sendJson(res, 200, { status: 'ok', tasks: allTasks.filter(x => isTaskOwnedBySession(x, sid)) });
     return true;
   }
 
