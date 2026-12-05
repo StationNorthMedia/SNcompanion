@@ -11,6 +11,10 @@ services:
       - GEMINI_MODEL=${GEMINI_MODEL:-gemini-3.5-flash-lite}
       - SN_ADMIN_USER=${SN_ADMIN_USER:-admin}
       - SN_ADMIN_PASSWORD=${SN_ADMIN_PASSWORD:-}
+      - SN_SEED_DEMO_USERS=${SN_SEED_DEMO_USERS:-true}
+      - SN_DEMO_WILDCARD_USER=${SN_DEMO_WILDCARD_USER:-demo-wildcard}
+      - SN_DEMO_GUEST_USER=${SN_DEMO_GUEST_USER:-demo-guest}
+      - SN_DEMO_PASSWORD=${SN_DEMO_PASSWORD:-demo1234}
       - SN_JWT_SECRET=${SN_JWT_SECRET:-}
       - SN_USER_STORAGE_ROOT=${SN_USER_STORAGE_ROOT:-/app/storage/users}
     volumes:

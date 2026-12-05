@@ -129,8 +129,10 @@ class UserStore {
   }
 
   bootstrapAdmin() {
+    const seedDemos = String(process.env.SN_SEED_DEMO_USERS ?? 'true').toLowerCase() !== 'false';
     const existingAdmin = this.data.users.find(u => u.role === 'admin');
     if (existingAdmin) {
+      if (seedDemos) this.ensureDemoUsers();
       return { created: false, username: existingAdmin.username };
     }
 
@@ -176,15 +178,18 @@ class UserStore {
     } else {
       console.log(`[BOOTSTRAP] Root-Admin "${adminUser}" aus SN_ADMIN_USER/SN_ADMIN_PASSWORD angelegt.`);
     }
-    this.ensureDemoUsers();
+    if (seedDemos) this.ensureDemoUsers();
     return { created: true, username: adminUser };
   }
 
   ensureDemoUsers() {
+    const demoPass = (process.env.SN_DEMO_PASSWORD || 'demo1234').trim();
+    const wildcardName = sanitizeUsername(process.env.SN_DEMO_WILDCARD_USER || 'demo-wildcard') || 'demo-wildcard';
+    const guestName = sanitizeUsername(process.env.SN_DEMO_GUEST_USER || 'demo-guest') || 'demo-guest';
     const created = [];
     const specs = [
       {
-        username: 'demo-wildcard',
+        username: wildcardName,
         role: 'wildcard',
         require_byok: true,
         perm_jellyfin_read: false,
@@ -193,7 +198,7 @@ class UserStore {
         storage_quota_mb: 0
       },
       {
-        username: 'demo-guest',
+        username: guestName,
         role: 'guest',
         require_byok: false,
         perm_jellyfin_read: true,
@@ -207,7 +212,7 @@ class UserStore {
       const u = {
         id: `u_${crypto.randomBytes(4).toString('hex')}`,
         username: spec.username,
-        password_hash: hashPassword('demo1234'),
+        password_hash: hashPassword(demoPass),
         role: spec.role,
         require_byok: spec.require_byok,
         perm_jellyfin_read: spec.perm_jellyfin_read,
