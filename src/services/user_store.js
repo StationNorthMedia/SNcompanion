@@ -176,30 +176,52 @@ class UserStore {
     } else {
       console.log(`[BOOTSTRAP] Root-Admin "${adminUser}" aus SN_ADMIN_USER/SN_ADMIN_PASSWORD angelegt.`);
     }
-    this.ensureDemoUser();
+    this.ensureDemoUsers();
     return { created: true, username: adminUser };
   }
 
-  ensureDemoUser() {
-    if (this.data.users.length > 1 || this.findByUsername('demo-user')) {
-      return null;
+  ensureDemoUsers() {
+    const created = [];
+    const specs = [
+      {
+        username: 'demo-wildcard',
+        role: 'wildcard',
+        require_byok: true,
+        perm_jellyfin_read: false,
+        perm_navidrome_read: false,
+        perm_downloader_queue: false,
+        storage_quota_mb: 0
+      },
+      {
+        username: 'demo-guest',
+        role: 'guest',
+        require_byok: false,
+        perm_jellyfin_read: true,
+        perm_navidrome_read: true,
+        perm_downloader_queue: true,
+        storage_quota_mb: 5120
+      }
+    ];
+    for (const spec of specs) {
+      if (this.findByUsername(spec.username)) continue;
+      const u = {
+        id: `u_${crypto.randomBytes(4).toString('hex')}`,
+        username: spec.username,
+        password_hash: hashPassword('demo1234'),
+        role: spec.role,
+        require_byok: spec.require_byok,
+        perm_jellyfin_read: spec.perm_jellyfin_read,
+        perm_navidrome_read: spec.perm_navidrome_read,
+        perm_downloader_queue: spec.perm_downloader_queue,
+        storage_quota_mb: spec.storage_quota_mb,
+        created_at: new Date().toISOString()
+      };
+      this.data.users.push(u);
+      fs.mkdirSync(this.getUserStorageDir(spec.username), { recursive: true });
+      created.push(this.publicUser(u));
     }
-    const demoObj = {
-      id: `u_${crypto.randomBytes(4).toString('hex')}`,
-      username: 'demo-user',
-      password_hash: hashPassword('demo1234'),
-      role: 'wildcard',
-      require_byok: true,
-      perm_jellyfin_read: false,
-      perm_navidrome_read: false,
-      perm_downloader_queue: false,
-      storage_quota_mb: 1024,
-      created_at: new Date().toISOString()
-    };
-    this.data.users.push(demoObj);
-    this._save();
-    fs.mkdirSync(this.getUserStorageDir('demo-user'), { recursive: true });
-    return this.publicUser(demoObj);
+    if (created.length) this._save();
+    return created;
   }
 
   getUserStorageDir(username) {

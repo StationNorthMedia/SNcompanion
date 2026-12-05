@@ -87,8 +87,22 @@ async function handleAuthRoutes(req, res, { userStore }) {
     }
 
     if (p === '/api/admin/demo-user' && req.method === 'POST') {
-      const created = userStore.ensureDemoUser();
-      sendJson(res, 200, { ok: true, created: Boolean(created), stats: userStore.getStats() });
+      const created = userStore.ensureDemoUsers();
+      sendJson(res, 200, { ok: true, createdCount: created.length, created, stats: userStore.getStats() });
+      return true;
+    }
+
+    const switchMatch = p.match(/^\/api\/admin\/switch-user\/([^/]+)$/);
+    if (switchMatch && req.method === 'POST') {
+      const targetId = decodeURIComponent(switchMatch[1]);
+      const target = userStore.findById(targetId);
+      if (!target) {
+        sendJson(res, 404, { error: 'User nicht gefunden.' });
+        return true;
+      }
+      const pub = userStore.publicUser(target);
+      userStore.setSessionCookie(res, pub, req);
+      sendJson(res, 200, { ok: true, user: pub });
       return true;
     }
 

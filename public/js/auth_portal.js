@@ -60,17 +60,12 @@
       }
     }
 
-    // Einziger, einheitlicher Einstieg in der Seitenleiste
+    // Einziger, einheitlicher Einstieg über das Settings-Rädchen ganz links im Footer
     unifySidebarButton() {
       const btn = document.getElementById('openSettingsBtn');
       if (!btn || btn.dataset.snUnified === '1') return;
       btn.dataset.snUnified = '1';
-
-      const iconEl = btn.querySelector('.btn-icon');
-      const nameEl = btn.querySelector('.btn-name');
-      if (iconEl) iconEl.textContent = '⚙️';
-      if (nameEl) nameEl.textContent = 'Konto & Einstellungen';
-      btn.title = 'Benutzerkonto, Einstellungen & Admin-Panel';
+      btn.title = 'Konto, Einstellungen & Admin-Panel';
 
       // Capture-Phase: leitet den Klick direkt auf unseren einheitlichen Konto-Hub um
       btn.addEventListener('click', (e) => {
@@ -81,16 +76,16 @@
     }
 
     updateSidebarForUser() {
-      const apiSub = document.getElementById('apiKeyStatusText');
-      if (!apiSub) return;
+      const btn = document.getElementById('openSettingsBtn');
+      if (!btn) return;
       if (!this.user) {
-        apiSub.textContent = 'Nicht angemeldet';
+        btn.title = 'Konto & Einstellungen (Nicht angemeldet)';
         return;
       }
       const pref = localStorage.getItem(LS_NAME);
       const k = localStorage.getItem(LS_KEY);
       const keyTag = k ? 'DOM-Key aktiv' : (!this.user.require_byok ? 'Server-Key' : 'Key fehlt');
-      apiSub.textContent = `${pref || this.user.username} · ${roleLabel(this.user.role)} · ${keyTag}`;
+      btn.title = `Konto & Einstellungen · ${pref || this.user.username} (${roleLabel(this.user.role)}) · ${keyTag}`;
     }
 
     // Export / Import Helper für .snprofile
@@ -468,19 +463,16 @@
           <nav class="sn-hub-nav">
             <div class="sn-hub-nav-group">MEIN KONTO</div>
             <button type="button" class="sn-hub-nav-item ${this.activeHubTab === 'profile' ? 'active' : ''}" data-hub-tab="profile">
-              <span>👤</span> Profil, Anrede &amp; Bio
+              <span>👤</span> Profil &amp; Sicherung
             </button>
             <button type="button" class="sn-hub-nav-item ${this.activeHubTab === 'domkey' ? 'active' : ''}" data-hub-tab="domkey">
-              <span>🔑</span> API-Key &amp; .snprofile
+              <span>🔑</span> API-Key (DOM)
             </button>
             <button type="button" class="sn-hub-nav-item ${this.activeHubTab === 'companion' ? 'active' : ''}" data-hub-tab="companion">
               <span>🤖</span> Companion &amp; Integrationen
             </button>
             <button type="button" class="sn-hub-nav-item ${this.activeHubTab === 'perms' ? 'active' : ''}" data-hub-tab="perms">
               <span>🔌</span> Freigaben &amp; Speicher
-            </button>
-            <button type="button" class="sn-hub-nav-item ${this.activeHubTab === 'security' ? 'active' : ''}" data-hub-tab="security">
-              <span>🧹</span> Geräteschutz (Wipe)
             </button>
             ${isAdmin ? `
               <div class="sn-hub-nav-group" style="margin-top:16px;">ADMINISTRATION</div>
@@ -517,20 +509,28 @@
                 </div>
                 <div class="sn-field" style="margin-top:14px;">
                   <label>Was soll der Companion über dich wissen? <span class="sn-label-hint">(persönlicher Kontext im DOM)</span></label>
-                  <textarea id="usUserBio" rows="4" placeholder="z. B. Deine Interessen, dein Musikgeschmack, dein Beruf oder worauf der Agent besonders achten soll...">${escapeHtml(userBio)}</textarea>
+                  <textarea id="usUserBio" rows="3" placeholder="z. B. Deine Interessen, dein Musikgeschmack, dein Beruf oder worauf der Agent besonders achten soll...">${escapeHtml(userBio)}</textarea>
                 </div>
                 <div class="sn-card-actions">
                   <button type="button" class="sn-cta-btn" id="usSaveProfileBtn" style="width:auto;">Änderungen übernehmen</button>
-                  <button type="button" class="sn-mini-btn" id="usQuickExportBtn">💾 Als .snprofile sichern</button>
                   <span id="usSaveProfileMsg" class="sn-toast-inline"></span>
+                </div>
+              </div>
+
+              <div class="sn-settings-card" style="margin-top:16px;">
+                <h4>📦 Profil sichern &amp; Geräteschutz</h4>
+                <p class="sn-muted">Lade dein komplettes Profil (Anrede, Bio, API-Key, Modell, Sprache &amp; Chatverlauf) als <code>.snprofile</code> herunter — zum Wiederhochladen beim Login auf jedem Gerät. Oder lösche alle lokalen Browser-Daten an fremden Rechnern.</p>
+                <div class="sn-card-actions" style="flex-wrap:wrap;">
+                  <button type="button" class="sn-mini-btn" id="usExportProfileBtn">💾 Profil herunterladen (.snprofile)</button>
+                  <button type="button" class="sn-danger-solid-btn" id="usWipeBtn">🧹 Browser-Wipe (Session &amp; DOM löschen)</button>
                 </div>
               </div>
             ` : ''}
 
             ${this.activeHubTab === 'domkey' ? `
               <div class="sn-section-head">
-                <h3>API-Key (DOM) &amp; Portables .snprofile</h3>
-                <p>Dein Key bleibt lokal im Browser. Exportiere oder lade hier jederzeit dein komplettes Profil.</p>
+                <h3>API-Key (Client-DOM)</h3>
+                <p>Dein Gemini-Key bleibt strikt lokal in diesem Browser und wird niemals auf dem Server gespeichert.</p>
               </div>
               <div class="sn-settings-card">
                 <div class="sn-field">
@@ -549,17 +549,6 @@
                 <div class="sn-card-actions">
                   <button type="button" class="sn-cta-btn" id="usSaveKeyBtn" style="width:auto;">Key aktivieren</button>
                   <span id="usSaveKeyMsg" class="sn-toast-inline"></span>
-                </div>
-              </div>
-
-              <div class="sn-settings-card" style="margin-top:16px;">
-                <h4>📦 Komplettes Profil speichern &amp; wieder hochladen</h4>
-                <p class="sn-muted">Enthält Anrede, „Über mich“-Bio, API-Key, KI-Modell, Sprache, Companion und deinen Chatverlauf.</p>
-                <div class="sn-card-actions" style="flex-wrap:wrap;">
-                  <button type="button" class="sn-mini-btn" id="usExportProfileBtn">💾 .snprofile herunterladen</button>
-                  <label class="sn-mini-btn" for="usImportProfileInput" style="cursor:pointer;">📂 .snprofile wieder hochladen</label>
-                  <input type="file" id="usImportProfileInput" accept=".snprofile,.json,application/json" hidden>
-                  <span id="usProfileTransferMsg" class="sn-toast-inline"></span>
                 </div>
               </div>
             ` : ''}
@@ -810,6 +799,7 @@
             <div class="sn-admin-card-foot">
               <span class="adm-toast sn-toast-inline"></span>
               <div class="sn-admin-btn-group">
+                ${u.id !== this.user.id ? `<button type="button" class="sn-mini-btn adm-switch-btn">⚡ Als User testen</button>` : ''}
                 <button type="button" class="sn-mini-btn adm-reset-btn">🔑 Passwort Reset</button>
                 <button type="button" class="sn-mini-btn sn-danger-outline adm-del-btn">🗑️ Löschen</button>
                 <button type="button" class="sn-cta-btn adm-save-btn" style="width:auto; padding:8px 16px;">Speichern</button>
@@ -857,6 +847,14 @@
             toast.textContent = '✓ Passwort geändert';
             setTimeout(() => { toast.textContent = ''; }, 2000);
           });
+
+          const switchBtn = card.querySelector('.adm-switch-btn');
+          if (switchBtn) {
+            switchBtn.addEventListener('click', async () => {
+              const r = await fetch(`/api/admin/switch-user/${encodeURIComponent(uid)}`, { method: 'POST', credentials: 'same-origin' });
+              if (r.ok) window.location.reload();
+            });
+          }
 
           card.querySelector('.adm-del-btn').addEventListener('click', async () => {
             if (!confirm('Diesen User wirklich löschen?')) return;

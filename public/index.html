@@ -88,17 +88,6 @@
             <!-- Dynamisch befüllt -->
           </div>
         </div>
-
-        <!-- Sidebar Footer -->
-        <div class="sidebar-footer">
-          <button id="openSettingsBtn" class="sidebar-settings-btn" title="API-Key & Modell-Einstellungen">
-            <span class="btn-icon">⚙️</span>
-            <div class="btn-info">
-              <span class="btn-name" data-i18n="btn_settings">Einstellungen</span>
-              <span class="btn-sub" id="apiKeyStatusText">Gemini API Key hinterlegen</span>
-            </div>
-          </button>
-        </div>
       </aside>
 
       <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
@@ -187,7 +176,10 @@
          3. GLOBALE FOOTER-ZEILE (Immer unten)
          ======================================================== -->
     <footer class="app-footer">
-      <!-- IMMER UNTEN LINKS: Hamburger-Menü -->
+      <!-- IMMER UNTEN LINKS: Settings-Rädchen & Hamburger-Menü -->
+      <button id="openSettingsBtn" class="footer-menu-btn" title="Konto, Einstellungen &amp; Admin" aria-label="Konto &amp; Einstellungen">
+        ⚙️
+      </button>
       <button id="toggleSidebarBtn" class="footer-menu-btn" title="Seitenleiste ein-/ausblenden" aria-label="Menü">
         ☰
       </button>
