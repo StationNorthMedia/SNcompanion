@@ -164,8 +164,8 @@
           this.engine.serverConfigured = true;
           this.engine.updateModelStatus(true);
         }
-        if (this.data.companion && this.engine.switchCompanion) {
-          this.engine.switchCompanion(this.data.companion);
+        if (this.data.companion && typeof this.engine.setCompanion === 'function') {
+          this.engine.setCompanion(this.data.companion);
         }
       } catch (e) {
         overlay.classList.remove('open');
