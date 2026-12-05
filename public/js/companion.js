@@ -2144,11 +2144,11 @@ class CompanionEngine {
       return true;
     }
     const isOff = /(ausmachen|ausschalten|abstellen|abschalten|stoppen|beenden|turn\s*off|switch\s*off|stop\s+(the\s+)?(music|radio|tv|television|film|video)|\baus\b|\bstopp\b|\bstop\b)/i.test(t) && !/(anmachen|anschalten|einschalten|turn\s*on|\ban\b|\bein\b|\bstart)/i.test(t);
-    const isOn = /(anmachen|anschalten|einschalten|anstellen|starten|hören|schauen|gucken|sehen|abspielen|turn\s*on|switch\s*on|play\s+(some\s+|the\s+)?(music|radio|tv|movie|film)|listen\s+to|\ban\b|\bein\b|\bstart|\bmach|\bschalt|\bspiel|\bmöchte|\bwill\b)/i.test(t);
+    const isOn = /(anmachen|anschalten|einschalten|anstellen|starten|hören|schauen|gucken|sehen|abspielen|turn\s*on|switch\s*on|play\s+(some\s+|the\s+)?(music|radio|tv|movie|film)|listen\s+to|\ban\b|\bein\b|\bstart|\bmach|\bschalt|\bspiel|\bmöchte|\bwill\b|\bmeinte\b)/i.test(t);
     const isQuestionOrBrowse = /(\?|welche|was\s+gibts|was\s+gibt|was\s+liegt|was\s+habe|ordnerstruktur|vorschlag|empfehl|zeig\s+mir\s+alle)/i.test(t);
     const mentionsJellyfin = /(jellyfin|jelly\s*finn|jelly\s*film|videodatenbank|\bfilme?\b|\bmovie\b|\bclip\b|\bvideo\b)/i.test(t);
     const mentionsNavidrome = /(navidrome|subsonic|musikbibliothek)/i.test(t);
-    const mentionsTv = /(fernseher|fernsehen|television|\btv\b|glucke|station north tv)/i.test(t);
+    const mentionsTv = /(fernseh(?:e[rn])?|television|\btv\b|glotze|glucke|station north tv)/i.test(t);
     const mentionsRadio = /(musik|music|radio|manjaro|devran|mucke|sender)/i.test(t);
 
     if (!mentionsTv && !mentionsRadio && !mentionsJellyfin && !mentionsNavidrome) return false;
