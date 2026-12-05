@@ -47,6 +47,46 @@ async function handleAuthRoutes(req, res, { userStore }) {
     return true;
   }
 
+  if (p === '/api/auth/profile-token' && req.method === 'POST') {
+    const user = userStore.getSessionUser(req);
+    if (!user) {
+      sendJson(res, 401, { error: 'Nicht angemeldet', code: 'AUTH_REQUIRED' });
+      return true;
+    }
+    try {
+      const token = userStore.signProfileRecoveryToken(user);
+      sendJson(res, 200, { ok: true, token });
+    } catch (err) {
+      sendJson(res, 400, { error: err.message });
+    }
+    return true;
+  }
+
+  if (p === '/api/auth/login-profile' && req.method === 'POST') {
+    const parsed = await readJsonBody(req, res, 16 * 1024);
+    if (!parsed.ok) return true;
+    const token = parsed.data?.token;
+    const user = userStore.verifyProfileRecoveryToken(token);
+    if (!user) {
+      sendJson(res, 401, { error: 'Profil-Token ungültig oder widerrufen.' });
+      return true;
+    }
+    userStore.setSessionCookie(res, user, req);
+    sendJson(res, 200, { ok: true, user });
+    return true;
+  }
+
+  if (p === '/api/auth/revoke-profile-tokens' && req.method === 'POST') {
+    const user = userStore.getSessionUser(req);
+    if (!user) {
+      sendJson(res, 401, { error: 'Nicht angemeldet', code: 'AUTH_REQUIRED' });
+      return true;
+    }
+    const tv = userStore.revokeProfileTokens(user.id);
+    sendJson(res, 200, { ok: true, token_version: tv });
+    return true;
+  }
+
   if (p === '/api/auth/storage-usage' && req.method === 'GET') {
     const user = userStore.getSessionUser(req);
     if (!user) {
@@ -139,6 +179,18 @@ async function handleAuthRoutes(req, res, { userStore }) {
       try {
         userStore.resetUserPassword(targetId, parsed.data?.password);
         sendJson(res, 200, { ok: true });
+      } catch (err) {
+        sendJson(res, 400, { error: err.message });
+      }
+      return true;
+    }
+
+    const revokeMatch = p.match(/^\/api\/admin\/users\/([^/]+)\/revoke-tokens$/);
+    if (revokeMatch && req.method === 'POST') {
+      const targetId = decodeURIComponent(revokeMatch[1]);
+      try {
+        const tv = userStore.revokeProfileTokens(targetId);
+        sendJson(res, 200, { ok: true, token_version: tv });
       } catch (err) {
         sendJson(res, 400, { error: err.message });
       }

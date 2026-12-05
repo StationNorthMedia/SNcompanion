@@ -124,6 +124,7 @@ class UserStore {
       perm_downloader_queue: Boolean(u.perm_downloader_queue),
       storage_quota_mb: Number(u.storage_quota_mb || 0),
       used_mb: this.getUserStorageUsageMb(u.username),
+      token_version: Number(u.token_version || 1),
       created_at: u.created_at
     };
   }
@@ -397,8 +398,52 @@ class UserStore {
       throw new Error('Neues Passwort muss mindestens 4 Zeichen lang sein.');
     }
     user.password_hash = hashPassword(newPassword);
+    user.token_version = Number(user.token_version || 1) + 1;
     this._save();
     return true;
+  }
+
+  signProfileRecoveryToken(user) {
+    const u = this.findById(user.id);
+    if (!u) throw new Error('User nicht gefunden.');
+    const payload = {
+      uid: u.id,
+      tv: Number(u.token_version || 1),
+      type: 'snprofile',
+      iat: Date.now()
+    };
+    const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+    const sig = crypto.createHmac('sha256', this.jwtSecret).update(encoded).digest('base64url');
+    return `sn_pt_${encoded}.${sig}`;
+  }
+
+  verifyProfileRecoveryToken(token) {
+    if (!token || !String(token).startsWith('sn_pt_')) return null;
+    const raw = String(token).slice(6);
+    if (!raw.includes('.')) return null;
+    const [encoded, sig] = raw.split('.');
+    try {
+      const expectedSig = crypto.createHmac('sha256', this.jwtSecret).update(encoded).digest('base64url');
+      const a = Buffer.from(sig);
+      const b = Buffer.from(expectedSig);
+      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+      const payload = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8'));
+      if (payload.type !== 'snprofile' || !payload.uid) return null;
+      const user = this.findById(payload.uid);
+      if (!user) return null;
+      if (Number(payload.tv || 1) !== Number(user.token_version || 1)) return null;
+      return this.publicUser(user);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  revokeProfileTokens(id) {
+    const user = this.findById(id);
+    if (!user) throw new Error('User nicht gefunden.');
+    user.token_version = Number(user.token_version || 1) + 1;
+    this._save();
+    return Number(user.token_version);
   }
 
   deleteUser(id, actorId) {

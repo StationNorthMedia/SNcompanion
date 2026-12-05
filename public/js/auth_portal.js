@@ -103,20 +103,34 @@
     }
 
     // Export / Import Helper für .snprofile (strikt im aktuellen User-Namespace)
-    exportSnProfile() {
+    async exportSnProfile(includeToken = true) {
+      let recoveryToken = '';
+      if (includeToken) {
+        try {
+          const r = await fetch('/api/auth/profile-token', { method: 'POST', credentials: 'same-origin' });
+          const d = await r.json();
+          if (r.ok && d.token) recoveryToken = d.token;
+        } catch (e) {}
+      }
       let chatSessions = [];
+      let tasks = [];
       try { chatSessions = JSON.parse(uGet('lyra_chat_sessions') || '[]'); } catch (e) {}
+      try { tasks = JSON.parse(uGet('lyra_companion_tasks') || '[]'); } catch (e) {}
+      const voiceSelect = document.getElementById('voiceSelect');
       const profile = {
-        version: 2,
+        version: 3,
         exportedAt: new Date().toISOString(),
         username: this.user ? this.user.username : '',
+        recoveryToken,
         preferredName: uGet(LS_NAME) || '',
         userBio: uGet(LS_BIO) || '',
         apiKey: uGet(LS_KEY) || '',
         model: uGet('gemini_model') || 'gemini-3.5-flash-lite',
+        voice: voiceSelect ? voiceSelect.value : (uGet('lyra_voice') || 'auto'),
         activeCompanion: uGet('active_companion') || 'lyra',
         language: uGet('lyra_language') || 'de',
-        chatSessions
+        chatSessions,
+        tasks
       };
       const blob = new Blob([JSON.stringify(profile, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -125,8 +139,7 @@
       a.click();
     }
 
-    async importSnProfileFile(file, targetUid = null) {
-      const parsed = JSON.parse(await file.text());
+    applyProfileToNamespace(parsed, targetUid) {
       const kFn = (b) => targetUid ? `sn_${targetUid}_${b}` : window.snKey(b);
       if (parsed.preferredName !== undefined) localStorage.setItem(kFn(LS_NAME), parsed.preferredName || '');
       if (parsed.userBio !== undefined) localStorage.setItem(kFn(LS_BIO), parsed.userBio || '');
@@ -135,9 +148,14 @@
         else localStorage.removeItem(kFn(LS_KEY));
       }
       if (parsed.model) localStorage.setItem(kFn('gemini_model'), parsed.model);
+      if (parsed.voice) localStorage.setItem(kFn('lyra_voice'), parsed.voice);
       if (parsed.activeCompanion) localStorage.setItem(kFn('active_companion'), parsed.activeCompanion);
       if (parsed.language) localStorage.setItem(kFn('lyra_language'), parsed.language);
-      if (parsed.chatSessions) localStorage.setItem(kFn('lyra_chat_sessions'), JSON.stringify(parsed.chatSessions));
+      if (Array.isArray(parsed.chatSessions)) localStorage.setItem(kFn('lyra_chat_sessions'), JSON.stringify(parsed.chatSessions));
+      if (Array.isArray(parsed.tasks)) {
+        localStorage.setItem(kFn('lyra_companion_tasks'), JSON.stringify(parsed.tasks));
+        localStorage.setItem(kFn('lyra_tasks_initialized'), '1');
+      }
       return parsed;
     }
 
@@ -394,9 +412,49 @@
           if (!file) return;
           try {
             const parsed = JSON.parse(await file.text());
+            // 1-Klick-Login per signiertem Recovery-Token (kein Passwort nötig)
+            if (parsed.recoveryToken) {
+              prevEl.style.display = 'block';
+              prevEl.innerHTML = `<strong>Schlüsselbund erkannt (${escapeHtml(parsed.username || 'User')})</strong><br><small>Entsperre Profil &amp; stelle Workspace wieder her...</small>`;
+              const r = await fetch('/api/auth/login-profile', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ token: parsed.recoveryToken })
+              });
+              const d = await r.json();
+              if (r.ok && d.user) {
+                this.applyProfileToNamespace(parsed, d.user.id);
+                window.location.reload();
+                return;
+              }
+              errEl.textContent = d.error || 'Profil-Token ungültig – bitte mit Passwort anmelden.';
+            }
+
+            // Fallback ohne Token (z. B. Admin ohne eingebetteten Token): Passwort direkt hier abfragen
             this.pendingImportProfile = parsed;
             prevEl.style.display = 'block';
-            prevEl.innerHTML = `<strong>Profil vorgemerkt ✓</strong><br>Anrede: <code>${escapeHtml(parsed.preferredName || '—')}</code> · Key: <code>${escapeHtml(maskKey(parsed.apiKey))}</code><br><small>Wechsle auf „Anmelden“ und logge dich mit deinem Server-Konto ein – das Profil wird dann exakt diesem Konto zugewiesen.</small>`;
+            prevEl.innerHTML = `
+              <strong>Hallo ${escapeHtml(parsed.username || 'User')}!</strong>
+              <small>Anrede: <code>${escapeHtml(parsed.preferredName || '—')}</code> · Key: <code>${escapeHtml(maskKey(parsed.apiKey))}</code></small>
+              <div style="display:flex; gap:8px; margin-top:8px;">
+                <input type="password" id="snImportPass" placeholder="Passwort zum Entsperren" style="flex:1; padding:8px 10px; border-radius:8px; background:var(--nord0); border:1px solid var(--border-subtle); color:var(--nord6);">
+                <button type="button" class="sn-cta-btn" id="snImportUnlockBtn" style="width:auto; padding:8px 14px;">Entsperren →</button>
+              </div>
+            `;
+            prevEl.querySelector('#snImportUnlockBtn').addEventListener('click', async () => {
+              const pw = prevEl.querySelector('#snImportPass').value;
+              const r = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ username: parsed.username, password: pw })
+              });
+              const d = await r.json();
+              if (!r.ok) return (errEl.textContent = d.error || 'Passwort falsch.');
+              this.applyProfileToNamespace(parsed, d.user.id);
+              window.location.reload();
+            });
           } catch (e) {
             errEl.textContent = 'Ungültige .snprofile-Datei.';
           }
@@ -547,12 +605,18 @@
               </div>
 
               <div class="sn-settings-card" style="margin-top:16px;">
-                <h4>📦 Profil sichern &amp; Geräteschutz</h4>
-                <p class="sn-muted">Lade dein komplettes Profil (Anrede, Bio, API-Key, Modell, Sprache &amp; Chatverlauf) als <code>.snprofile</code> herunter — zum Wiederhochladen beim Login auf jedem Gerät. Oder lösche alle lokalen Browser-Daten an fremden Rechnern.</p>
+                <h4>📦 Profil sichern (USB-Stick Schlüsselbund) &amp; Geräteschutz</h4>
+                <p class="sn-muted">Speichere dein komplettes Profil (inkl. Anrede, Bio, API-Key, Modell, Stimme, Chats &amp; Tasks) als <code>.snprofile</code>. Mit eingebettetem Auto-Login-Schlüssel kannst du dich am anderen Gerät mit 1 Klick einloggen.</p>
+                <label style="display:inline-flex; align-items:center; gap:8px; margin-top:10px; font-size:12.5px; color:var(--nord5); cursor:pointer;">
+                  <input type="checkbox" id="usIncludeTokenCheck" ${isAdmin ? '' : 'checked'}>
+                  <span>Signierten Auto-Login-Schlüssel einbetten (1-Klick-Login ohne Passwort)</span>
+                </label>
                 <div class="sn-card-actions" style="flex-wrap:wrap;">
                   <button type="button" class="sn-mini-btn" id="usExportProfileBtn">💾 Profil herunterladen (.snprofile)</button>
+                  <button type="button" class="sn-mini-btn" id="usRevokeTokensBtn">🔑 Alte .snprofile-Tokens sperren</button>
                   <button type="button" class="sn-danger-solid-btn" id="usWipeBtn">🧹 Browser-Wipe (Session &amp; DOM löschen)</button>
                 </div>
+                <span id="usSecurityToast" class="sn-toast-inline" style="display:block; margin-top:8px;"></span>
               </div>
             ` : ''}
 
@@ -738,7 +802,24 @@
       }
 
       const exportBtn = hub.querySelector('#usExportProfileBtn');
-      if (exportBtn) exportBtn.addEventListener('click', () => this.exportSnProfile());
+      if (exportBtn) {
+        exportBtn.addEventListener('click', () => {
+          const inc = hub.querySelector('#usIncludeTokenCheck');
+          this.exportSnProfile(inc ? inc.checked : true);
+        });
+      }
+
+      const revokeBtn = hub.querySelector('#usRevokeTokensBtn');
+      if (revokeBtn) {
+        revokeBtn.addEventListener('click', async () => {
+          if (!confirm('Alle bisher exportierten .snprofile-Login-Tokens für dieses Konto sofort sperren?')) return;
+          const r = await fetch('/api/auth/revoke-profile-tokens', { method: 'POST', credentials: 'same-origin' });
+          if (r.ok) {
+            const t = hub.querySelector('#usSecurityToast');
+            if (t) t.textContent = '✓ Alle alten .snprofile-Tokens wurden gesperrt.';
+          }
+        });
+      }
 
       const importInput = hub.querySelector('#usImportProfileInput');
       if (importInput) {

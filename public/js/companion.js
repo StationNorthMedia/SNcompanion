@@ -146,7 +146,7 @@ class CompanionEngine {
     const browserDefaultLang = (typeof navigator !== 'undefined' && (navigator.language || '').toLowerCase().startsWith('en')) ? 'en' : 'de';
     this.currentLanguage = urlLang || localStorage.getItem(window.snKey ? window.snKey('lyra_language') : 'lyra_language') || browserDefaultLang;
     this.i18nData = {};
-    this.showDemoChats = localStorage.getItem(window.snKey ? window.snKey('lyra_show_demo_chats') : 'lyra_show_demo_chats') !== 'false';
+    this.showDemoChats = localStorage.getItem(window.snKey ? window.snKey('lyra_show_demo_chats') : 'lyra_show_demo_chats') === 'true';
 
     // Companion-Aufgaben (Proaktive Agenten-Workflows)
     this.tasks = [];
