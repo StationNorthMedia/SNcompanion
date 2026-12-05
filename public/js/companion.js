@@ -2638,7 +2638,10 @@ class CompanionEngine {
             try {
               const res = await fetch('/api/stt', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                  'Content-Type': 'application/json',
+                  'X-User-Api-Key': localStorage.getItem(window.snKey ? window.snKey('sn_user_api_key') : 'sn_user_api_key') || ''
+                },
                 body: JSON.stringify({
                   audioBase64: reader.result,
                   mimeType: blob.type || 'audio/webm',

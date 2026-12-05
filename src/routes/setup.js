@@ -44,10 +44,7 @@ async function handleSetupRoutes(req, res, { storageDir, dataDir, serverConfig, 
         completedAt: new Date().toISOString()
       };
 
-      if (payload.apiKey && typeof payload.apiKey === 'string' && payload.apiKey.trim()) {
-        sessionKeys.setSessionKey(req, res, payload.apiKey.trim(), null);
-      }
-      const sid = sessionKeys.markOnboarded(req, res, profile);
+      const sid = req.authUser ? req.authUser.id : sessionKeys.markOnboarded(req, res, profile);
 
       if (profile.userName) addFact(storageDir, `Der Nutzer heißt ${profile.userName}.`, 'profile', sid);
       if (profile.userBio) addFact(storageDir, `Nutzer-Info: ${profile.userBio}`, 'profile', sid);

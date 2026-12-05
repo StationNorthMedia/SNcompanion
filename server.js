@@ -675,10 +675,12 @@ function getLocalScenarioResponse(prompt, companion = 'lyra') {
       if (aborted) return;
       try {
         const payload = JSON.parse(body || '{}');
-        const apiKey = sessionKeys.resolveApiKey(req, serverConfig);
+        const authUser = req.authUser;
+        const clientApiKey = String(req.headers['x-user-api-key'] || payload.apiKey || '').trim();
+        const apiKey = clientApiKey || (!authUser?.require_byok ? (serverConfig.apiKey || process.env.GEMINI_API_KEY || '') : '');
         if (!apiKey) {
-          res.writeHead(400, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ error: 'Kein Gemini API-Key auf dem Server konfiguriert' }));
+          res.writeHead(403, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Eigener Gemini API-Key (BYOK) erforderlich.' }));
           return;
         }
         const mimeType = String(payload.mimeType || 'audio/webm').split(';')[0].trim();
@@ -775,19 +777,19 @@ function getLocalScenarioResponse(prompt, companion = 'lyra') {
     return;
   }
 
-  // Endpoint: POST /api/save_config (Speichert den Key pro Nutzer-Session im HttpOnly-Cookie-Tresor)
+  // Endpoint: POST /api/save_config (Speichert nur Modell-Präferenz, NIEMALS API-Keys auf dem Server)
   if (req.url === '/api/save_config' && req.method === 'POST') {
     let body = '';
     req.on('data', chunk => { body += chunk; });
     req.on('end', () => {
       try {
         const payload = JSON.parse(body || '{}');
-        sessionKeys.setSessionKey(req, res, payload.apiKey || '', payload.model || '');
-        logEvent('config', 'session_config_saved', { model: sessionKeys.resolveModel(req, serverConfig), hasKey: Boolean(sessionKeys.resolveApiKey(req, serverConfig)) });
+        sessionKeys.setSessionKey(req, res, '', payload.model || '');
+        logEvent('config', 'session_config_saved', { model: sessionKeys.resolveModel(req, serverConfig) });
         res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
         res.end(JSON.stringify({
           status: 'ok',
-          configured: Boolean(sessionKeys.resolveApiKey(req, serverConfig)),
+          configured: true,
           model: sessionKeys.resolveModel(req, serverConfig)
         }));
       } catch (err) {
@@ -798,8 +800,13 @@ function getLocalScenarioResponse(prompt, companion = 'lyra') {
     return;
   }
 
-  // Endpoint: GET /api/logs (Lese die letzten 100 System- und Interaktions-Ereignisse)
+  // Endpoint: GET /api/logs (Nur für Admins: Lese die letzten 100 System- und Interaktions-Ereignisse)
   if (req.url === '/api/logs' && req.method === 'GET') {
+    if (!req.authUser || req.authUser.role !== 'admin') {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Nur Admins dürfen Server-Logs einsehen.' }));
+      return;
+    }
     fs.readFile(LOG_FILE_HUMAN, 'utf8', (err, data) => {
       res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
       if (err) {

@@ -358,32 +358,6 @@
         </div>
 
         <div class="form-group">
-          <label for="apiKeyInput" data-i18n="label_api_key">Google Gemini API-Key (Optional für unbegrenzte freie KI-Antworten):</label>
-          <div class="api-key-input-row">
-            <div class="api-key-input-wrapper">
-              <input 
-                type="password" 
-                id="apiKeyInput" 
-                placeholder="AIzaSy... oder AQ.Ab..."
-                autocomplete="off"
-              >
-              <button type="button" id="toggleApiKeyVisibilityBtn" class="api-key-mini-btn" title="Key anzeigen / verbergen">👁️</button>
-            </div>
-            <button type="button" id="testApiKeyBtn" class="api-key-test-btn" data-i18n="btn_test_key">⚡ Key testen</button>
-          </div>
-          <div id="apiKeyTestResult" class="api-key-test-feedback"></div>
-          <small class="field-hint" data-i18n="field_hint_local_storage">Wird sicher in deinem lokalen Browser (localStorage) gespeichert.</small>
-        </div>
-
-        <div class="api-key-help-box">
-          <div class="help-title" data-i18n="help_api_key_title">💡 Wie bekomme ich den kostenlosen Gemini API Key?</div>
-          <p data-i18n="help_api_key_text">Mit deinem normalen Google-Konto kannst du dir in 30 Sekunden einen kostenlosen Key auf Google AI Studio erstellen (Free Tier: 15 Anfragen/Minute, komplett gratis):</p>
-          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="ai-studio-link-btn" data-i18n="help_api_key_btn">
-            🔑 Kostenlosen Key auf aistudio.google.com erstellen ↗
-          </a>
-          <small class="field-hint" style="margin-top:6px; display:block;" data-i18n="help_api_key_hint">Tipp: Auch ohne Key beantwortet Lyra offline alle Themen (Kochen, Kfz, Recht, Code etc.) mit voller Stimme und Garderobe!</small>
-        </div>
-        <div class="form-group">
           <label for="modelSelect" data-i18n="label_model">KI-Modell:</label>
           <select id="modelSelect">
             <option value="gemini-3.5-flash-lite" selected data-i18n="model_lite">Gemini 3.5 Flash Lite (Blitzschnell & Quota-Frei)</option>
