@@ -2450,35 +2450,10 @@ class CompanionEngine {
       const targetScene = data.scene || 'persona_casual';
       const replyTime = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 
-      if (data.playAction && window.snPlayer) {
-        const { type, query } = data.playAction;
-        if (type === 'jellyfin') {
-          fetch(`/api/integrations/jellyfin/search?q=${encodeURIComponent(query || '')}`)
-            .then(r => r.json())
-            .then(j => {
-              const items = (j.items || []).map(item => ({
-                id: `jf_${item.id}`,
-                name: `🎬 ${item.name}`,
-                type: 'video',
-                url: item.streamUrl
-              }));
-              if (items.length > 1) window.snPlayer.playPlaylist(items);
-              else if (items[0]) window.snPlayer.playChannel(items[0]);
-            }).catch(() => {});
-        } else if (type === 'navidrome') {
-          fetch(`/api/integrations/navidrome/search?q=${encodeURIComponent(query || '')}`)
-            .then(r => r.json())
-            .then(n => {
-              const tracks = (n.songs || []).map(song => ({
-                id: `nav_${song.id}`,
-                name: `🎵 ${song.artist ? song.artist + ' – ' : ''}${song.title}`,
-                type: 'radio',
-                url: song.streamUrl
-              }));
-              if (tracks.length > 1) window.snPlayer.playPlaylist(tracks);
-              else if (tracks[0]) window.snPlayer.playChannel(tracks[0]);
-            }).catch(() => {});
-        }
+      if (data.playAction && Array.isArray(data.playAction.items) && window.snPlayer) {
+        const items = data.playAction.items;
+        if (items.length > 1) window.snPlayer.playPlaylist(items);
+        else if (items[0]) window.snPlayer.playChannel(items[0]);
       }
 
       // Verknüpfe die Frage mit der erkannten Persona

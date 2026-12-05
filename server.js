@@ -13,7 +13,7 @@ const { handleMemoryRoutes, getMemoryPromptBlock } = require('./src/routes/memor
 const { handleTasksRoutes } = require('./src/routes/tasks');
 const { handleMediaRoutes, readUploadedMedia } = require('./src/routes/media');
 const { handleStationNorthStreamRoutes } = require('./src/plugins/station_north_stream');
-const { handleIntegrationsRoutes, getIntegrationContextForChat, resolveNavigation } = require('./src/routes/integrations');
+const { handleIntegrationsRoutes, getIntegrationContextForChat, resolvePlayActionFromPlugins, resolveNavigation } = require('./src/routes/integrations');
 const { CacheManager } = require('./src/services/cache_manager');
 const { SessionKeyStore } = require('./src/services/session_keys');
 const { TaskScheduler } = require('./src/services/task_scheduler');
@@ -1117,20 +1117,10 @@ Wenn der Nutzer dich im Gespräch bittet, einen zuvor besprochenen oder genannte
 
                 let rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || 'Entschuldigung, ich konnte keine Antwort generieren.';
                 
-                // Extract optional Media Play Action tag ([PLAY_JELLYFIN:...] / [PLAY_NAVIDROME:...])
-                let playAction = null;
-                const playMatch = rawText.match(/\[(PLAY_JELLYFIN|PLAY_NAVIDROME):([^\]]+)\]/i);
-                if (playMatch) {
-                  const targetType = playMatch[1].toUpperCase() === 'PLAY_NAVIDROME' ? 'navidrome' : 'jellyfin';
-                  const allowed = !authUser || (targetType === 'navidrome' ? authUser.perm_navidrome_read : authUser.perm_jellyfin_read);
-                  if (allowed) {
-                    playAction = {
-                      type: targetType,
-                      query: playMatch[2].trim()
-                    };
-                  }
-                  rawText = rawText.replace(playMatch[0], '').trim();
-                }
+                // Extract & resolve plugin Play Action tags generically via integration plugins
+                const resolvedPlay = await resolvePlayActionFromPlugins(STORAGE_DIR, sid, rawText, authUser);
+                const playAction = resolvedPlay.playAction;
+                rawText = resolvedPlay.cleanedText;
 
                 // Extract optional MeTube Action tags ([OPEN_METUBE] / [METUBE_ADD:url|folder|format])
                 let metubeAction = null;

@@ -30,21 +30,40 @@ async function testConnection(cfg) {
   return { ok, message: ok ? 'Navidrome / Subsonic API verbunden!' : `Fehler: HTTP ${r.status}` };
 }
 
+async function searchSongs(cfg, q = '') {
+  if (!cfg.navidromeUrl || !cfg.navidromeUser) return [];
+  const auth = buildSubsonicAuth(cfg.navidromeUser, cfg.navidromePassword || '');
+  const r = await requestUrl(`${cfg.navidromeUrl}/rest/search3.view?${auth}&query=${encodeURIComponent(q)}&songCount=12`, { allowPrivate: true });
+  const parsed = JSON.parse(r.body || '{}');
+  return (parsed['subsonic-response']?.searchResult3?.song || []).map(s => ({
+    id: s.id,
+    title: s.title,
+    artist: s.artist || '',
+    album: s.album || '',
+    streamUrl: `/api/integrations/navidrome/stream?id=${encodeURIComponent(s.id)}`
+  }));
+}
+
+async function resolvePlayAction(cfg, query) {
+  const songs = await searchSongs(cfg, query);
+  return {
+    type: 'navidrome',
+    query,
+    items: songs.map(s => ({
+      id: `nav_${s.id}`,
+      name: `🎵 ${s.artist ? s.artist + ' – ' : ''}${s.title}`,
+      type: 'radio',
+      url: s.streamUrl
+    }))
+  };
+}
+
 async function handleRoutes(req, res, urlObj, cfg) {
   if (urlObj.pathname === '/api/integrations/navidrome/search' && req.method === 'GET') {
     if (!cfg.navidromeUrl || !cfg.navidromeUser) return sendJson(res, 400, { error: 'Navidrome nicht konfiguriert' }), true;
     const q = urlObj.searchParams.get('q') || '';
     try {
-      const auth = buildSubsonicAuth(cfg.navidromeUser, cfg.navidromePassword || '');
-      const r = await requestUrl(`${cfg.navidromeUrl}/rest/search3.view?${auth}&query=${encodeURIComponent(q)}&songCount=8`, { allowPrivate: true });
-      const parsed = JSON.parse(r.body || '{}');
-      const songs = (parsed['subsonic-response']?.searchResult3?.song || []).map(s => ({
-        id: s.id,
-        title: s.title,
-        artist: s.artist || '',
-        album: s.album || '',
-        streamUrl: `/api/integrations/navidrome/stream?id=${encodeURIComponent(s.id)}`
-      }));
+      const songs = await searchSongs(cfg, q);
       return sendJson(res, 200, { songs }), true;
     } catch (e) {
       return sendJson(res, 500, { error: e.message }), true;
@@ -179,8 +198,10 @@ async function getChatContext(cfg, promptText) {
 
 module.exports = {
   id: 'navidrome',
+  playTag: 'PLAY_NAVIDROME',
   buildSubsonicAuth,
   testConnection,
   handleRoutes,
-  getChatContext
+  getChatContext,
+  resolvePlayAction
 };

@@ -270,9 +270,36 @@ async function getIntegrationContextForChat(storageDir, sid, promptText, history
   return parts.length ? `\n\n${parts.join('\n')}` : '';
 }
 
+async function resolvePlayActionFromPlugins(storageDir, sid, rawText, authUser = null) {
+  let cleanedText = String(rawText || '');
+  let playAction = null;
+  const cfg = getUserIntegrations(storageDir, sid, { fallbackAdminDefault: authUser?.role === 'admin' });
+
+  for (const plugin of INTEGRATION_PLUGINS) {
+    if (!plugin.playTag || typeof plugin.resolvePlayAction !== 'function') continue;
+    const re = new RegExp(`\\[${plugin.playTag}:([^\\]]+)\\]`, 'i');
+    const match = cleanedText.match(re);
+    if (!match) continue;
+
+    cleanedText = cleanedText.replace(match[0], '').trim();
+    const perm = checkPluginPermission(plugin.id, authUser);
+    if (!perm.ok) continue;
+
+    try {
+      const resolved = await plugin.resolvePlayAction(cfg, match[1].trim());
+      if (resolved && Array.isArray(resolved.items) && resolved.items.length > 0) {
+        playAction = resolved;
+      }
+    } catch (e) {}
+    break;
+  }
+  return { playAction, cleanedText };
+}
+
 module.exports = {
   handleIntegrationsRoutes,
   getIntegrationContextForChat,
+  resolvePlayActionFromPlugins,
   getUserIntegrations,
   fetchWeatherSummary: weatherPlugin.fetchWeatherSummary,
   fetchCalendarSummary: icalPlugin.fetchCalendarSummary,

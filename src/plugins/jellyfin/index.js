@@ -49,6 +49,46 @@ async function testConnection(cfg) {
   return { ok: r.status === 200, message: r.status === 200 ? label : `HTTP ${r.status}` };
 }
 
+async function searchItems(cfg, q = '', libName = '') {
+  if (!cfg.jellyfinUrl || !cfg.jellyfinApiKey) return [];
+  const authHeaders = { Authorization: `MediaBrowser Token="${cfg.jellyfinApiKey}"` };
+  let parentParam = '';
+  const cleanLib = String(libName || '').trim().toLowerCase().replace(/\s+/g, '');
+  if (cleanLib) {
+    const foldersRes = await requestUrl(`${cfg.jellyfinUrl}/Library/MediaFolders`, { allowPrivate: true, headers: authHeaders });
+    const folders = JSON.parse(foldersRes.body || '{}').Items || [];
+    const match = folders.find(f => (f.Name || '').toLowerCase().replace(/\s+/g, '') === cleanLib)
+      || folders.find(f => (f.Name || '').toLowerCase().replace(/\s+/g, '').includes(cleanLib));
+    if (match) parentParam = `&ParentId=${encodeURIComponent(match.Id)}`;
+  }
+  const endpoint = q
+    ? `${cfg.jellyfinUrl}/Items?Recursive=true&IncludeItemTypes=Movie,Series,Episode,Video,MusicVideo&SearchTerm=${encodeURIComponent(q)}${parentParam}&Limit=12`
+    : `${cfg.jellyfinUrl}/Items?Recursive=true&IncludeItemTypes=Movie,Series,Episode,Video,MusicVideo${parentParam}&SortBy=Random&Limit=12`;
+  const r = await requestUrl(endpoint, { allowPrivate: true, headers: authHeaders });
+  const parsed = JSON.parse(r.body || '{}');
+  return (parsed.Items || []).map(it => ({
+    id: it.Id,
+    name: it.Name,
+    type: it.Type,
+    container: it.Container || 'mp4',
+    streamUrl: `/api/integrations/jellyfin/stream?id=${encodeURIComponent(it.Id)}`
+  }));
+}
+
+async function resolvePlayAction(cfg, query) {
+  const items = await searchItems(cfg, query);
+  return {
+    type: 'jellyfin',
+    query,
+    items: items.map(it => ({
+      id: `jf_${it.id}`,
+      name: `🎬 ${it.name}`,
+      type: 'video',
+      url: it.streamUrl
+    }))
+  };
+}
+
 async function handleRoutes(req, res, urlObj, cfg) {
   if (urlObj.pathname === '/api/integrations/jellyfin/folders' && req.method === 'GET') {
     if (!cfg.jellyfinUrl || !cfg.jellyfinApiKey) return sendJson(res, 400, { error: 'Jellyfin nicht konfiguriert' }), true;
@@ -67,29 +107,9 @@ async function handleRoutes(req, res, urlObj, cfg) {
   if (urlObj.pathname === '/api/integrations/jellyfin/search' && req.method === 'GET') {
     if (!cfg.jellyfinUrl || !cfg.jellyfinApiKey) return sendJson(res, 400, { error: 'Jellyfin nicht konfiguriert' }), true;
     const q = (urlObj.searchParams.get('q') || '').trim();
-    const libName = (urlObj.searchParams.get('library') || '').trim().toLowerCase().replace(/\s+/g, '');
-    const authHeaders = { Authorization: `MediaBrowser Token="${cfg.jellyfinApiKey}"` };
+    const libName = (urlObj.searchParams.get('library') || '').trim();
     try {
-      let parentParam = '';
-      if (libName) {
-        const foldersRes = await requestUrl(`${cfg.jellyfinUrl}/Library/MediaFolders`, { allowPrivate: true, headers: authHeaders });
-        const folders = JSON.parse(foldersRes.body || '{}').Items || [];
-        const match = folders.find(f => (f.Name || '').toLowerCase().replace(/\s+/g, '') === libName)
-          || folders.find(f => (f.Name || '').toLowerCase().replace(/\s+/g, '').includes(libName));
-        if (match) parentParam = `&ParentId=${encodeURIComponent(match.Id)}`;
-      }
-      const endpoint = q
-        ? `${cfg.jellyfinUrl}/Items?Recursive=true&IncludeItemTypes=Movie,Series,Episode,Video,MusicVideo&SearchTerm=${encodeURIComponent(q)}${parentParam}&Limit=12`
-        : `${cfg.jellyfinUrl}/Items?Recursive=true&IncludeItemTypes=Movie,Series,Episode,Video,MusicVideo${parentParam}&SortBy=Random&Limit=12`;
-      const r = await requestUrl(endpoint, { allowPrivate: true, headers: authHeaders });
-      const parsed = JSON.parse(r.body || '{}');
-      const items = (parsed.Items || []).map(it => ({
-        id: it.Id,
-        name: it.Name,
-        type: it.Type,
-        container: it.Container || 'mp4',
-        streamUrl: `/api/integrations/jellyfin/stream?id=${encodeURIComponent(it.Id)}`
-      }));
+      const items = await searchItems(cfg, q, libName);
       return sendJson(res, 200, { items }), true;
     } catch (e) {
       return sendJson(res, 500, { error: e.message }), true;
@@ -254,7 +274,9 @@ async function getChatContext(cfg, promptText, history = []) {
 
 module.exports = {
   id: 'jellyfin',
+  playTag: 'PLAY_JELLYFIN',
   testConnection,
   handleRoutes,
-  getChatContext
+  getChatContext,
+  resolvePlayAction
 };
