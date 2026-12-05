@@ -2429,7 +2429,8 @@ class CompanionEngine {
         headers: {
           'Content-Type': 'application/json',
           'X-User-Api-Key': localStorage.getItem('sn_user_api_key') || '',
-          'X-User-Preferred-Name': localStorage.getItem('sn_preferred_name') || ''
+          'X-User-Preferred-Name': localStorage.getItem('sn_preferred_name') || '',
+          'X-User-Bio': localStorage.getItem('sn_user_bio') || ''
         },
         body: JSON.stringify({
           prompt: text,
@@ -2438,7 +2439,8 @@ class CompanionEngine {
           coords: coords,
           model: this.model,
           companion: this.currentCompanionId,
-          preferredName: localStorage.getItem('sn_preferred_name') || ''
+          preferredName: localStorage.getItem('sn_preferred_name') || '',
+          userBio: localStorage.getItem('sn_user_bio') || ''
         })
       });
 

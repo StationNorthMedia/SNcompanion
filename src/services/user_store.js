@@ -176,7 +176,30 @@ class UserStore {
     } else {
       console.log(`[BOOTSTRAP] Root-Admin "${adminUser}" aus SN_ADMIN_USER/SN_ADMIN_PASSWORD angelegt.`);
     }
+    this.ensureDemoUser();
     return { created: true, username: adminUser };
+  }
+
+  ensureDemoUser() {
+    if (this.data.users.length > 1 || this.findByUsername('demo-user')) {
+      return null;
+    }
+    const demoObj = {
+      id: `u_${crypto.randomBytes(4).toString('hex')}`,
+      username: 'demo-user',
+      password_hash: hashPassword('demo1234'),
+      role: 'wildcard',
+      require_byok: true,
+      perm_jellyfin_read: false,
+      perm_navidrome_read: false,
+      perm_downloader_queue: false,
+      storage_quota_mb: 1024,
+      created_at: new Date().toISOString()
+    };
+    this.data.users.push(demoObj);
+    this._save();
+    fs.mkdirSync(this.getUserStorageDir('demo-user'), { recursive: true });
+    return this.publicUser(demoObj);
   }
 
   getUserStorageDir(username) {

@@ -1,7 +1,8 @@
-// Station North Companion — Premium Onboarding Startseite, Benutzerkonto-Hub & Admin Control Plane
+// Station North Companion — Nord-Theme Onboarding, Einheitlicher Konto-Hub & Admin Control Plane
 (function () {
   const LS_KEY = 'sn_user_api_key';
   const LS_NAME = 'sn_preferred_name';
+  const LS_BIO = 'sn_user_bio';
 
   function maskKey(k) {
     const s = String(k || '').trim();
@@ -28,11 +29,14 @@
     constructor() {
       this.user = null;
       this.activeHubTab = 'profile';
+      this.settingsNodesDetached = false;
+      this.savedSettingsBody = null;
+      this.savedSettingsFooter = null;
       this.init();
     }
 
     async init() {
-      this.injectSidebarButtons();
+      this.unifySidebarButton();
       await this.refreshSession();
     }
 
@@ -56,66 +60,79 @@
       }
     }
 
-    injectSidebarButtons() {
-      const footer = document.querySelector('#sidebarPane .sidebar-footer');
-      if (!footer || document.getElementById('openUserSpaceBtn')) return;
+    // Einziger, einheitlicher Einstieg in der Seitenleiste
+    unifySidebarButton() {
+      const btn = document.getElementById('openSettingsBtn');
+      if (!btn || btn.dataset.snUnified === '1') return;
+      btn.dataset.snUnified = '1';
 
-      const userSpaceBtn = document.createElement('button');
-      userSpaceBtn.id = 'openUserSpaceBtn';
-      userSpaceBtn.className = 'sidebar-settings-btn sn-sidebar-user-btn';
-      userSpaceBtn.style.marginBottom = '6px';
-      userSpaceBtn.innerHTML = `
-        <span class="btn-icon">👤</span>
-        <div class="btn-info">
-          <span class="btn-name">Benutzerkonto</span>
-          <span class="btn-sub" id="sidebarUserSub">Nicht angemeldet</span>
-        </div>
-      `;
-      userSpaceBtn.addEventListener('click', () => this.openAccountHub('profile'));
+      const iconEl = btn.querySelector('.btn-icon');
+      const nameEl = btn.querySelector('.btn-name');
+      if (iconEl) iconEl.textContent = '⚙️';
+      if (nameEl) nameEl.textContent = 'Konto & Einstellungen';
+      btn.title = 'Benutzerkonto, Einstellungen & Admin-Panel';
 
-      const adminBtn = document.createElement('button');
-      adminBtn.id = 'openAdminPanelBtn';
-      adminBtn.className = 'sidebar-settings-btn sn-sidebar-admin-btn';
-      adminBtn.style.marginBottom = '6px';
-      adminBtn.style.display = 'none';
-      adminBtn.innerHTML = `
-        <span class="btn-icon">🛡️</span>
-        <div class="btn-info">
-          <span class="btn-name">Admin Control Plane</span>
-          <span class="btn-sub">User &amp; Rechte verwalten</span>
-        </div>
-      `;
-      adminBtn.addEventListener('click', () => this.openAccountHub('admin'));
-
-      footer.prepend(adminBtn);
-      footer.prepend(userSpaceBtn);
+      // Capture-Phase: leitet den Klick direkt auf unseren einheitlichen Konto-Hub um
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        this.openAccountHub('profile');
+      }, true);
     }
 
     updateSidebarForUser() {
-      const sub = document.getElementById('sidebarUserSub');
-      const adminBtn = document.getElementById('openAdminPanelBtn');
       const apiSub = document.getElementById('apiKeyStatusText');
-      if (sub) {
-        if (this.user) {
-          const pref = localStorage.getItem(LS_NAME);
-          sub.textContent = `${pref || this.user.username} · ${roleLabel(this.user.role)}`;
-        } else {
-          sub.textContent = 'Nicht angemeldet';
-        }
+      if (!apiSub) return;
+      if (!this.user) {
+        apiSub.textContent = 'Nicht angemeldet';
+        return;
       }
-      if (adminBtn) {
-        adminBtn.style.display = this.user && this.user.role === 'admin' ? 'flex' : 'none';
+      const pref = localStorage.getItem(LS_NAME);
+      const k = localStorage.getItem(LS_KEY);
+      const keyTag = k ? 'DOM-Key aktiv' : (!this.user.require_byok ? 'Server-Key' : 'Key fehlt');
+      apiSub.textContent = `${pref || this.user.username} · ${roleLabel(this.user.role)} · ${keyTag}`;
+    }
+
+    // Export / Import Helper für .snprofile
+    exportSnProfile() {
+      let chatSessions = [];
+      try { chatSessions = JSON.parse(localStorage.getItem('lyra_chat_sessions') || '[]'); } catch (e) {}
+      const profile = {
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        username: this.user ? this.user.username : '',
+        preferredName: localStorage.getItem(LS_NAME) || '',
+        userBio: localStorage.getItem(LS_BIO) || '',
+        apiKey: localStorage.getItem(LS_KEY) || '',
+        model: localStorage.getItem('gemini_model') || 'gemini-3.5-flash-lite',
+        activeCompanion: localStorage.getItem('active_companion') || 'lyra',
+        language: localStorage.getItem('lyra_language') || 'de',
+        chatSessions
+      };
+      const blob = new Blob([JSON.stringify(profile, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${(this.user && this.user.username) || 'companion'}.snprofile`;
+      a.click();
+    }
+
+    async importSnProfileFile(file) {
+      const parsed = JSON.parse(await file.text());
+      if (parsed.preferredName !== undefined) localStorage.setItem(LS_NAME, parsed.preferredName || '');
+      if (parsed.userBio !== undefined) localStorage.setItem(LS_BIO, parsed.userBio || '');
+      if (parsed.apiKey !== undefined) {
+        if (parsed.apiKey) localStorage.setItem(LS_KEY, parsed.apiKey);
+        else localStorage.removeItem(LS_KEY);
       }
-      if (apiSub) {
-        const k = localStorage.getItem(LS_KEY);
-        apiSub.textContent = k
-          ? `DOM-Key: ${maskKey(k)}`
-          : (this.user && !this.user.require_byok ? 'Server-Key aktiv' : 'Eigenen API-Key hinterlegen');
-      }
+      if (parsed.model) localStorage.setItem('gemini_model', parsed.model);
+      if (parsed.activeCompanion) localStorage.setItem('active_companion', parsed.activeCompanion);
+      if (parsed.language) localStorage.setItem('lyra_language', parsed.language);
+      if (parsed.chatSessions) localStorage.setItem('lyra_chat_sessions', JSON.stringify(parsed.chatSessions));
+      return parsed;
     }
 
     // =========================================================================
-    // STUFE 2: HOCHWERTIGE ONBOARDING-STARTSEITE
+    // STUFE 2: STATION NORTH ONBOARDING-STARTSEITE (NORD THEME)
     // =========================================================================
     showAuthLanding(initialTab = 'login') {
       let page = document.getElementById('snAuthOverlay');
@@ -138,40 +155,40 @@
     renderAuthLanding(page, activeTab = 'login') {
       const savedKey = localStorage.getItem(LS_KEY) || '';
       const savedName = localStorage.getItem(LS_NAME) || '';
+      const savedBio = localStorage.getItem(LS_BIO) || '';
 
       page.innerHTML = `
-        <div class="sn-landing-bg-glow"></div>
         <div class="sn-landing-shell">
           <section class="sn-landing-hero">
             <div class="sn-brand-badge">
               <span class="sn-dot-live"></span>
               STATION NORTH · COMPANION SUITE
             </div>
-            <h1 class="sn-hero-title">Dein visueller KI-Begleiter.<br><span>Privat im Browser.</span></h1>
+            <h1 class="sn-hero-title">Dein visueller Begleiter.<br><span>Privat im Browser.</span></h1>
             <p class="sn-hero-subtitle">
-              Verbinde dich mit deinem persönlichen Companion, verwalte deine Medien-Tools und behalte die volle Kontrolle über deinen eigenen API-Key.
+              Dein persönlicher Companion im Station-North-Look – mit sauberer Account-Trennung, eigenem Browser-Key (BYOK) und portablem Profil.
             </p>
 
             <div class="sn-feature-grid">
               <div class="sn-feature-card">
                 <div class="sn-feature-icon">🔐</div>
                 <div>
-                  <strong>Zero-Trust Key-Trennung (BYOK)</strong>
-                  <p>Dein API-Key und deine Wunsch-Anrede bleiben ausschließlich in deinem Browser-DOM – niemals auf dem Server gespeichert.</p>
+                  <strong>Zero-Trust Key &amp; Kontext (DOM)</strong>
+                  <p>API-Key, Wunsch-Anrede und deine persönliche Bio bleiben lokal in deinem Browser und können jederzeit als <code>.snprofile</code> exportiert werden.</p>
                 </div>
               </div>
               <div class="sn-feature-card">
-                <div class="sn-feature-icon">🎛️</div>
+                <div class="sn-feature-icon">🧩</div>
                 <div>
-                  <strong>Saubere Rechte &amp; Rollen</strong>
-                  <p>Jeder Account startet isoliert. Medien-Plugins wie Jellyfin, Navidrome &amp; MeTube werden gezielt vom Admin freigeschaltet.</p>
+                  <strong>Freie &amp; verwaltete Plugins</strong>
+                  <p>Wetter, Kalender, Navigation, Websuche &amp; Radio sind sofort nutzbar; lokale Server-Tools (Jellyfin, Navidrome, MeTube) schaltet der Admin frei.</p>
                 </div>
               </div>
               <div class="sn-feature-card">
                 <div class="sn-feature-icon">📦</div>
                 <div>
                   <strong>Portables .snprofile</strong>
-                  <p>Exportiere dein Profil als Datei und nimm Name, Key und Chatverlauf auf jedes andere Gerät mit.</p>
+                  <p>Lade dein komplettes Profil mit einem Klick herunter oder stelle es auf jedem neuen Gerät wieder her.</p>
                 </div>
               </div>
             </div>
@@ -180,7 +197,7 @@
           <section class="sn-landing-card">
             <div class="sn-card-header">
               <h2>${activeTab === 'login' ? 'Willkommen zurück' : activeTab === 'register' ? 'Neues Konto erstellen' : 'Profil wiederherstellen'}</h2>
-              <p>${activeTab === 'login' ? 'Melde dich mit deinem Station-North-Konto an.' : activeTab === 'register' ? 'Lege dein Server-Konto und deinen lokalen Browser-Key an.' : 'Lade eine bestehende .snprofile-Datei hoch.'}</p>
+              <p>${activeTab === 'login' ? 'Melde dich mit deinem Station-North-Konto an.' : activeTab === 'register' ? 'Erstelle dein Konto inkl. Anrede, Kontext & Browser-Key.' : 'Lade eine gespeicherte .snprofile-Datei hoch.'}</p>
             </div>
 
             <div class="sn-segmented-tabs">
@@ -193,14 +210,14 @@
               ${activeTab === 'login' ? `
                 <div class="sn-field">
                   <label>Benutzername</label>
-                  <input type="text" id="snLoginUser" placeholder="z. B. sn-admin oder armin" autocomplete="username">
+                  <input type="text" id="snLoginUser" placeholder="z. B. sn-admin oder demo-user" autocomplete="username">
                 </div>
                 <div class="sn-field">
                   <label>Passwort</label>
                   <input type="password" id="snLoginPass" placeholder="••••••••••••" autocomplete="current-password">
                 </div>
                 <div class="sn-field">
-                  <label>Wunsch-Anrede <span class="sn-label-hint">(lokal im Browser)</span></label>
+                  <label>Wunsch-Anrede <span class="sn-label-hint">(optional, lokal)</span></label>
                   <input type="text" id="snLoginPrefName" value="${escapeHtml(savedName)}" placeholder="Wie soll dich dein Companion nennen?">
                 </div>
                 <div class="sn-field">
@@ -234,6 +251,10 @@
                   <input type="text" id="snRegPrefName" value="${escapeHtml(savedName)}" placeholder="z. B. Chef / Armin">
                 </div>
                 <div class="sn-field">
+                  <label>Was soll der Companion über dich wissen? <span class="sn-label-hint">(optional)</span></label>
+                  <textarea id="snRegBio" rows="2" placeholder="z. B. Interessen, Musikgeschmack, Beruf oder worauf er achten soll...">${escapeHtml(savedBio)}</textarea>
+                </div>
+                <div class="sn-field">
                   <label>Dein eigener Gemini API-Key (BYOK)</label>
                   <input type="text" id="snRegApiKey" value="${escapeHtml(savedKey)}" placeholder="AIza...">
                 </div>
@@ -243,7 +264,7 @@
                     <button type="button" class="sn-mini-btn" id="snDomCopyBtn">Kopieren</button>
                   </div>
                   <code id="snDomPreviewKey">${escapeHtml(maskKey(savedKey))}</code>
-                  <small>Start-Rolle auf dem Server: <strong>Wildcard</strong> · Key verlässt nie unkontrolliert deinen Browser.</small>
+                  <small>Start-Rolle: <strong>Wildcard</strong> · Profil danach jederzeit als <code>.snprofile</code> exportierbar.</small>
                 </div>
                 <div id="snAuthError" class="sn-form-error"></div>
                 <button type="button" id="snRegSubmitBtn" class="sn-cta-btn">Konto anlegen &amp; Starten →</button>
@@ -253,7 +274,7 @@
                 <label class="sn-dropzone" for="snProfileImportInput">
                   <div class="sn-dropzone-icon">📂</div>
                   <strong>.snprofile-Datei auswählen</strong>
-                  <span>Stellt Anrede, API-Key, Modell &amp; Chatverlauf in diesem Browser wieder her</span>
+                  <span>Stellt Anrede, Bio, API-Key, Modell &amp; Chatverlauf wieder her</span>
                   <input type="file" id="snProfileImportInput" accept=".snprofile,.json,application/json" hidden>
                 </label>
                 <div id="snImportPreview" class="sn-dom-box" style="display:none;"></div>
@@ -272,9 +293,7 @@
       const previewEl = page.querySelector('#snDomPreviewKey');
       const copyBtn = page.querySelector('#snDomCopyBtn');
       if (keyInput && previewEl) {
-        keyInput.addEventListener('input', () => {
-          previewEl.textContent = maskKey(keyInput.value);
-        });
+        keyInput.addEventListener('input', () => { previewEl.textContent = maskKey(keyInput.value); });
       }
       if (copyBtn) {
         copyBtn.addEventListener('click', async () => {
@@ -301,10 +320,7 @@
           body: JSON.stringify({ username, password })
         });
         const data = await res.json();
-        if (!res.ok) {
-          errEl.textContent = data.error || 'Anmeldung fehlgeschlagen.';
-          return;
-        }
+        if (!res.ok) return (errEl.textContent = data.error || 'Anmeldung fehlgeschlagen.');
         if (prefName) localStorage.setItem(LS_NAME, prefName);
         if (apiKey) localStorage.setItem(LS_KEY, apiKey);
         window.location.reload();
@@ -313,9 +329,7 @@
       const loginBtn = page.querySelector('#snLoginSubmitBtn');
       if (loginBtn) {
         loginBtn.addEventListener('click', submitLogin);
-        page.querySelector('#snLoginPass').addEventListener('keydown', e => {
-          if (e.key === 'Enter') submitLogin();
-        });
+        page.querySelector('#snLoginPass').addEventListener('keydown', e => { if (e.key === 'Enter') submitLogin(); });
       }
 
       const regBtn = page.querySelector('#snRegSubmitBtn');
@@ -324,6 +338,7 @@
           const username = page.querySelector('#snRegUser').value.trim();
           const password = page.querySelector('#snRegPass').value;
           const prefName = page.querySelector('#snRegPrefName').value.trim();
+          const bio = page.querySelector('#snRegBio').value.trim();
           const apiKey = page.querySelector('#snRegApiKey').value.trim();
           const errEl = page.querySelector('#snAuthError');
           errEl.textContent = '';
@@ -338,11 +353,9 @@
             body: JSON.stringify({ username, password })
           });
           const data = await res.json();
-          if (!res.ok) {
-            errEl.textContent = data.error || 'Registrierung fehlgeschlagen.';
-            return;
-          }
+          if (!res.ok) return (errEl.textContent = data.error || 'Registrierung fehlgeschlagen.');
           localStorage.setItem(LS_NAME, prefName);
+          if (bio) localStorage.setItem(LS_BIO, bio);
           localStorage.setItem(LS_KEY, apiKey);
           window.location.reload();
         });
@@ -357,15 +370,9 @@
           errEl.textContent = '';
           if (!file) return;
           try {
-            const parsed = JSON.parse(await file.text());
-            if (parsed.preferredName) localStorage.setItem(LS_NAME, parsed.preferredName);
-            if (parsed.apiKey) localStorage.setItem(LS_KEY, parsed.apiKey);
-            if (parsed.model) localStorage.setItem('gemini_model', parsed.model);
-            if (parsed.activeCompanion) localStorage.setItem('active_companion', parsed.activeCompanion);
-            if (parsed.language) localStorage.setItem('lyra_language', parsed.language);
-            if (parsed.chatSessions) localStorage.setItem('lyra_chat_sessions', JSON.stringify(parsed.chatSessions));
+            const parsed = await this.importSnProfileFile(file);
             prevEl.style.display = 'block';
-            prevEl.innerHTML = `<strong>Profil wiederhergestellt ✓</strong><br>Anrede: <code>${escapeHtml(parsed.preferredName || '—')}</code> · Key: <code>${escapeHtml(maskKey(parsed.apiKey))}</code><br><small>Wechsle jetzt auf „Anmelden“ und logge dich mit deinem Server-Konto ein.</small>`;
+            prevEl.innerHTML = `<strong>Profil geladen ✓</strong><br>Anrede: <code>${escapeHtml(parsed.preferredName || '—')}</code> · Key: <code>${escapeHtml(maskKey(parsed.apiKey))}</code><br><small>Wechsle auf „Anmelden“ und logge dich mit deinem Server-Konto ein.</small>`;
           } catch (e) {
             errEl.textContent = 'Ungültige .snprofile-Datei.';
           }
@@ -374,12 +381,31 @@
     }
 
     // =========================================================================
-    // STUFE 3 & 4: VOLLBILD-KONTO-SEITE (USER-SPACE + ADMIN CONTROL PLANE)
+    // STUFE 3 & 4: EINHEITLICHES BENUTZERKONTO-, SETTINGS- & ADMIN-DASHBOARD
     // =========================================================================
+    detachSettingsNodesIfNeeded() {
+      if (this.settingsNodesDetached) return;
+      const modal = document.getElementById('settingsModal');
+      if (!modal) return;
+      this.savedSettingsBody = modal.querySelector('.modal-body');
+      this.savedSettingsFooter = modal.querySelector('.modal-footer');
+      const acc = this.savedSettingsBody?.querySelector('#integrationsAccordion');
+      if (acc) acc.open = true;
+      this.settingsNodesDetached = true;
+    }
+
+    restoreSettingsNodesBeforeRender() {
+      const modalCard = document.querySelector('#settingsModal .modal-card');
+      if (!modalCard) return;
+      if (this.savedSettingsBody) modalCard.appendChild(this.savedSettingsBody);
+      if (this.savedSettingsFooter) modalCard.appendChild(this.savedSettingsFooter);
+    }
+
     async openAccountHub(tab = 'profile') {
       if (!this.user) return this.showAuthLanding('login');
       if (tab === 'admin' && this.user.role !== 'admin') tab = 'profile';
       this.activeHubTab = tab;
+      this.detachSettingsNodesIfNeeded();
 
       let hub = document.getElementById('snAccountHub');
       if (!hub) {
@@ -393,14 +419,19 @@
     }
 
     closeAccountHub() {
+      this.restoreSettingsNodesBeforeRender();
       const hub = document.getElementById('snAccountHub');
       if (hub) hub.classList.remove('open');
     }
 
     async renderAccountHub(hub) {
+      // Bestehende Settings-Nodes vor Re-Render kurz parken, damit sie nicht zerstört werden
+      this.restoreSettingsNodesBeforeRender();
+
       const isAdmin = this.user.role === 'admin';
       const initials = (this.user.username || 'SN').slice(0, 2).toUpperCase();
       const prefName = localStorage.getItem(LS_NAME) || '';
+      const userBio = localStorage.getItem(LS_BIO) || '';
       const domKey = localStorage.getItem(LS_KEY) || '';
 
       let usage = { used_mb: this.user.used_mb || 0, quota_mb: this.user.storage_quota_mb || 0 };
@@ -418,7 +449,7 @@
             <button type="button" class="sn-back-btn" id="snHubBackBtn">← Zurück zum Companion</button>
             <div class="sn-hub-title-group">
               <span class="sn-hub-eyebrow">STATION NORTH ACCOUNT</span>
-              <h2>Benutzerkonto &amp; Einstellungen</h2>
+              <h2>Konto, Einstellungen &amp; Integrationen</h2>
             </div>
           </div>
           <div class="sn-hub-topbar-right">
@@ -437,10 +468,13 @@
           <nav class="sn-hub-nav">
             <div class="sn-hub-nav-group">MEIN KONTO</div>
             <button type="button" class="sn-hub-nav-item ${this.activeHubTab === 'profile' ? 'active' : ''}" data-hub-tab="profile">
-              <span>👤</span> Profil &amp; Anrede
+              <span>👤</span> Profil, Anrede &amp; Bio
             </button>
             <button type="button" class="sn-hub-nav-item ${this.activeHubTab === 'domkey' ? 'active' : ''}" data-hub-tab="domkey">
-              <span>🔑</span> API-Key (DOM) &amp; Export
+              <span>🔑</span> API-Key &amp; .snprofile
+            </button>
+            <button type="button" class="sn-hub-nav-item ${this.activeHubTab === 'companion' ? 'active' : ''}" data-hub-tab="companion">
+              <span>🤖</span> Companion &amp; Integrationen
             </button>
             <button type="button" class="sn-hub-nav-item ${this.activeHubTab === 'perms' ? 'active' : ''}" data-hub-tab="perms">
               <span>🔌</span> Freigaben &amp; Speicher
@@ -459,8 +493,8 @@
           <main class="sn-hub-content">
             ${this.activeHubTab === 'profile' ? `
               <div class="sn-section-head">
-                <h3>Profil &amp; Persönliche Anrede</h3>
-                <p>Verwalte deine Server-Identität und wie dich dein Companion im Gespräch anspricht.</p>
+                <h3>Profil, Anrede &amp; Persönlicher Kontext</h3>
+                <p>Lege fest, wie dich dein Companion anspricht und was er über dich wissen soll.</p>
               </div>
               <div class="sn-settings-card">
                 <div class="sn-info-grid">
@@ -478,11 +512,16 @@
                   </div>
                 </div>
                 <div class="sn-field" style="margin-top:18px;">
-                  <label>Wunsch-Anrede <span class="sn-label-hint">(ausschließlich im Browser-DOM gespeichert)</span></label>
+                  <label>Wunsch-Anrede <span class="sn-label-hint">(lokal im Browser-DOM)</span></label>
                   <input type="text" id="usPrefName" value="${escapeHtml(prefName)}" placeholder="z. B. Chef / Armin">
                 </div>
+                <div class="sn-field" style="margin-top:14px;">
+                  <label>Was soll der Companion über dich wissen? <span class="sn-label-hint">(persönlicher Kontext im DOM)</span></label>
+                  <textarea id="usUserBio" rows="4" placeholder="z. B. Deine Interessen, dein Musikgeschmack, dein Beruf oder worauf der Agent besonders achten soll...">${escapeHtml(userBio)}</textarea>
+                </div>
                 <div class="sn-card-actions">
-                  <button type="button" class="sn-cta-btn" id="usSaveProfileBtn" style="width:auto;">Anrede speichern</button>
+                  <button type="button" class="sn-cta-btn" id="usSaveProfileBtn" style="width:auto;">Änderungen übernehmen</button>
+                  <button type="button" class="sn-mini-btn" id="usQuickExportBtn">💾 Als .snprofile sichern</button>
                   <span id="usSaveProfileMsg" class="sn-toast-inline"></span>
                 </div>
               </div>
@@ -490,8 +529,8 @@
 
             ${this.activeHubTab === 'domkey' ? `
               <div class="sn-section-head">
-                <h3>API-Key (Client-DOM) &amp; Portables Profil</h3>
-                <p>Dein Gemini-Key bleibt strikt lokal in diesem Browser und wird bei Anfragen per Header übertragen.</p>
+                <h3>API-Key (DOM) &amp; Portables .snprofile</h3>
+                <p>Dein Key bleibt lokal im Browser. Exportiere oder lade hier jederzeit dein komplettes Profil.</p>
               </div>
               <div class="sn-settings-card">
                 <div class="sn-field">
@@ -501,59 +540,72 @@
                     <button type="button" class="sn-mini-btn" id="usCopyKeyBtn">Kopieren</button>
                   </div>
                 </div>
-                <div class="sn-dom-box">
+                <div class="sn-dom-box" style="margin-top:12px;">
                   <div class="sn-dom-box-top">
                     <span class="sn-dom-badge"><span class="sn-dot-dom"></span> Aktuell im Browser-DOM</span>
                   </div>
                   <code id="usDomMask">${escapeHtml(maskKey(domKey))}</code>
                 </div>
                 <div class="sn-card-actions">
-                  <button type="button" class="sn-cta-btn" id="usSaveKeyBtn" style="width:auto;">Key im Browser speichern</button>
+                  <button type="button" class="sn-cta-btn" id="usSaveKeyBtn" style="width:auto;">Key aktivieren</button>
                   <span id="usSaveKeyMsg" class="sn-toast-inline"></span>
                 </div>
               </div>
 
               <div class="sn-settings-card" style="margin-top:16px;">
-                <h4>📦 Profil exportieren (.snprofile)</h4>
-                <p class="sn-muted">Sichert deine Anrede, deinen lokalen Key, Modell-Einstellungen und den Chatverlauf als JSON-Datei für den schnellen Umzug auf ein neues Gerät.</p>
-                <button type="button" class="sn-mini-btn" id="usExportProfileBtn" style="margin-top:10px;">💾 .snprofile herunterladen</button>
+                <h4>📦 Komplettes Profil speichern &amp; wieder hochladen</h4>
+                <p class="sn-muted">Enthält Anrede, „Über mich“-Bio, API-Key, KI-Modell, Sprache, Companion und deinen Chatverlauf.</p>
+                <div class="sn-card-actions" style="flex-wrap:wrap;">
+                  <button type="button" class="sn-mini-btn" id="usExportProfileBtn">💾 .snprofile herunterladen</button>
+                  <label class="sn-mini-btn" for="usImportProfileInput" style="cursor:pointer;">📂 .snprofile wieder hochladen</label>
+                  <input type="file" id="usImportProfileInput" accept=".snprofile,.json,application/json" hidden>
+                  <span id="usProfileTransferMsg" class="sn-toast-inline"></span>
+                </div>
               </div>
+            ` : ''}
+
+            ${this.activeHubTab === 'companion' ? `
+              <div class="sn-section-head">
+                <h3>Companion, KI-Modell &amp; Offene Integrationen</h3>
+                <p>Wähle deinen Begleiter, Sprache, Stimme und verbinde deine persönlichen Dienste (Wetter, Kalender, Medien).</p>
+              </div>
+              <div id="snMountedSettingsHost" class="sn-settings-card sn-mounted-settings"></div>
             ` : ''}
 
             ${this.activeHubTab === 'perms' ? `
               <div class="sn-section-head">
-                <h3>Maschinen-Freigaben &amp; Speicher-Quota</h3>
-                <p>Übersicht über die vom Admin freigegebenen Dienste für dein Konto.</p>
+                <h3>Alle Plugins, Freigaben &amp; Speicher</h3>
+                <p>Freie Standard-Plugins stehen jedem Konto sofort zur Verfügung. Server-Medien-Plugins schaltet der Admin frei.</p>
               </div>
               <div class="sn-settings-card">
-                <div class="sn-perm-list">
+                <h4>🌍 Frei zugängliche Standard-Plugins</h4>
+                <div class="sn-perm-list" style="margin-top:10px;">
+                  <div class="sn-perm-row"><div><strong>☀️ Wetter (Open-Meteo)</strong><small>Live-Wetterdaten für deine Stadt</small></div><span class="sn-status-pill ok">Freigeschaltet (Alle)</span></div>
+                  <div class="sn-perm-row"><div><strong>📅 Kalender (iCal / .ics)</strong><small>Termine &amp; Tagesbriefings</small></div><span class="sn-status-pill ok">Freigeschaltet (Alle)</span></div>
+                  <div class="sn-perm-row"><div><strong>🗺️ Navigation (OpenStreetMap)</strong><small>Routen &amp; Adresssuche</small></div><span class="sn-status-pill ok">Freigeschaltet (Alle)</span></div>
+                  <div class="sn-perm-row"><div><strong>🔍 Websuche &amp; 🏢 Firmensuche (DUNS)</strong><small>Aktuelle Web- &amp; Unternehmensdaten</small></div><span class="sn-status-pill ok">Freigeschaltet (Alle)</span></div>
+                  <div class="sn-perm-row"><div><strong>📻 Station North Radio</strong><small>Live-Stream &amp; Jingles direkt in der App</small></div><span class="sn-status-pill ok">Freigeschaltet (Alle)</span></div>
+                </div>
+              </div>
+
+              <div class="sn-settings-card" style="margin-top:16px;">
+                <h4>🖥️ Admin-gesteuerte Maschinen-Plugins</h4>
+                <div class="sn-perm-list" style="margin-top:10px;">
                   <div class="sn-perm-row">
-                    <div>
-                      <strong>🎬 Jellyfin (Filme &amp; Serien)</strong>
-                      <small>Medien suchen und direkt im Companion-Player abspielen</small>
-                    </div>
+                    <div><strong>🎬 Jellyfin (Filme &amp; Serien)</strong><small>Medien suchen &amp; im Player abspielen</small></div>
                     <span class="sn-status-pill ${this.user.perm_jellyfin_read ? 'ok' : 'locked'}">${this.user.perm_jellyfin_read ? 'Freigeschaltet' : 'Gesperrt (403)'}</span>
                   </div>
                   <div class="sn-perm-row">
-                    <div>
-                      <strong>🎵 Navidrome (Musik &amp; Alben)</strong>
-                      <small>Musikbibliothek durchsuchen und streamen</small>
-                    </div>
+                    <div><strong>🎵 Navidrome (Musik &amp; Alben)</strong><small>Musikbibliothek durchsuchen &amp; streamen</small></div>
                     <span class="sn-status-pill ${this.user.perm_navidrome_read ? 'ok' : 'locked'}">${this.user.perm_navidrome_read ? 'Freigeschaltet' : 'Gesperrt (403)'}</span>
                   </div>
                   <div class="sn-perm-row">
-                    <div>
-                      <strong>⬇️ MeTube Downloads</strong>
-                      <small>Downloads in deinen isolierten User-Ordner anstoßen</small>
-                    </div>
+                    <div><strong>⬇️ MeTube Downloads</strong><small>Downloads in deinen isolierten User-Ordner</small></div>
                     <span class="sn-status-pill ${this.user.perm_downloader_queue ? 'ok' : 'locked'}">${this.user.perm_downloader_queue ? 'Freigeschaltet' : 'Gesperrt (403)'}</span>
                   </div>
                   <div class="sn-perm-row">
-                    <div>
-                      <strong>🔑 BYOK-Regel (Eigener KI-Key)</strong>
-                      <small>Muss ein eigener API-Key aus dem Browser mitgesendet werden?</small>
-                    </div>
-                    <span class="sn-status-pill ${this.user.require_byok ? 'warn' : 'ok'}">${this.user.require_byok ? 'Erforderlich' : 'Optional (Server-Fallback)'}</span>
+                    <div><strong>🔑 BYOK-Regel (Eigener KI-Key)</strong><small>Erforderlich für Chat-Anfragen</small></div>
+                    <span class="sn-status-pill ${this.user.require_byok ? 'warn' : 'ok'}">${this.user.require_byok ? 'Eigener Key Pflicht' : 'Optional (Server-Fallback)'}</span>
                   </div>
                 </div>
               </div>
@@ -561,30 +613,33 @@
               <div class="sn-settings-card" style="margin-top:16px;">
                 <h4>💾 Dein Speicherplatz</h4>
                 <p class="sn-muted">${escapeHtml(quotaLabel)}</p>
-                <div class="sn-progress-track">
-                  <div class="sn-progress-fill" style="width:${quotaPct}%"></div>
-                </div>
+                <div class="sn-progress-track"><div class="sn-progress-fill" style="width:${quotaPct}%"></div></div>
               </div>
             ` : ''}
 
             ${this.activeHubTab === 'security' ? `
               <div class="sn-section-head">
                 <h3>Geräteschutz &amp; Browser-Wipe</h3>
-                <p>Wenn du an einem fremden Rechner sitzt, kannst du hier alle lokalen Browser-Daten restlos entfernen.</p>
+                <p>Entferne an fremden Rechnern alle lokalen Browser-Daten restlos.</p>
               </div>
               <div class="sn-settings-card sn-danger-card">
                 <h4>🧹 Browser-Session &amp; DOM löschen (Wipe)</h4>
-                <p class="sn-muted">Löscht <code>localStorage</code> (API-Key, Wunsch-Anrede, Chatverlauf), <code>sessionStorage</code> und meldet deine Server-Session sofort ab.</p>
+                <p class="sn-muted">Löscht <code>localStorage</code> (API-Key, Anrede, Bio, Chatverlauf), <code>sessionStorage</code> und meldet deine Server-Session sofort ab.</p>
                 <button type="button" class="sn-danger-solid-btn" id="usWipeBtn" style="margin-top:14px;">Browser-Daten jetzt komplett löschen &amp; Abmelden</button>
               </div>
             ` : ''}
 
             ${this.activeHubTab === 'admin' && isAdmin ? `
               <div class="sn-section-head">
-                <h3>🛡️ Admin Control Plane</h3>
-                <p>Verwalte alle registrierten Nutzer, Rollen, KI-Key-Regeln, Maschinen-Rechte und Speicher-Quotas.</p>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                  <div>
+                    <h3>🛡️ Admin Control Plane</h3>
+                    <p style="margin-bottom:0;">Verwalte alle Nutzer, Rollen, KI-Key-Regeln, Maschinen-Rechte und Quotas.</p>
+                  </div>
+                  <button type="button" class="sn-mini-btn" id="snCreateDemoUserBtn">+ Demo-User anlegen</button>
+                </div>
               </div>
-              <div id="snAdminStatsGrid" class="sn-kpi-grid"></div>
+              <div id="snAdminStatsGrid" class="sn-kpi-grid" style="margin-top:14px;"></div>
               <div class="sn-admin-toolbar">
                 <input type="text" id="snAdminSearch" placeholder="🔍 Suche Benutzername oder ID...">
                 <select id="snAdminRoleFilter">
@@ -599,6 +654,13 @@
           </main>
         </div>
       `;
+
+      // Wenn Tab "companion" aktiv ist, hänge die echten #settingsModal-Elemente dort nahtlos ein
+      if (this.activeHubTab === 'companion') {
+        const host = hub.querySelector('#snMountedSettingsHost');
+        if (host && this.savedSettingsBody) host.appendChild(this.savedSettingsBody);
+        if (host && this.savedSettingsFooter) host.appendChild(this.savedSettingsFooter);
+      }
 
       hub.querySelector('#snHubBackBtn').addEventListener('click', () => this.closeAccountHub());
       hub.querySelector('#snHubLogoutBtn').addEventListener('click', async () => {
@@ -616,15 +678,21 @@
       const saveProfBtn = hub.querySelector('#usSaveProfileBtn');
       if (saveProfBtn) {
         saveProfBtn.addEventListener('click', () => {
-          const val = hub.querySelector('#usPrefName').value.trim();
-          if (val) localStorage.setItem(LS_NAME, val);
+          const valName = hub.querySelector('#usPrefName').value.trim();
+          const valBio = hub.querySelector('#usUserBio').value.trim();
+          if (valName) localStorage.setItem(LS_NAME, valName);
           else localStorage.removeItem(LS_NAME);
+          if (valBio) localStorage.setItem(LS_BIO, valBio);
+          else localStorage.removeItem(LS_BIO);
           this.updateSidebarForUser();
           const msg = hub.querySelector('#usSaveProfileMsg');
-          msg.textContent = '✓ Im Browser gespeichert';
+          msg.textContent = '✓ Übernommen';
           setTimeout(() => { msg.textContent = ''; }, 2000);
         });
       }
+
+      const quickExportBtn = hub.querySelector('#usQuickExportBtn');
+      if (quickExportBtn) quickExportBtn.addEventListener('click', () => this.exportSnProfile());
 
       const saveKeyBtn = hub.querySelector('#usSaveKeyBtn');
       if (saveKeyBtn) {
@@ -635,7 +703,7 @@
           hub.querySelector('#usDomMask').textContent = maskKey(val);
           this.updateSidebarForUser();
           const msg = hub.querySelector('#usSaveKeyMsg');
-          msg.textContent = '✓ Key im Browser-DOM aktualisiert';
+          msg.textContent = '✓ Key aktiv';
           setTimeout(() => { msg.textContent = ''; }, 2000);
         });
       }
@@ -652,33 +720,29 @@
       }
 
       const exportBtn = hub.querySelector('#usExportProfileBtn');
-      if (exportBtn) {
-        exportBtn.addEventListener('click', () => {
-          let chatSessions = [];
-          try { chatSessions = JSON.parse(localStorage.getItem('lyra_chat_sessions') || '[]'); } catch (e) {}
-          const profile = {
-            version: 1,
-            exportedAt: new Date().toISOString(),
-            username: this.user.username,
-            preferredName: localStorage.getItem(LS_NAME) || '',
-            apiKey: localStorage.getItem(LS_KEY) || '',
-            model: localStorage.getItem('gemini_model') || 'gemini-3.5-flash-lite',
-            activeCompanion: localStorage.getItem('active_companion') || 'lyra',
-            language: localStorage.getItem('lyra_language') || 'de',
-            chatSessions
-          };
-          const blob = new Blob([JSON.stringify(profile, null, 2)], { type: 'application/json' });
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = `${this.user.username}.snprofile`;
-          a.click();
+      if (exportBtn) exportBtn.addEventListener('click', () => this.exportSnProfile());
+
+      const importInput = hub.querySelector('#usImportProfileInput');
+      if (importInput) {
+        importInput.addEventListener('change', async () => {
+          const file = importInput.files?.[0];
+          const msg = hub.querySelector('#usProfileTransferMsg');
+          if (!file) return;
+          try {
+            await this.importSnProfileFile(file);
+            this.updateSidebarForUser();
+            msg.textContent = '✓ Profil geladen — lade Seite neu...';
+            setTimeout(() => window.location.reload(), 900);
+          } catch (e) {
+            alert('Ungültige .snprofile-Datei.');
+          }
         });
       }
 
       const wipeBtn = hub.querySelector('#usWipeBtn');
       if (wipeBtn) {
         wipeBtn.addEventListener('click', async () => {
-          if (!confirm('Alle lokalen Browser-Daten (API-Key, Anrede, Chatverlauf) löschen und abmelden?')) return;
+          if (!confirm('Alle lokalen Browser-Daten (API-Key, Anrede, Bio, Chatverlauf) löschen und abmelden?')) return;
           try { localStorage.clear(); } catch (e) {}
           try { sessionStorage.clear(); } catch (e) {}
           await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
@@ -696,6 +760,7 @@
       const filterEl = hub.querySelector('#snAdminRoleFilter');
       const statsEl = hub.querySelector('#snAdminStatsGrid');
       const listEl = hub.querySelector('#snAdminUserList');
+      const demoBtn = hub.querySelector('#snCreateDemoUserBtn');
 
       const loadUsers = async () => {
         const q = encodeURIComponent(searchEl.value.trim());
@@ -718,7 +783,7 @@
               <div class="sn-admin-identity">
                 <span class="sn-avatar">${escapeHtml((u.username || 'U').slice(0, 2).toUpperCase())}</span>
                 <div>
-                  <strong>${escapeHtml(u.username)}</strong>
+                  <strong>${escapeHtml(u.username)} ${u.id === this.user.id ? '<span class="sn-role-badge role-admin">Du</span>' : ''}</strong>
                   <small>${escapeHtml(u.id)} · ${u.used_mb || 0} MB belegt</small>
                 </div>
               </div>
@@ -736,22 +801,10 @@
             </div>
 
             <div class="sn-switch-grid">
-              <label class="sn-switch-item">
-                <span>Eigener KI-Key (BYOK)</span>
-                <input type="checkbox" class="adm-byok" ${u.require_byok ? 'checked' : ''}>
-              </label>
-              <label class="sn-switch-item">
-                <span>Jellyfin lesen</span>
-                <input type="checkbox" class="adm-jf" ${u.perm_jellyfin_read ? 'checked' : ''}>
-              </label>
-              <label class="sn-switch-item">
-                <span>Navidrome lesen</span>
-                <input type="checkbox" class="adm-nd" ${u.perm_navidrome_read ? 'checked' : ''}>
-              </label>
-              <label class="sn-switch-item">
-                <span>MeTube Downloads</span>
-                <input type="checkbox" class="adm-mt" ${u.perm_downloader_queue ? 'checked' : ''}>
-              </label>
+              <label class="sn-switch-item"><span>Eigener KI-Key (BYOK)</span><input type="checkbox" class="adm-byok" ${u.require_byok ? 'checked' : ''}></label>
+              <label class="sn-switch-item"><span>Jellyfin lesen</span><input type="checkbox" class="adm-jf" ${u.perm_jellyfin_read ? 'checked' : ''}></label>
+              <label class="sn-switch-item"><span>Navidrome lesen</span><input type="checkbox" class="adm-nd" ${u.perm_navidrome_read ? 'checked' : ''}></label>
+              <label class="sn-switch-item"><span>MeTube Downloads</span><input type="checkbox" class="adm-mt" ${u.perm_downloader_queue ? 'checked' : ''}></label>
             </div>
 
             <div class="sn-admin-card-foot">
@@ -807,16 +860,24 @@
 
           card.querySelector('.adm-del-btn').addEventListener('click', async () => {
             if (!confirm('Diesen User wirklich löschen?')) return;
-            const r = await fetch(`/api/admin/users/${encodeURIComponent(uid)}`, {
-              method: 'DELETE',
-              credentials: 'same-origin'
-            });
+            const r = await fetch(`/api/admin/users/${encodeURIComponent(uid)}`, { method: 'DELETE', credentials: 'same-origin' });
             const d = await r.json();
             if (!r.ok) return alert(d.error || 'Fehler');
             await loadUsers();
           });
         });
       };
+
+      if (demoBtn) {
+        demoBtn.addEventListener('click', async () => {
+          const r = await fetch('/api/admin/demo-user', { method: 'POST', credentials: 'same-origin' });
+          const d = await r.json();
+          if (r.ok) {
+            if (!d.created) alert('Demo-User existiert bereits (demo-user / demo1234).');
+            await loadUsers();
+          }
+        });
+      }
 
       searchEl.addEventListener('input', loadUsers);
       filterEl.addEventListener('change', loadUsers);

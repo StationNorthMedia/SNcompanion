@@ -882,6 +882,7 @@ function getLocalScenarioResponse(prompt, companion = 'lyra') {
         const headerApiKey = String(req.headers['x-user-api-key'] || '').trim();
         const clientApiKey = headerApiKey || String(payload.apiKey || '').trim();
         const preferredName = String(req.headers['x-user-preferred-name'] || payload.preferredName || '').trim().slice(0, 60);
+        const userBio = String(req.headers['x-user-bio'] || payload.userBio || '').trim().slice(0, 500);
 
         if (authUser && authUser.require_byok && !clientApiKey) {
           res.writeHead(403, { 'Content-Type': 'application/json' });
@@ -994,7 +995,8 @@ Wenn der Nutzer dich im Gespräch bittet, einen zuvor besprochenen oder genannte
           const sid = authUser ? authUser.id : (sessionKeys.getSessionId(req) || 'default');
           const integrationCtx = await getIntegrationContextForChat(STORAGE_DIR, sid, prompt, history, navExtra);
           const nameHint = preferredName ? `\n\nNUTZER-ANREDE: Sprich den Nutzer im Gespräch freundlich mit "${preferredName}" an.` : '';
-          let dynamicInstruction = systemInstruction + nameHint + getMemoryPromptBlock(STORAGE_DIR, sid) + integrationCtx;
+          const bioHint = userBio ? `\n\nÜBER DEN NUTZER (Persönlicher Kontext): ${userBio}` : '';
+          let dynamicInstruction = systemInstruction + nameHint + bioHint + getMemoryPromptBlock(STORAGE_DIR, sid) + integrationCtx;
           if (snMatch) {
             dynamicInstruction += `\n\n[AUTHENTISCHES HINTERGRUNDWISSEN AUS DEM STATION NORTH MASTER-LEXIKON:\nTyp: ${snMatch.type}\nTitel: ${snMatch.title}\nInhalt: ${snMatch.text.slice(0, 600)}\nVerwende diese Details sehr gerne in deiner Antwort, um Lyras tiefes Insider-Wissen über Station North, Manjaro Lounge und die Musik zu zeigen!]`;
           }

@@ -86,6 +86,12 @@ async function handleAuthRoutes(req, res, { userStore }) {
       return true;
     }
 
+    if (p === '/api/admin/demo-user' && req.method === 'POST') {
+      const created = userStore.ensureDemoUser();
+      sendJson(res, 200, { ok: true, created: Boolean(created), stats: userStore.getStats() });
+      return true;
+    }
+
     const patchMatch = p.match(/^\/api\/admin\/users\/([^/]+)$/);
     if (patchMatch && req.method === 'PATCH') {
       const targetId = decodeURIComponent(patchMatch[1]);
