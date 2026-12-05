@@ -366,11 +366,205 @@
     return tr('role_wildcard');
   }
 
+  class LandingCompanionAnimator {
+    constructor() {
+      this.sprites = {};
+      this.rafId = null;
+      this.audio = null;
+      this.audioCtx = null;
+      this.analyser = null;
+      this.freqData = null;
+      this.speakingId = null;
+      this.smoke = [];
+    }
+
+    async loadCompanion(cid) {
+      if (this.sprites[cid]) return this.sprites[cid];
+      try {
+        const meta = await fetch(`/companions/${cid}/companion.json`).then(r => r.json());
+        const loadImg = (src) => new Promise((res) => {
+          if (!src) return res(null);
+          const img = new Image();
+          img.onload = () => res(img);
+          img.onerror = () => res(null);
+          img.src = `/companions/${cid}/${src}`;
+        });
+        const [base, blink, v1, v2, v3, v4] = await Promise.all([
+          loadImg('base/avatar.png'),
+          loadImg(meta.features?.eyes?.src),
+          loadImg(meta.features?.mouth?.visemes?.[1]),
+          loadImg(meta.features?.mouth?.visemes?.[2]),
+          loadImg(meta.features?.mouth?.visemes?.[3]),
+          loadImg(meta.features?.mouth?.visemes?.[4])
+        ]);
+        this.sprites[cid] = {
+          meta,
+          base,
+          blink,
+          visemes: [null, v1, v2, v3, v4],
+          nextBlinkAt: performance.now() + 1200 + Math.random() * 2800,
+          blinkUntil: 0
+        };
+        return this.sprites[cid];
+      } catch (e) {
+        return null;
+      }
+    }
+
+    start(page) {
+      this.stop();
+      const ids = ['lyra', 'the_boss', 'the_queen'];
+      Promise.all(ids.map(id => this.loadCompanion(id)));
+
+      const tick = (now) => {
+        if (!page || !page.classList.contains('open')) {
+          this.rafId = null;
+          return;
+        }
+        let amp = 0;
+        if (this.speakingId && this.audio && !this.audio.paused) {
+          if (this.analyser && this.freqData) {
+            this.analyser.getByteFrequencyData(this.freqData);
+            let sum = 0;
+            for (let i = 0; i < 16; i++) sum += this.freqData[i];
+            amp = sum / (16 * 255);
+          } else {
+            amp = 0.25 + 0.2 * Math.abs(Math.sin(now / 95));
+          }
+        }
+
+        for (const cid of ids) {
+          const canvas = page.querySelector(`canvas[data-comp-canvas="${cid}"]`);
+          const sp = this.sprites[cid];
+          if (!canvas || !sp || !sp.base) continue;
+          const ctx = canvas.getContext('2d');
+          const cw = canvas.width;
+          const ch = canvas.height;
+          ctx.clearRect(0, 0, cw, ch);
+
+          // Crop center-top portrait region from 1376x768 sprite
+          const iw = sp.base.width;
+          const ih = sp.base.height;
+          const cropW = ih * (cw / ch);
+          const sx = Math.max(0, (iw - cropW) / 2);
+          const scaleX = cw / cropW;
+          const scaleY = ch / ih;
+
+          ctx.drawImage(sp.base, sx, 0, cropW, ih, 0, 0, cw, ch);
+
+          // Blink
+          if (now >= sp.nextBlinkAt) {
+            sp.blinkUntil = now + 140;
+            sp.nextBlinkAt = now + 2400 + Math.random() * 3200;
+          }
+          if (now < sp.blinkUntil && sp.blink && sp.meta.features?.eyes) {
+            const ef = sp.meta.features.eyes;
+            const dx = (ef.xPct * iw - sx) * scaleX;
+            const dy = ef.yPct * ih * scaleY;
+            ctx.drawImage(sp.blink, dx, dy, ef.wPct * iw * scaleX, ef.hPct * ih * scaleY);
+          }
+
+          // Mouth viseme while speaking
+          if (this.speakingId === cid && amp > 0.04 && sp.meta.features?.mouth) {
+            const mf = sp.meta.features.mouth;
+            const vIdx = amp > 0.42 ? 4 : amp > 0.28 ? 3 : amp > 0.14 ? 2 : 1;
+            const vImg = sp.visemes[vIdx];
+            if (vImg) {
+              const dx = (mf.xPct * iw - sx) * scaleX;
+              const dy = mf.yPct * ih * scaleY;
+              ctx.drawImage(vImg, dx, dy, mf.wPct * iw * scaleX, mf.hPct * ih * scaleY);
+            }
+          }
+
+          // Cigarette smoke for The Boss
+          if (cid === 'the_boss' && sp.meta.features?.cigarette) {
+            const cf = sp.meta.features.cigarette;
+            const tipX = (cf.tipXPct * iw - sx) * scaleX;
+            const tipY = cf.tipYPct * ih * scaleY;
+            if (Math.random() < 0.35) {
+              this.smoke.push({
+                x: tipX + (Math.random() - 0.5) * 2,
+                y: tipY,
+                vx: -0.18 + (Math.random() - 0.5) * 0.25,
+                vy: -0.55 - Math.random() * 0.45,
+                r: 2.2 + Math.random() * 2,
+                alpha: 0.45,
+                life: 0,
+                max: 42 + Math.random() * 20
+              });
+            }
+            for (let i = this.smoke.length - 1; i >= 0; i--) {
+              const p = this.smoke[i];
+              p.life++;
+              if (p.life >= p.max) { this.smoke.splice(i, 1); continue; }
+              p.x += p.vx + Math.sin(now / 190 + i) * 0.12;
+              p.y += p.vy;
+              const prog = p.life / p.max;
+              ctx.fillStyle = `rgba(180, 195, 214, ${(p.alpha * (1 - prog)).toFixed(2)})`;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r + prog * 4.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+        this.rafId = requestAnimationFrame(tick);
+      };
+      this.rafId = requestAnimationFrame(tick);
+    }
+
+    stopAudio() {
+      if (this.audio) {
+        try { this.audio.pause(); this.audio.currentTime = 0; } catch (e) {}
+      }
+      this.speakingId = null;
+    }
+
+    stop() {
+      this.stopAudio();
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+    }
+
+    playWelcome(cid, lang) {
+      this.stopAudio();
+      this.speakingId = cid;
+      const audio = new Audio(`/companions/${cid}/sfx/welcome_${lang}.mp3`);
+      this.audio = audio;
+      try {
+        if (!this.audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.audioCtx = new AC();
+        }
+        if (this.audioCtx) {
+          if (this.audioCtx.state === 'suspended') this.audioCtx.resume().catch(() => {});
+          const src = this.audioCtx.createMediaElementSource(audio);
+          const analyser = this.audioCtx.createAnalyser();
+          analyser.fftSize = 64;
+          src.connect(analyser);
+          analyser.connect(this.audioCtx.destination);
+          this.analyser = analyser;
+          this.freqData = new Uint8Array(analyser.frequencyBinCount);
+        }
+      } catch (e) {
+        this.analyser = null;
+      }
+      audio.addEventListener('ended', () => {
+        if (this.speakingId === cid) this.speakingId = null;
+      });
+      audio.play().catch(() => {
+        if (this.speakingId === cid) this.speakingId = null;
+      });
+    }
+  }
+
   class AuthPortal {
     constructor() {
       this.user = null;
       this.activeHubTab = 'profile';
       this.activeLandingTab = 'login';
+      this.animator = new LandingCompanionAnimator();
       this.settingsNodesDetached = false;
       this.savedSettingsBody = null;
       this.savedSettingsFooter = null;
@@ -523,6 +717,7 @@
     }
 
     hideAuthLanding() {
+      this.animator.stop();
       const page = document.getElementById('snAuthOverlay');
       if (page) page.classList.remove('open');
     }
@@ -550,21 +745,21 @@
 
             <div class="sn-companion-showcase">
               <div class="sn-comp-card ${chosenComp === 'lyra' ? 'active' : ''}" data-pick-comp="lyra">
-                <img src="/companions/lyra/preview.png" alt="Lyra North">
+                <canvas class="sn-comp-canvas" data-comp-canvas="lyra" width="240" height="320"></canvas>
                 <div class="sn-comp-meta">
                   <strong>Lyra North</strong>
                   <span>${escapeHtml(tr('comp_lyra_role'))}</span>
                 </div>
               </div>
               <div class="sn-comp-card ${chosenComp === 'the_boss' ? 'active' : ''}" data-pick-comp="the_boss">
-                <img src="/companions/the_boss/preview.png" alt="The Boss">
+                <canvas class="sn-comp-canvas" data-comp-canvas="the_boss" width="240" height="320"></canvas>
                 <div class="sn-comp-meta">
                   <strong>The Boss</strong>
                   <span>${escapeHtml(tr('comp_boss_role'))}</span>
                 </div>
               </div>
               <div class="sn-comp-card ${chosenComp === 'the_queen' ? 'active' : ''}" data-pick-comp="the_queen">
-                <img src="/companions/the_queen/preview.png" alt="The Queen">
+                <canvas class="sn-comp-canvas" data-comp-canvas="the_queen" width="240" height="320"></canvas>
                 <div class="sn-comp-meta">
                   <strong>The Queen</strong>
                   <span>${escapeHtml(tr('comp_queen_role'))}</span>
@@ -679,10 +874,13 @@
         </div>
       `;
 
+      this.animator.start(page);
+
       page.querySelectorAll('[data-pick-comp]').forEach(card => {
         card.addEventListener('click', () => {
           this.selectedLandingCompanion = card.dataset.pickComp;
           page.querySelectorAll('[data-pick-comp]').forEach(c => c.classList.toggle('active', c === card));
+          this.animator.playWelcome(card.dataset.pickComp, window.snGetLang());
         });
       });
 

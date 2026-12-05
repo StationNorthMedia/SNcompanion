@@ -3067,7 +3067,7 @@ html, body {
   border-color: var(--nord8, #88c0d0);
   box-shadow: 0 0 0 2px rgba(136, 192, 208, 0.28), 0 12px 26px rgba(0, 0, 0, 0.35);
 }
-.sn-comp-card img {
+.sn-comp-card img, .sn-comp-canvas {
   width: 100%;
   aspect-ratio: 3 / 4;
   object-fit: cover;
