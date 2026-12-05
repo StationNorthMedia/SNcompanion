@@ -280,7 +280,6 @@
             this.videoEl.play().catch(() => {});
           }
         }
-        this.startTvWatchdog();
       } else {
         this.videoEl.style.display = 'none';
         radioVis.style.display = 'flex';
@@ -290,33 +289,6 @@
         this.audioEl.play().catch(() => {});
       }
       return ch;
-    }
-
-    startTvWatchdog() {
-      if (this._watchdogTimer) clearInterval(this._watchdogTimer);
-      let lastTime = -1;
-      let stallCount = 0;
-      this._watchdogTimer = setInterval(() => {
-        if (!this.isPlaying || this.currentChannel?.type !== 'tv' || !this.videoEl) return;
-        if (this.videoEl.paused && !this.userPaused) {
-          this.videoEl.play().catch(() => {});
-          return;
-        }
-        const cur = this.videoEl.currentTime || 0;
-        if (Math.abs(cur - lastTime) < 0.05) {
-          stallCount++;
-          if (stallCount === 2 && this.hls) {
-            try { this.hls.startLoad(); } catch (e) {}
-            this.videoEl.play().catch(() => {});
-          } else if (stallCount >= 3) {
-            stallCount = 0;
-            this.playChannel(this.currentChannel);
-          }
-        } else {
-          stallCount = 0;
-        }
-        lastTime = cur;
-      }, 2000);
     }
 
     stopMediaElements() {
