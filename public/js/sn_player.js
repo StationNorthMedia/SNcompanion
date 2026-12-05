@@ -187,6 +187,16 @@
       handle.addEventListener('pointercancel', endDrag);
     }
 
+    logTv(event, data = {}) {
+      try {
+        fetch('/api/log_event', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ category: 'tv_player', event, ...data })
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
     async loadHlsLibrary() {
       if (window.Hls) return true;
       return new Promise((resolve) => {
@@ -301,7 +311,41 @@
             });
           });
         };
-        if (this.videoEl.canPlayType('application/vnd.apple.mpegurl')) {
+        this.logTv('tv_start', { url: streamUrl, id: ch.id });
+        if (typeof window.Hls !== 'undefined' && window.Hls.isSupported()) {
+          this.hls = new window.Hls();
+          this.hls.loadSource(streamUrl);
+          this.hls.attachMedia(this.videoEl);
+          this.hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+            this.logTv('tv_manifest_parsed', { id: ch.id });
+            tryPlay();
+          });
+          this.hls.on(window.Hls.Events.ERROR, (event, data) => {
+            if (!data) return;
+            this.logTv('tv_hls_error', { fatal: Boolean(data.fatal), type: data.type, details: data.details });
+            if (!data.fatal) {
+              if (data.details === window.Hls.ErrorDetails.BUFFER_STALLED_ERROR && this.hls.liveSyncPosition) {
+                try {
+                  if (this.videoEl.currentTime < this.hls.liveSyncPosition - 2) {
+                    this.videoEl.currentTime = this.hls.liveSyncPosition;
+                  }
+                } catch (e) {}
+              }
+              return;
+            }
+            if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) {
+              this.hls.startLoad();
+            } else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) {
+              this.hls.recoverMediaError();
+            } else {
+              setTimeout(() => {
+                if (this.isPlaying && this.currentChannel?.id === ch.id) {
+                  this.playChannel(ch);
+                }
+              }, 800);
+            }
+          });
+        } else if (this.videoEl.canPlayType('application/vnd.apple.mpegurl')) {
           this.videoEl.src = streamUrl;
           tryPlay();
         } else {
@@ -310,33 +354,7 @@
             this.hls = new window.Hls();
             this.hls.loadSource(streamUrl);
             this.hls.attachMedia(this.videoEl);
-            this.hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
-              tryPlay();
-            });
-            this.hls.on(window.Hls.Events.ERROR, (event, data) => {
-              if (!data) return;
-              if (!data.fatal) {
-                if (data.details === window.Hls.ErrorDetails.BUFFER_STALLED_ERROR && this.hls.liveSyncPosition) {
-                  try {
-                    if (this.videoEl.currentTime < this.hls.liveSyncPosition - 2) {
-                      this.videoEl.currentTime = this.hls.liveSyncPosition;
-                    }
-                  } catch (e) {}
-                }
-                return;
-              }
-              if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) {
-                this.hls.startLoad();
-              } else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) {
-                this.hls.recoverMediaError();
-              } else {
-                setTimeout(() => {
-                  if (this.isPlaying && this.currentChannel?.id === ch.id) {
-                    this.playChannel(ch);
-                  }
-                }, 800);
-              }
-            });
+            this.hls.on(window.Hls.Events.MANIFEST_PARSED, () => tryPlay());
           } else {
             this.videoEl.src = streamUrl;
             this.videoEl.play().catch(() => {});
@@ -369,7 +387,6 @@
       if (this.videoEl) {
         this.videoEl.pause();
         this.videoEl.removeAttribute('src');
-        try { this.videoEl.load(); } catch (e) {}
       }
     }
 
