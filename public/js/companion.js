@@ -83,7 +83,7 @@ class CompanionEngine {
 
     // Kapselung: Companion-Pakete werden dynamisch aus /api/companions geladen
     this.packages = {};
-    const savedComp = localStorage.getItem('active_companion') || 'lyra';
+    const savedComp = localStorage.getItem(window.snKey ? window.snKey('active_companion') : 'active_companion') || 'lyra';
     this.currentCompanionId = savedComp;
     this.companionPackage = new CompanionPackage({ id: savedComp });
     this.scenes = {};
@@ -122,10 +122,10 @@ class CompanionEngine {
     this.synth = window.speechSynthesis;
     this.voice = null;
     this.autoSpeak = true;
-    let storedModel = localStorage.getItem('gemini_model') || 'gemini-3.5-flash-lite';
+    let storedModel = localStorage.getItem(window.snKey ? window.snKey('gemini_model') : 'gemini_model') || 'gemini-3.5-flash-lite';
     if (storedModel.includes('1.5') || storedModel.includes('2.0') || storedModel.includes('2.5') || storedModel === 'gemini-3.5-flash') {
       storedModel = 'gemini-3.5-flash-lite';
-      localStorage.setItem('gemini_model', storedModel);
+      localStorage.setItem(window.snKey ? window.snKey('gemini_model') : 'gemini_model', storedModel);
     }
     this.model = storedModel;
     localStorage.removeItem('gemini_api_key');
@@ -144,9 +144,9 @@ class CompanionEngine {
     const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
     const urlLang = urlParams ? urlParams.get('lang') : null;
     const browserDefaultLang = (typeof navigator !== 'undefined' && (navigator.language || '').toLowerCase().startsWith('en')) ? 'en' : 'de';
-    this.currentLanguage = urlLang || localStorage.getItem('lyra_language') || browserDefaultLang;
+    this.currentLanguage = urlLang || localStorage.getItem(window.snKey ? window.snKey('lyra_language') : 'lyra_language') || browserDefaultLang;
     this.i18nData = {};
-    this.showDemoChats = localStorage.getItem('lyra_show_demo_chats') !== 'false';
+    this.showDemoChats = localStorage.getItem(window.snKey ? window.snKey('lyra_show_demo_chats') : 'lyra_show_demo_chats') !== 'false';
 
     // Companion-Aufgaben (Proaktive Agenten-Workflows)
     this.tasks = [];
@@ -235,7 +235,7 @@ class CompanionEngine {
   async applyLanguage(newLang) {
     if (newLang) {
       this.currentLanguage = newLang;
-      localStorage.setItem('lyra_language', this.currentLanguage);
+      localStorage.setItem(window.snKey ? window.snKey('lyra_language') : 'lyra_language', this.currentLanguage);
     }
     await this.loadLocale(this.currentLanguage);
 
@@ -352,7 +352,7 @@ class CompanionEngine {
         this.serverConfigured = Boolean(cap.configured);
         if (cap.model) {
           this.model = cap.model;
-          localStorage.setItem('gemini_model', this.model);
+          localStorage.setItem(window.snKey ? window.snKey('gemini_model') : 'gemini_model', this.model);
         }
         this.updateModelStatus(this.serverConfigured);
       }
@@ -564,7 +564,7 @@ class CompanionEngine {
   loadTasks() {
     let stored = null;
     try {
-      stored = localStorage.getItem('lyra_companion_tasks');
+      stored = localStorage.getItem(window.snKey ? window.snKey('lyra_companion_tasks') : 'lyra_companion_tasks');
       if (stored) {
         this.tasks = JSON.parse(stored);
       } else {
@@ -575,13 +575,13 @@ class CompanionEngine {
     }
 
     // Standard-Demo-Aufgaben nur ein einziges Mal beim allerersten Besuch anlegen
-    const initialized = localStorage.getItem('lyra_tasks_initialized') === '1';
+    const initialized = localStorage.getItem(window.snKey ? window.snKey('lyra_tasks_initialized') : 'lyra_tasks_initialized') === '1';
     if (stored === null && !initialized) {
       this.tasks = this.getDefaultTasks();
       this.saveTasks();
-      try { localStorage.setItem('lyra_tasks_initialized', '1'); } catch (e) {}
+      try { localStorage.setItem(window.snKey ? window.snKey('lyra_tasks_initialized') : 'lyra_tasks_initialized', '1'); } catch (e) {}
     } else if (!initialized) {
-      try { localStorage.setItem('lyra_tasks_initialized', '1'); } catch (e) {}
+      try { localStorage.setItem(window.snKey ? window.snKey('lyra_tasks_initialized') : 'lyra_tasks_initialized', '1'); } catch (e) {}
     }
 
     this.renderTaskList();
@@ -589,7 +589,7 @@ class CompanionEngine {
 
   saveTasks() {
     try {
-      localStorage.setItem('lyra_companion_tasks', JSON.stringify(this.tasks));
+      localStorage.setItem(window.snKey ? window.snKey('lyra_companion_tasks') : 'lyra_companion_tasks', JSON.stringify(this.tasks));
     } catch (e) {}
   }
 
@@ -914,7 +914,7 @@ class CompanionEngine {
   loadSessions() {
     let hasStored = false;
     try {
-      const stored = localStorage.getItem('lyra_chat_sessions');
+      const stored = localStorage.getItem(window.snKey ? window.snKey('lyra_chat_sessions') : 'lyra_chat_sessions');
       if (stored !== null) {
         this.sessions = JSON.parse(stored);
         hasStored = true;
@@ -1044,7 +1044,7 @@ class CompanionEngine {
 
   saveSessions() {
     try {
-      localStorage.setItem('lyra_chat_sessions', JSON.stringify(this.sessions));
+      localStorage.setItem(window.snKey ? window.snKey('lyra_chat_sessions') : 'lyra_chat_sessions', JSON.stringify(this.sessions));
     } catch (e) {}
   }
 
@@ -1782,7 +1782,7 @@ class CompanionEngine {
       clearHistoryBtn.addEventListener('click', () => {
         if (confirm('Möchtest du alle bisherigen Unterhaltungen wirklich löschen und von vorne beginnen?')) {
           this.sessions = [];
-          localStorage.removeItem('lyra_chat_sessions');
+          localStorage.removeItem(window.snKey ? window.snKey('lyra_chat_sessions') : 'lyra_chat_sessions');
           this.createNewSession('Neuer Chat');
           this.switchScene('persona_casual', null);
         }
@@ -1882,7 +1882,7 @@ class CompanionEngine {
           if (modelSelect && data.model) {
             modelSelect.value = data.model;
           }
-                    localStorage.setItem('gemini_model', this.model);
+                    localStorage.setItem(window.snKey ? window.snKey('gemini_model') : 'gemini_model', this.model);
           fetch('/api/save_config', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1960,7 +1960,7 @@ class CompanionEngine {
       saveSettingsBtn.addEventListener('click', async () => {
         this.apiKey = apiKeyInput ? apiKeyInput.value.trim() : '';
         this.model = modelSelect ? modelSelect.value : (this.model || 'gemini-3.5-flash-lite');
-                localStorage.setItem('gemini_model', this.model);
+                localStorage.setItem(window.snKey ? window.snKey('gemini_model') : 'gemini_model', this.model);
         fetch('/api/save_config', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1969,7 +1969,7 @@ class CompanionEngine {
 
         if (languageSelect && languageSelect.value !== this.currentLanguage) {
           this.currentLanguage = languageSelect.value;
-          localStorage.setItem('lyra_language', this.currentLanguage);
+          localStorage.setItem(window.snKey ? window.snKey('lyra_language') : 'lyra_language', this.currentLanguage);
           await this.applyLanguage();
         }
 
@@ -1977,7 +1977,7 @@ class CompanionEngine {
           const newShow = showDemoChatsToggle.checked;
           if (newShow !== this.showDemoChats) {
             this.showDemoChats = newShow;
-            localStorage.setItem('lyra_show_demo_chats', this.showDemoChats ? 'true' : 'false');
+            localStorage.setItem(window.snKey ? window.snKey('lyra_show_demo_chats') : 'lyra_show_demo_chats', this.showDemoChats ? 'true' : 'false');
             this.renderSessionList();
             if (!this.showDemoChats) {
               const current = this.sessions.find(s => s.id === this.currentSessionId);
@@ -2428,9 +2428,9 @@ class CompanionEngine {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-User-Api-Key': localStorage.getItem('sn_user_api_key') || '',
-          'X-User-Preferred-Name': localStorage.getItem('sn_preferred_name') || '',
-          'X-User-Bio': localStorage.getItem('sn_user_bio') || ''
+          'X-User-Api-Key': localStorage.getItem(window.snKey ? window.snKey('sn_user_api_key') : 'sn_user_api_key') || '',
+          'X-User-Preferred-Name': localStorage.getItem(window.snKey ? window.snKey('sn_preferred_name') : 'sn_preferred_name') || '',
+          'X-User-Bio': localStorage.getItem(window.snKey ? window.snKey('sn_user_bio') : 'sn_user_bio') || ''
         },
         body: JSON.stringify({
           prompt: text,
@@ -2439,8 +2439,8 @@ class CompanionEngine {
           coords: coords,
           model: this.model,
           companion: this.currentCompanionId,
-          preferredName: localStorage.getItem('sn_preferred_name') || '',
-          userBio: localStorage.getItem('sn_user_bio') || ''
+          preferredName: localStorage.getItem(window.snKey ? window.snKey('sn_preferred_name') : 'sn_preferred_name') || '',
+          userBio: localStorage.getItem(window.snKey ? window.snKey('sn_user_bio') : 'sn_user_bio') || ''
         })
       });
 
@@ -3558,7 +3558,7 @@ class CompanionEngine {
   setCompanion(companionId) {
     if (!this.packages || !this.packages[companionId]) return;
     this.currentCompanionId = companionId;
-    localStorage.setItem('active_companion', companionId);
+    localStorage.setItem(window.snKey ? window.snKey('active_companion') : 'active_companion', companionId);
     this.companionPackage = this.packages[companionId];
     this.scenes = this.companionPackage.scenes;
     this.scenarioChats = this.companionPackage.scenarioChats;
@@ -3897,6 +3897,8 @@ class CompanionEngine {
 }
 
 // Start Engine
-window.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', async () => {
+  if (window.snAuthReady) await window.snAuthReady;
+  if (!window.snCurrentUser) return;
   window.companionApp = new CompanionEngine();
 });

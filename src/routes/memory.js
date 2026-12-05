@@ -4,7 +4,7 @@ const { sendJson, readJsonBody } = require('../plugins/http_client');
 
 function normalizeSid(sid) {
   const s = String(sid || '').trim();
-  return /^[a-f0-9]{32}$/.test(s) ? s : 'default';
+  return /^(?:[a-f0-9]{32}|u_[a-f0-9]+)$/.test(s) ? s : 'default';
 }
 
 function getMemoryFile(storageDir, sid = 'default') {
@@ -58,14 +58,16 @@ async function handleMemoryRoutes(req, res, opts) {
   const urlObj = new URL(req.url, 'http://localhost');
   if (urlObj.pathname !== '/api/memory') return false;
 
+  const resolveSid = () => req.authUser ? req.authUser.id : (sessionKeys ? sessionKeys.ensureSessionId(req, res) : 'default');
+
   if (req.method === 'GET') {
-    const sid = sessionKeys ? sessionKeys.ensureSessionId(req, res) : 'default';
+    const sid = resolveSid();
     sendJson(res, 200, { facts: readFacts(storageDir, sid) });
     return true;
   }
 
   if (req.method === 'POST') {
-    const sid = sessionKeys ? sessionKeys.ensureSessionId(req, res) : 'default';
+    const sid = resolveSid();
     const parsed = await readJsonBody(req, res, 32 * 1024);
     if (!parsed.ok) return true;
 
@@ -81,7 +83,7 @@ async function handleMemoryRoutes(req, res, opts) {
   }
 
   if (req.method === 'DELETE') {
-    const sid = sessionKeys ? sessionKeys.ensureSessionId(req, res) : 'default';
+    const sid = resolveSid();
     const id = urlObj.searchParams.get('id');
     if (!id) {
       sendJson(res, 400, { error: 'Fact ID fehlt' });

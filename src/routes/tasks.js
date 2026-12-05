@@ -38,9 +38,10 @@ function computeInitialTargetTime(payload) {
 
 async function handleTasksRoutes(req, res, { storageDir, sessionKeys, taskScheduler }) {
   const urlObj = new URL(req.url, 'http://localhost');
+  const resolveSid = () => req.authUser ? req.authUser.id : (sessionKeys ? sessionKeys.ensureSessionId(req, res) : 'default');
 
   if (urlObj.pathname === '/api/tasks/stream' && req.method === 'GET') {
-    const sid = sessionKeys ? sessionKeys.ensureSessionId(req, res) : 'default';
+    const sid = resolveSid();
     taskScheduler.addSseClient(res, sid);
     return true;
   }
@@ -48,14 +49,14 @@ async function handleTasksRoutes(req, res, { storageDir, sessionKeys, taskSchedu
   if (urlObj.pathname !== '/api/tasks') return false;
 
   if (req.method === 'GET') {
-    const sid = sessionKeys ? sessionKeys.ensureSessionId(req, res) : 'default';
+    const sid = resolveSid();
     const tasks = readTasks(storageDir).filter(t => isTaskOwnedBySession(t, sid));
     sendJson(res, 200, { tasks });
     return true;
   }
 
   if (req.method === 'POST') {
-    const sid = sessionKeys ? sessionKeys.ensureSessionId(req, res) : 'default';
+    const sid = resolveSid();
     const parsed = await readJsonBody(req, res, 64 * 1024);
     if (!parsed.ok) return true;
 
@@ -122,7 +123,7 @@ async function handleTasksRoutes(req, res, { storageDir, sessionKeys, taskSchedu
   }
 
   if (req.method === 'DELETE') {
-    const sid = sessionKeys ? sessionKeys.ensureSessionId(req, res) : 'default';
+    const sid = resolveSid();
     const id = urlObj.searchParams.get('id');
     if (!id) {
       sendJson(res, 400, { error: 'Task ID fehlt' });

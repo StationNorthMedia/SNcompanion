@@ -4,6 +4,15 @@
   const LS_NAME = 'sn_preferred_name';
   const LS_BIO = 'sn_user_bio';
 
+  // Strikte User-Kapselung für localStorage: jeder User hat seinen eigenen Namespace sn_<userId>_<key>
+  window.snKey = function (baseKey) {
+    const uid = window.snCurrentUser && window.snCurrentUser.id ? window.snCurrentUser.id : 'anon';
+    return `sn_${uid}_${baseKey}`;
+  };
+  function uGet(k) { return localStorage.getItem(window.snKey(k)); }
+  function uSet(k, v) { localStorage.setItem(window.snKey(k), v); }
+  function uDel(k) { localStorage.removeItem(window.snKey(k)); }
+
   function maskKey(k) {
     const s = String(k || '').trim();
     if (!s) return 'Kein Key im Browser-DOM hinterlegt';
@@ -32,7 +41,7 @@
       this.settingsNodesDetached = false;
       this.savedSettingsBody = null;
       this.savedSettingsFooter = null;
-      this.init();
+      this.initDone = this.init();
     }
 
     async init() {
@@ -58,6 +67,7 @@
       } catch (e) {
         console.warn('Auth check failed:', e);
       }
+      return this.user;
     }
 
     // Einziger, einheitlicher Einstieg über das Settings-Rädchen ganz links im Footer
@@ -84,28 +94,28 @@
         btn.title = 'Konto & Einstellungen (Nicht angemeldet)';
         return;
       }
-      const pref = localStorage.getItem(LS_NAME);
-      const k = localStorage.getItem(LS_KEY);
+      const pref = uGet(LS_NAME);
+      const k = uGet(LS_KEY);
       const keyTag = k ? 'DOM-Key aktiv' : (!this.user.require_byok ? 'Server-Key' : 'Key fehlt');
       const summary = `${pref || this.user.username} · ${roleLabel(this.user.role)} · ${keyTag}`;
       if (sub) sub.textContent = summary;
       btn.title = `Konto & Einstellungen · ${summary}`;
     }
 
-    // Export / Import Helper für .snprofile
+    // Export / Import Helper für .snprofile (strikt im aktuellen User-Namespace)
     exportSnProfile() {
       let chatSessions = [];
-      try { chatSessions = JSON.parse(localStorage.getItem('lyra_chat_sessions') || '[]'); } catch (e) {}
+      try { chatSessions = JSON.parse(uGet('lyra_chat_sessions') || '[]'); } catch (e) {}
       const profile = {
         version: 2,
         exportedAt: new Date().toISOString(),
         username: this.user ? this.user.username : '',
-        preferredName: localStorage.getItem(LS_NAME) || '',
-        userBio: localStorage.getItem(LS_BIO) || '',
-        apiKey: localStorage.getItem(LS_KEY) || '',
-        model: localStorage.getItem('gemini_model') || 'gemini-3.5-flash-lite',
-        activeCompanion: localStorage.getItem('active_companion') || 'lyra',
-        language: localStorage.getItem('lyra_language') || 'de',
+        preferredName: uGet(LS_NAME) || '',
+        userBio: uGet(LS_BIO) || '',
+        apiKey: uGet(LS_KEY) || '',
+        model: uGet('gemini_model') || 'gemini-3.5-flash-lite',
+        activeCompanion: uGet('active_companion') || 'lyra',
+        language: uGet('lyra_language') || 'de',
         chatSessions
       };
       const blob = new Blob([JSON.stringify(profile, null, 2)], { type: 'application/json' });
@@ -115,18 +125,19 @@
       a.click();
     }
 
-    async importSnProfileFile(file) {
+    async importSnProfileFile(file, targetUid = null) {
       const parsed = JSON.parse(await file.text());
-      if (parsed.preferredName !== undefined) localStorage.setItem(LS_NAME, parsed.preferredName || '');
-      if (parsed.userBio !== undefined) localStorage.setItem(LS_BIO, parsed.userBio || '');
+      const kFn = (b) => targetUid ? `sn_${targetUid}_${b}` : window.snKey(b);
+      if (parsed.preferredName !== undefined) localStorage.setItem(kFn(LS_NAME), parsed.preferredName || '');
+      if (parsed.userBio !== undefined) localStorage.setItem(kFn(LS_BIO), parsed.userBio || '');
       if (parsed.apiKey !== undefined) {
-        if (parsed.apiKey) localStorage.setItem(LS_KEY, parsed.apiKey);
-        else localStorage.removeItem(LS_KEY);
+        if (parsed.apiKey) localStorage.setItem(kFn(LS_KEY), parsed.apiKey);
+        else localStorage.removeItem(kFn(LS_KEY));
       }
-      if (parsed.model) localStorage.setItem('gemini_model', parsed.model);
-      if (parsed.activeCompanion) localStorage.setItem('active_companion', parsed.activeCompanion);
-      if (parsed.language) localStorage.setItem('lyra_language', parsed.language);
-      if (parsed.chatSessions) localStorage.setItem('lyra_chat_sessions', JSON.stringify(parsed.chatSessions));
+      if (parsed.model) localStorage.setItem(kFn('gemini_model'), parsed.model);
+      if (parsed.activeCompanion) localStorage.setItem(kFn('active_companion'), parsed.activeCompanion);
+      if (parsed.language) localStorage.setItem(kFn('lyra_language'), parsed.language);
+      if (parsed.chatSessions) localStorage.setItem(kFn('lyra_chat_sessions'), JSON.stringify(parsed.chatSessions));
       return parsed;
     }
 
@@ -152,9 +163,9 @@
     }
 
     renderAuthLanding(page, activeTab = 'login') {
-      const savedKey = localStorage.getItem(LS_KEY) || '';
-      const savedName = localStorage.getItem(LS_NAME) || '';
-      const savedBio = localStorage.getItem(LS_BIO) || '';
+      const savedKey = uGet(LS_KEY) || '';
+      const savedName = uGet(LS_NAME) || '';
+      const savedBio = uGet(LS_BIO) || '';
 
       page.innerHTML = `
         <div class="sn-landing-shell">
@@ -296,7 +307,7 @@
       }
       if (copyBtn) {
         copyBtn.addEventListener('click', async () => {
-          const val = (keyInput ? keyInput.value.trim() : '') || localStorage.getItem(LS_KEY) || '';
+          const val = (keyInput ? keyInput.value.trim() : '') || uGet(LS_KEY) || '';
           if (!val) return;
           await navigator.clipboard.writeText(val).catch(() => {});
           copyBtn.textContent = 'Kopiert ✓';
@@ -320,8 +331,20 @@
         });
         const data = await res.json();
         if (!res.ok) return (errEl.textContent = data.error || 'Anmeldung fehlgeschlagen.');
-        if (prefName) localStorage.setItem(LS_NAME, prefName);
-        if (apiKey) localStorage.setItem(LS_KEY, apiKey);
+        const uid = data.user.id;
+        if (this.pendingImportProfile) {
+          const p = this.pendingImportProfile;
+          if (p.preferredName !== undefined) localStorage.setItem(`sn_${uid}_${LS_NAME}`, p.preferredName || '');
+          if (p.userBio !== undefined) localStorage.setItem(`sn_${uid}_${LS_BIO}`, p.userBio || '');
+          if (p.apiKey) localStorage.setItem(`sn_${uid}_${LS_KEY}`, p.apiKey);
+          if (p.model) localStorage.setItem(`sn_${uid}_gemini_model`, p.model);
+          if (p.activeCompanion) localStorage.setItem(`sn_${uid}_active_companion`, p.activeCompanion);
+          if (p.language) localStorage.setItem(`sn_${uid}_lyra_language`, p.language);
+          if (p.chatSessions) localStorage.setItem(`sn_${uid}_lyra_chat_sessions`, JSON.stringify(p.chatSessions));
+          this.pendingImportProfile = null;
+        }
+        if (prefName) localStorage.setItem(`sn_${uid}_${LS_NAME}`, prefName);
+        if (apiKey) localStorage.setItem(`sn_${uid}_${LS_KEY}`, apiKey);
         window.location.reload();
       };
 
@@ -353,9 +376,10 @@
           });
           const data = await res.json();
           if (!res.ok) return (errEl.textContent = data.error || 'Registrierung fehlgeschlagen.');
-          localStorage.setItem(LS_NAME, prefName);
-          if (bio) localStorage.setItem(LS_BIO, bio);
-          localStorage.setItem(LS_KEY, apiKey);
+          const uid = data.user.id;
+          localStorage.setItem(`sn_${uid}_${LS_NAME}`, prefName);
+          if (bio) localStorage.setItem(`sn_${uid}_${LS_BIO}`, bio);
+          localStorage.setItem(`sn_${uid}_${LS_KEY}`, apiKey);
           window.location.reload();
         });
       }
@@ -369,9 +393,10 @@
           errEl.textContent = '';
           if (!file) return;
           try {
-            const parsed = await this.importSnProfileFile(file);
+            const parsed = JSON.parse(await file.text());
+            this.pendingImportProfile = parsed;
             prevEl.style.display = 'block';
-            prevEl.innerHTML = `<strong>Profil geladen ✓</strong><br>Anrede: <code>${escapeHtml(parsed.preferredName || '—')}</code> · Key: <code>${escapeHtml(maskKey(parsed.apiKey))}</code><br><small>Wechsle auf „Anmelden“ und logge dich mit deinem Server-Konto ein.</small>`;
+            prevEl.innerHTML = `<strong>Profil vorgemerkt ✓</strong><br>Anrede: <code>${escapeHtml(parsed.preferredName || '—')}</code> · Key: <code>${escapeHtml(maskKey(parsed.apiKey))}</code><br><small>Wechsle auf „Anmelden“ und logge dich mit deinem Server-Konto ein – das Profil wird dann exakt diesem Konto zugewiesen.</small>`;
           } catch (e) {
             errEl.textContent = 'Ungültige .snprofile-Datei.';
           }
@@ -429,9 +454,9 @@
 
       const isAdmin = this.user.role === 'admin';
       const initials = (this.user.username || 'SN').slice(0, 2).toUpperCase();
-      const prefName = localStorage.getItem(LS_NAME) || '';
-      const userBio = localStorage.getItem(LS_BIO) || '';
-      const domKey = localStorage.getItem(LS_KEY) || '';
+      const prefName = uGet(LS_NAME) || '';
+      const userBio = uGet(LS_BIO) || '';
+      const domKey = uGet(LS_KEY) || '';
 
       let usage = { used_mb: this.user.used_mb || 0, quota_mb: this.user.storage_quota_mb || 0 };
       try {
@@ -673,10 +698,10 @@
         saveProfBtn.addEventListener('click', () => {
           const valName = hub.querySelector('#usPrefName').value.trim();
           const valBio = hub.querySelector('#usUserBio').value.trim();
-          if (valName) localStorage.setItem(LS_NAME, valName);
-          else localStorage.removeItem(LS_NAME);
-          if (valBio) localStorage.setItem(LS_BIO, valBio);
-          else localStorage.removeItem(LS_BIO);
+          if (valName) uSet(LS_NAME, valName);
+          else uDel(LS_NAME);
+          if (valBio) uSet(LS_BIO, valBio);
+          else uDel(LS_BIO);
           this.updateSidebarForUser();
           const msg = hub.querySelector('#usSaveProfileMsg');
           msg.textContent = '✓ Übernommen';
@@ -691,8 +716,8 @@
       if (saveKeyBtn) {
         saveKeyBtn.addEventListener('click', () => {
           const val = hub.querySelector('#usApiKey').value.trim();
-          if (val) localStorage.setItem(LS_KEY, val);
-          else localStorage.removeItem(LS_KEY);
+          if (val) uSet(LS_KEY, val);
+          else uDel(LS_KEY);
           hub.querySelector('#usDomMask').textContent = maskKey(val);
           this.updateSidebarForUser();
           const msg = hub.querySelector('#usSaveKeyMsg');
@@ -887,7 +912,12 @@
     }
   }
 
-  window.addEventListener('DOMContentLoaded', () => {
+  let resolveAuthReady;
+  window.snAuthReady = new Promise(res => { resolveAuthReady = res; });
+
+  window.addEventListener('DOMContentLoaded', async () => {
     window.snAuthPortal = new AuthPortal();
+    await window.snAuthPortal.initDone;
+    resolveAuthReady(window.snCurrentUser || null);
   });
 })();
