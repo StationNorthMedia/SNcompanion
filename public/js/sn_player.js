@@ -314,7 +314,17 @@
               tryPlay();
             });
             this.hls.on(window.Hls.Events.ERROR, (event, data) => {
-              if (!data || !data.fatal) return;
+              if (!data) return;
+              if (!data.fatal) {
+                if (data.details === window.Hls.ErrorDetails.BUFFER_STALLED_ERROR && this.hls.liveSyncPosition) {
+                  try {
+                    if (this.videoEl.currentTime < this.hls.liveSyncPosition - 2) {
+                      this.videoEl.currentTime = this.hls.liveSyncPosition;
+                    }
+                  } catch (e) {}
+                }
+                return;
+              }
               if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) {
                 this.hls.startLoad();
               } else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) {
@@ -359,6 +369,7 @@
       if (this.videoEl) {
         this.videoEl.pause();
         this.videoEl.removeAttribute('src');
+        try { this.videoEl.load(); } catch (e) {}
       }
     }
 
