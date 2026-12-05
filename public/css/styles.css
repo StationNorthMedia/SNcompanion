@@ -3125,3 +3125,23 @@ html, body {
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.85);
   text-align: center; padding: 0 12px;
 }
+
+/* --- Gemini API-Key Hilfe-Box im Onboarding & Konto-Hub --- */
+.sn-key-help {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(136, 192, 208, 0.08);
+  border: 1px solid rgba(136, 192, 208, 0.25);
+  font-size: 12px;
+  color: var(--nord4, #d8dee9);
+}
+.sn-key-help summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--nord8, #88c0d0);
+  list-style: none;
+}
+.sn-key-help p {
+  margin: 8px 0 4px;
+  line-height: 1.45;
+}

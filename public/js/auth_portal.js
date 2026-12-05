@@ -177,7 +177,10 @@
       adm_pw_ok: '✓ Password changed',
       adm_del_confirm: 'Really delete this user?',
       adm_no_users: 'No users found.',
-      adm_demo_exists: 'Demo users already exist (demo-wildcard & demo-guest / demo1234).'
+      adm_demo_exists: 'Demo users already exist (demo-wildcard & demo-guest / demo1234).',
+      key_help_title: '💡 Where do I get a free Gemini API key?',
+      key_help_text: 'With any normal Google account you can create a free key on Google AI Studio in 30 seconds (Free Tier, no credit card needed):',
+      key_help_btn: '🔑 Create free key at aistudio.google.com ↗'
     },
     de: {
       sidebar_account_btn: 'Konto & Einstellungen',
@@ -326,13 +329,28 @@
       adm_pw_ok: '✓ Passwort geändert',
       adm_del_confirm: 'Diesen User wirklich löschen?',
       adm_no_users: 'Keine Benutzer gefunden.',
-      adm_demo_exists: 'Demo-User existieren bereits (demo-wildcard & demo-guest / demo1234).'
+      adm_demo_exists: 'Demo-User existieren bereits (demo-wildcard & demo-guest / demo1234).',
+      key_help_title: '💡 Woher bekomme ich einen kostenlosen Gemini API-Key?',
+      key_help_text: 'Mit deinem normalen Google-Konto kannst du dir in 30 Sekunden einen kostenlosen Key auf Google AI Studio erstellen (Free Tier, komplett gratis):',
+      key_help_btn: '🔑 Kostenlosen Key auf aistudio.google.com erstellen ↗'
     }
   };
 
   function tr(key) {
     const lang = window.snGetLang();
     return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+  }
+
+  function keyHelpBoxHtml() {
+    return `
+      <details class="sn-key-help">
+        <summary>${escapeHtml(tr('key_help_title'))}</summary>
+        <p>${escapeHtml(tr('key_help_text'))}</p>
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="sn-mini-btn" style="display:inline-block; text-decoration:none; margin-top:6px;">
+          ${escapeHtml(tr('key_help_btn'))}
+        </a>
+      </details>
+    `;
   }
 
   function langSwitcherHtml(idPrefix) {
@@ -827,6 +845,7 @@
                   </div>
                   <code id="snDomPreviewKey">${escapeHtml(maskKey(savedKey))}</code>
                 </div>
+                ${keyHelpBoxHtml()}
                 <div id="snAuthError" class="sn-form-error"></div>
                 <button type="button" id="snLoginSubmitBtn" class="sn-cta-btn">${escapeHtml(tr('btn_login'))}</button>
               ` : ''}
@@ -862,6 +881,7 @@
                   <code id="snDomPreviewKey">${escapeHtml(maskKey(savedKey))}</code>
                   <small>${escapeHtml(tr('dom_note'))}</small>
                 </div>
+                ${keyHelpBoxHtml()}
                 <div id="snAuthError" class="sn-form-error"></div>
                 <button type="button" id="snRegSubmitBtn" class="sn-cta-btn">${escapeHtml(tr('btn_register'))}</button>
               ` : ''}
@@ -1222,6 +1242,7 @@
                   <button type="button" class="sn-cta-btn" id="usSaveKeyBtn" style="width:auto;">${escapeHtml(tr('btn_activate_key'))}</button>
                   <span id="usSaveKeyMsg" class="sn-toast-inline"></span>
                 </div>
+                <div style="margin-top:14px;">${keyHelpBoxHtml()}</div>
               </div>
             ` : ''}
 
