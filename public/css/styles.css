@@ -3087,13 +3087,41 @@ html, body {
   .sn-comp-meta span { font-size: 10px; }
 }
 
-/* --- Station North TV Buffer Overlay (tv.html Style) --- */
+/* --- Station North TV 3-Layer Buffer Animation (tv9.css Style) --- */
 .sn-tv-overlay {
   position: absolute; inset: 0;
-  display: flex; align-items: center; justify-content: center;
-  background: rgba(15, 20, 28, 0.55);
-  color: var(--nord8, #88c0d0);
-  font-family: var(--font-mono);
-  font-size: 13px; font-weight: 700; letter-spacing: 0.08em;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background-color: var(--nord0, #2e3440);
+  overflow: hidden;
   pointer-events: none; cursor: pointer; z-index: 4;
+}
+.sn-tv-layer {
+  position: absolute; top: 0; left: -50%; width: 200%; height: 100%;
+  mix-blend-mode: screen; pointer-events: none;
+  animation: snMoveLoop infinite alternate ease-in-out;
+}
+.sn-tv-layer-1 {
+  background: linear-gradient(90deg, rgba(136, 192, 208, 0.4) 0%, rgba(136, 192, 208, 0.4) 40%, transparent 40%, transparent 50%, rgba(136, 192, 208, 0.4) 50%, rgba(136, 192, 208, 0.4) 90%, transparent 90%);
+  animation-duration: 2.2s;
+}
+.sn-tv-layer-2 {
+  background: linear-gradient(90deg, rgba(143, 188, 187, 0.35) 0%, rgba(143, 188, 187, 0.35) 25%, transparent 25%, transparent 35%, rgba(143, 188, 187, 0.35) 35%, rgba(143, 188, 187, 0.35) 65%, transparent 65%, transparent 75%, rgba(143, 188, 187, 0.35) 75%, rgba(143, 188, 187, 0.35) 100%);
+  animation-duration: 2.8s;
+}
+.sn-tv-layer-3 {
+  background: linear-gradient(90deg, rgba(129, 161, 193, 0.3) 0%, rgba(129, 161, 193, 0.3) 30%, transparent 30%, transparent 40%, rgba(129, 161, 193, 0.3) 40%, rgba(129, 161, 193, 0.3) 80%, transparent 80%, transparent 90%, rgba(129, 161, 193, 0.3) 90%, rgba(129, 161, 193, 0.3) 100%);
+  animation-duration: 3.5s;
+}
+@keyframes snMoveLoop {
+  0% { transform: translateX(0%) scaleX(1.0); }
+  100% { transform: translateX(20%) scaleX(1.15); }
+}
+.sn-tv-overlay-text {
+  position: relative; z-index: 6;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 12px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.85);
+  text-align: center; padding: 0 12px;
 }

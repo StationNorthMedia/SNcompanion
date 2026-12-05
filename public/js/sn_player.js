@@ -59,7 +59,10 @@
         <div class="sn-player-stage" id="snPlayerStage" style="position:relative;">
           <video id="snTvVideo" playsinline controls style="display:none;"></video>
           <div id="snTvOverlay" class="sn-tv-overlay" style="display:none;">
-            <span id="snTvOverlayText">FLIPPING RECORDS...</span>
+            <div class="sn-tv-layer sn-tv-layer-1"></div>
+            <div class="sn-tv-layer sn-tv-layer-2"></div>
+            <div class="sn-tv-layer sn-tv-layer-3"></div>
+            <span id="snTvOverlayText" class="sn-tv-overlay-text">CRATE DIGGING.. FLIPPING RECORDS..</span>
           </div>
           <div id="snRadioVisual" class="sn-radio-visual" style="display:none;">
             <span class="sn-radio-eq">📻 ON AIR</span>
@@ -272,7 +275,7 @@
         const tvOverlay = this.popupEl.querySelector('#snTvOverlay');
         const tvOverlayText = this.popupEl.querySelector('#snTvOverlayText');
         if (tvOverlay && tvOverlayText) {
-          tvOverlayText.textContent = 'FLIPPING RECORDS...';
+          tvOverlayText.textContent = 'CRATE DIGGING.. FLIPPING RECORDS..';
           tvOverlay.style.pointerEvents = 'none';
           tvOverlay.style.display = 'flex';
         }
