@@ -114,7 +114,10 @@
       }
       let chatSessions = [];
       let tasks = [];
-      try { chatSessions = JSON.parse(uGet('lyra_chat_sessions') || '[]'); } catch (e) {}
+      try {
+        const rawSessions = JSON.parse(uGet('lyra_chat_sessions') || '[]');
+        chatSessions = Array.isArray(rawSessions) ? rawSessions.filter(s => s && !s.isDemo) : [];
+      } catch (e) {}
       try { tasks = JSON.parse(uGet('lyra_companion_tasks') || '[]'); } catch (e) {}
       const voiceSelect = document.getElementById('voiceSelect');
       const profile = {
