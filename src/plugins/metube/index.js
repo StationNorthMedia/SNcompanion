@@ -276,7 +276,7 @@ async function handleRoutes(req, res, urlObj, cfg) {
 async function getChatContext(cfg, promptText) {
   const t = String(promptText || '').toLowerCase();
   if (!cfg.metubeUrl) return null;
-  if (!/(metube|me\s*tube|runterladen|herunterladen|download|zieh\s+mir|als\s+mp3|als\s+musikvideo)/i.test(t)) {
+  if (!/(metube|me\s*tube|runterladen|herunterladen|download|zieh\s+mir|besorg|hol\s+mir|als\s+mp3|als\s+musikvideo|als\s+musicvideo|https?:\/\/(?:www\.|music\.)?(?:youtube\.com|youtu\.be)\/)/i.test(t)) {
     return null;
   }
   try {

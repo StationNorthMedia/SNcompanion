@@ -1107,6 +1107,18 @@ Wenn der Nutzer dich im Gespräch bittet, einen zuvor besprochenen oder genannte
                 } else if (/\[OPEN_METUBE\]/i.test(rawText)) {
                   metubeAction = { action: 'open' };
                   rawText = rawText.replace(/\[OPEN_METUBE\]/gi, '').trim();
+                } else {
+                  const ytUrlMatch = prompt.match(/(https?:\/\/(?:www\.|music\.)?(?:youtube\.com|youtu\.be)\/[^\s]+)/i);
+                  if (ytUrlMatch && /(besorg|download|runterladen|herunterladen|zieh|hol|mp3|mp4|musikvideo|musicvideo)/i.test(prompt)) {
+                    const isMp3 = /\b(mp3|audio|lied|song)\b/i.test(prompt) && !/video/i.test(prompt);
+                    const isMusicVid = /(musikvideo|musicvideo|music\s*video)/i.test(prompt);
+                    metubeAction = {
+                      action: 'add',
+                      url: ytUrlMatch[1],
+                      folder: isMp3 ? 'Audio' : (isMusicVid ? 'Musikvideos' : 'Filme'),
+                      format: isMp3 ? 'mp3' : 'mp4'
+                    };
+                  }
                 }
 
                 // Extract optional Navigation tag ([NAVIGATE:...] or hallucinated [nav_destination:...]) with fallback to pre-resolved OSM hit

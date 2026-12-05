@@ -298,13 +298,18 @@
       stopInlinePlayer();
       mtPlayerBox.style.display = 'block';
       if (mtPlayerTitle) mtPlayerTitle.textContent = `▶ ${title || filename}`;
+      if (mtStatusMsg) mtStatusMsg.textContent = '';
       if (isAudio && mtAudioPlayer) {
         mtAudioPlayer.src = streamUrl;
         mtAudioPlayer.style.display = 'block';
+        mtAudioPlayer.onerror = () => { if (mtStatusMsg) mtStatusMsg.textContent = '❌ Audio-Stream konnte nicht geladen werden.'; };
+        mtAudioPlayer.load();
         mtAudioPlayer.play().catch(() => {});
       } else if (mtVideoPlayer) {
         mtVideoPlayer.src = streamUrl;
         mtVideoPlayer.style.display = 'block';
+        mtVideoPlayer.onerror = () => { if (mtStatusMsg) mtStatusMsg.textContent = '❌ Video-Stream konnte nicht geladen werden.'; };
+        mtVideoPlayer.load();
         mtVideoPlayer.play().catch(() => {});
       }
     };
