@@ -137,13 +137,22 @@ async function handleRoutes(req, res, urlObj, cfg) {
 async function getChatContext(cfg, promptText, history = []) {
   const t = String(promptText || '').toLowerCase();
   if (!cfg.jellyfinUrl || !cfg.jellyfinApiKey) return null;
-  if (!/(jellyfin|jelly\s*finn|jelly\s*film|jenny\s*fin(?:den)?|videodatenbank|mediathek|film|filme|serie|serien|ordner|genre|vorschlag|empfehl|gucken|schauen|abend)/i.test(t)) {
+  if (!/(jellyfin|jelly\s*finn|jelly\s*film|jenny\s*fin(?:den)?|navigon|videodatenbank|mediathek|film|filme\d*|serie|serien|ordner|genre|vorschlag|empfehl|gucken|schauen|abend)/i.test(t)) {
     return null;
   }
 
   const recentHistoryText = Array.isArray(history)
     ? history.slice(-4).map(m => String(m && m.text ? m.text : '')).join(' ').toLowerCase()
     : '';
+
+  const normalizeFolderKey = (s) => String(s || '')
+    .toLowerCase()
+    .replace(/\beins\b/g, '1')
+    .replace(/\bzwei\b/g, '2')
+    .replace(/\bdrei\b/g, '3')
+    .replace(/\bvier\b/g, '4')
+    .replace(/\bfünf\b/g, '5')
+    .replace(/[^a-z0-9äöüß]/g, '');
 
   try {
     const authHeaders = { Authorization: `MediaBrowser Token="${cfg.jellyfinApiKey}"` };
@@ -159,20 +168,33 @@ async function getChatContext(cfg, promptText, history = []) {
     const matchedGenre = genres.find(g => t.includes(g.toLowerCase()));
 
     const sortedFolders = [...folderObjects].sort((a, b) => b.name.length - a.name.length);
-    const matchFolderIn = (text) => sortedFolders.find(f => {
-      const escaped = f.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      return new RegExp(`(?:^|\\b)${escaped}(?:\\b|$)`, 'i').test(text);
-    });
+    const matchFolderIn = (text) => {
+      const normText = normalizeFolderKey(text);
+      const exact = sortedFolders.find(f => {
+        const escaped = f.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return new RegExp(`(?:^|\\b)${escaped}(?:\\b|$)`, 'i').test(text)
+          || normText.includes(normalizeFolderKey(f.name));
+      });
+      if (exact) return exact;
+      if (/\b(erste[nr]?|1\.)\s+ordner\b/i.test(text) && folderObjects[0]) return folderObjects[0];
+      if (/\b(zweite[nr]?|2\.)\s+ordner\b/i.test(text) && folderObjects[1]) return folderObjects[1];
+      if (/\b(dritte[nr]?|3\.)\s+ordner\b/i.test(text) && folderObjects[2]) return folderObjects[2];
+      return null;
+    };
 
     let matchedFolder = null;
-    if (/(ordner|verzeichnis|kategorie|mediathek)/i.test(t) || sortedFolders.some(f => f.name.toLowerCase() !== 'filme' && t.includes(f.name.toLowerCase()))) {
+    if (/(ordner|verzeichnis|kategorie|mediathek)/i.test(t) || sortedFolders.some(f => f.name.toLowerCase() !== 'filme' && normalizeFolderKey(t).includes(normalizeFolderKey(f.name)))) {
       matchedFolder = matchFolderIn(t) || matchFolderIn(recentHistoryText);
     } else if (/(diesem ordner|im ordner|den ordner)/i.test(t)) {
       matchedFolder = matchFolderIn(recentHistoryText);
     }
 
     const parentParam = matchedFolder ? `&ParentId=${encodeURIComponent(matchedFolder.id)}` : '';
-    const searchTerms = matchedGenre ? [] : extractJellyfinSearchTerms(promptText);
+    const wantsNewest = /(neu|neuest|aktuell|zuletzt|frisch|latest|recent)/i.test(t);
+    const folderTokens = matchedFolder ? new Set([normalizeFolderKey(matchedFolder.name), ...matchedFolder.name.toLowerCase().split(/\s+/)]) : new Set();
+    const searchTerms = (matchedGenre || wantsNewest)
+      ? []
+      : extractJellyfinSearchTerms(promptText).filter(term => !folderTokens.has(normalizeFolderKey(term)));
 
     let items = [];
     if (searchTerms.length > 0) {
@@ -196,9 +218,10 @@ async function getChatContext(cfg, promptText, history = []) {
     }
 
     if (items.length === 0) {
+      const sortParam = wantsNewest ? 'SortBy=DateCreated&SortOrder=Descending' : 'SortBy=Random';
       const itemsUrl = matchedGenre
-        ? `${cfg.jellyfinUrl}/Items?Recursive=true${parentParam}&IncludeItemTypes=Movie,Series&Genres=${encodeURIComponent(matchedGenre)}&Fields=Overview,ProductionYear,Genres&SortBy=Random&Limit=10`
-        : `${cfg.jellyfinUrl}/Items?Recursive=true${parentParam}&IncludeItemTypes=Movie,Series&Fields=Overview,ProductionYear,Genres&SortBy=Random&Limit=10`;
+        ? `${cfg.jellyfinUrl}/Items?Recursive=true${parentParam}&IncludeItemTypes=Movie,Series&Genres=${encodeURIComponent(matchedGenre)}&Fields=Overview,ProductionYear,Genres&${sortParam}&Limit=10`
+        : `${cfg.jellyfinUrl}/Items?Recursive=true${parentParam}&IncludeItemTypes=Movie,Series&Fields=Overview,ProductionYear,Genres&${sortParam}&Limit=10`;
       const iRes = await requestUrl(itemsUrl, { allowPrivate: true, headers: authHeaders });
       items = JSON.parse(iRes.body || '{}').Items || [];
     }
@@ -212,9 +235,11 @@ async function getChatContext(cfg, promptText, history = []) {
       const scopeLabel = matchedFolder ? `Ordner "${matchedFolder.name}"` : 'Alle Ordner';
       const filterLabel = matchedGenre
         ? `Treffer für Genre "${matchedGenre}" (${scopeLabel})`
-        : (searchTerms.length && items.length
-          ? `Suchtreffer für "${searchTerms.join(', ')}" (${scopeLabel})`
-          : `Zufällige Auswahl (${scopeLabel})`);
+        : (wantsNewest
+          ? `Neueste Einträge (${scopeLabel})`
+          : (searchTerms.length && items.length
+            ? `Suchtreffer für "${searchTerms.join(', ')}" (${scopeLabel})`
+            : `Zufällige Auswahl (${scopeLabel})`));
       return (
         `[JELLYFIN DATENBANK-ZUGRIFF LIVE]:\n` +
         `Ordner: ${folders.join(', ')}\n` +
