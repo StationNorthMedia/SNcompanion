@@ -3091,9 +3091,9 @@ html, body {
 .sn-tv-overlay {
   position: absolute; inset: 0;
   display: flex; align-items: center; justify-content: center;
-  background: rgba(15, 20, 28, 0.78);
+  background: rgba(15, 20, 28, 0.55);
   color: var(--nord8, #88c0d0);
   font-family: var(--font-mono);
   font-size: 13px; font-weight: 700; letter-spacing: 0.08em;
-  cursor: pointer; z-index: 4;
+  pointer-events: none; cursor: pointer; z-index: 4;
 }

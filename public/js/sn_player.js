@@ -111,21 +111,23 @@
       const tvOverlayText = el.querySelector('#snTvOverlayText');
       if (tvOverlay) {
         tvOverlay.addEventListener('click', () => {
+          tvOverlay.style.pointerEvents = 'none';
           this.videoEl.play().catch(() => {});
         });
       }
 
       this.videoEl.addEventListener('playing', () => {
         this.userPaused = false;
-        if (tvOverlay) tvOverlay.style.display = 'none';
+        if (tvOverlay) {
+          tvOverlay.style.display = 'none';
+          tvOverlay.style.pointerEvents = 'none';
+        }
       });
       this.videoEl.addEventListener('waiting', () => {
         if (this.currentChannel?.type === 'tv' && tvOverlay && tvOverlayText) {
           tvOverlayText.textContent = 'CRATE DIGGING...';
+          tvOverlay.style.pointerEvents = 'none';
           tvOverlay.style.display = 'flex';
-        }
-        if (this.isPlaying && this.hls) {
-          try { this.hls.startLoad(); } catch (e) {}
         }
       });
 
@@ -269,6 +271,7 @@
         const tvOverlayText = this.popupEl.querySelector('#snTvOverlayText');
         if (tvOverlay && tvOverlayText) {
           tvOverlayText.textContent = 'FLIPPING RECORDS...';
+          tvOverlay.style.pointerEvents = 'none';
           tvOverlay.style.display = 'flex';
         }
         this.applyVolume(true);
@@ -276,6 +279,7 @@
         const tryPlay = () => this.videoEl.play().catch(() => {
           if (tvOverlay && tvOverlayText) {
             tvOverlayText.textContent = 'TAP TO ACTIVATE FEED ▶';
+            tvOverlay.style.pointerEvents = 'auto';
             tvOverlay.style.display = 'flex';
           }
         });
